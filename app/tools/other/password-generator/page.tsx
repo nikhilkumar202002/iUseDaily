@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import {
   ShieldCheck,
-  KeyRound,
   RefreshCw,
   Copy,
   Check,
@@ -16,12 +15,16 @@ import {
   Lock,
   Layers,
   Sparkles,
-  Info,
   Hash,
+  Download,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  ShieldAlert,
+  Settings2,
 } from "lucide-react";
 import {
   ToolPageLayout,
-  ToolSidebar,
   type ToolMetadata,
 } from "@/app/components/tool-detail";
 import {
@@ -56,46 +59,46 @@ const passwordGeneratorMetadata: ToolMetadata = {
   instructions: [
     {
       step: 1,
-      title: "Select length & presets",
+      title: "Choose a preset or customize",
       description:
-        "Choose your desired password length (8 to 128 characters) or pick a quick preset like Simple, Strong, Very Strong, or PIN.",
+        "Select a quick preset (Very Strong, Strong, Simple, PIN) or drag the length slider between 8 and 128 characters.",
     },
     {
       step: 2,
-      title: "Customize character pools",
+      title: "Fine-tune character pools",
       description:
-        "Toggle uppercase, lowercase, numbers, and symbols. Optionally exclude ambiguous characters (such as 0, O, 1, l, I) or custom symbols.",
+        "Toggle uppercase, lowercase, numbers, or symbols. Optionally filter out ambiguous characters like 0/O and 1/l/I.",
     },
     {
       step: 3,
-      title: "Copy single or bulk passwords",
+      title: "One-click copy or batch export",
       description:
-        "Review the estimated entropy and strength score, then copy the password to your clipboard or batch-generate up to 50 passwords at once.",
+        "Click the password or the Copy button to immediately copy it to your clipboard, or batch-generate up to 50 passwords at once.",
     },
   ],
   features: [
     {
       title: "Cryptographically Secure",
       description:
-        "Uses the Web Crypto API (crypto.getRandomValues()) with rejection sampling to eliminate modulo bias and guarantee genuine randomness.",
+        "Powered by the browser's native Web Crypto API (crypto.getRandomValues()) with rejection sampling to eliminate modulo bias.",
       icon: ShieldCheck,
     },
     {
       title: "Live Entropy & Strength Meter",
       description:
-        "Evaluates mathematical entropy (bits = L × log₂(R)) and character diversity to deliver realistic strength assessments.",
+        "Calculates mathematical entropy (bits = L × log₂(R)) and evaluates character diversity to assess resistance to brute-force attacks.",
       icon: Sparkles,
     },
     {
       title: "Smart Exclusion Controls",
       description:
-        "Easily filter out confusing characters like '0' vs 'O' and '1' vs 'l', or define custom characters required by legacy systems.",
+        "Omit visually ambiguous characters like '0' vs 'O' and '1' vs 'l', or define custom characters required by legacy enterprise policies.",
       icon: Sliders,
     },
     {
       title: "100% Client-Side Privacy",
       description:
-        "Passwords are generated entirely inside your browser memory. Nothing is ever sent to servers, logged in telemetry, or cached.",
+        "All calculations occur entirely inside your browser memory. No data is ever sent across the network or stored in cookies.",
       icon: Lock,
     },
   ],
@@ -103,33 +106,63 @@ const passwordGeneratorMetadata: ToolMetadata = {
     {
       question: "How does iUseDaily generate secure passwords?",
       answer:
-        "We utilize the browser's native Web Crypto API (crypto.getRandomValues()), which gathers entropy directly from your operating system's kernel entropy pool (such as /dev/urandom). We use unbiased rejection sampling to prevent modulo bias and ensure every character has an equal probability.",
+        "We utilize the browser's native Web Crypto API (crypto.getRandomValues()), which gathers entropy directly from your operating system's kernel entropy pool (such as /dev/urandom). We use unbiased rejection sampling to guarantee that every character has an equal probability.",
     },
     {
       question: "What makes a password strong?",
       answer:
-        "Length is the most significant factor in brute-force resistance. A 16-character password combining letters, numbers, and symbols provides over 100 bits of entropy, which would take millions of years to crack with current supercomputers.",
+        "Length is the most significant factor in brute-force resistance. A 16-character password combining letters, numbers, and symbols provides over 95 bits of entropy, which would take millions of years to crack with current supercomputers.",
     },
     {
       question: "What does the entropy estimate mean?",
       answer:
-        "Entropy (measured in bits) represents the mathematical unpredictability of the password based on its length and character pool size (Entropy = Length × log₂(Pool Size)). It assumes the attacker knows the generator rules and uses automated brute-force attacks.",
+        "Entropy (measured in bits) represents the mathematical unpredictability of the password based on its length and character pool size (Entropy = Length × log₂(Pool Size)). Higher entropy means exponential resistance against automated cracking algorithms.",
     },
     {
       question: "Are my passwords stored or transmitted?",
       answer:
-        "Never. Generation happens strictly in your browser's local JavaScript memory. No passwords are sent over the network, saved in localStorage, or tracked in analytics. When you refresh or close this tab, the memory is cleared.",
+        "Never. Generation happens strictly in your browser's local JavaScript memory. No passwords are sent over the network, saved in localStorage, or tracked in telemetry. When you close or refresh this tab, all generated strings disappear completely.",
     },
     {
       question: "What are ambiguous characters?",
       answer:
-        "Ambiguous characters are letters and numbers that look almost identical in many fonts: uppercase 'O' and digit '0', or lowercase 'l', uppercase 'I', and digit '1'. Excluding them prevents transcription errors on paper or mobile devices.",
+        "Ambiguous characters are letters and numbers that look nearly identical in many fonts: uppercase 'O' and digit '0', or lowercase 'l', uppercase 'I', and digit '1'. Excluding them prevents transcription errors on paper, mobile keyboards, or terminal screens.",
     },
   ],
 };
 
 // -----------------------------------------------------------------------------
-// Component
+// Helper: Color-coded syntax highlighter for passwords
+// -----------------------------------------------------------------------------
+
+function renderHighlightedPassword(password: string) {
+  return password.split("").map((char, index) => {
+    let colorClass = "text-foreground";
+
+    if (/[0-9]/.test(char)) {
+      // Numbers in bright cyan/sky
+      colorClass = "text-sky-600 dark:text-sky-400 font-bold";
+    } else if (/[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(char)) {
+      // Symbols in amber/orange
+      colorClass = "text-amber-600 dark:text-amber-400 font-bold";
+    } else if (/[A-Z]/.test(char)) {
+      // Uppercase in primary foreground bold
+      colorClass = "text-foreground font-semibold";
+    } else if (/[a-z]/.test(char)) {
+      // Lowercase in softer foreground
+      colorClass = "text-foreground/80 font-normal";
+    }
+
+    return (
+      <span key={index} className={colorClass}>
+        {char}
+      </span>
+    );
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Component: Password Generator Page
 // -----------------------------------------------------------------------------
 
 export default function PasswordGeneratorPage() {
@@ -137,7 +170,7 @@ export default function PasswordGeneratorPage() {
   const [options, setOptions] = useState<PasswordOptions>(DEFAULT_PASSWORD_OPTIONS);
   const [selectedPreset, setSelectedPreset] = useState<PasswordPresetId | "custom">("very-strong");
 
-  // Output Mode & Results State
+  // Output & Results State
   const [bulkCount, setBulkCount] = useState<number>(1);
   const [passwords, setPasswords] = useState<PasswordGenerationResult[]>([]);
   const [activePasswordIndex, setActivePasswordIndex] = useState<number>(0);
@@ -148,6 +181,9 @@ export default function PasswordGeneratorPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [isRegenerating, setIsRegenerating] = useState<boolean>(false);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Check Web Crypto API availability
   const hasSecureCrypto = useMemo(() => isSecureRandomAvailable(), []);
@@ -157,7 +193,7 @@ export default function PasswordGeneratorPage() {
     return buildCharacterPools(options);
   }, [options]);
 
-  // Entropy calculation for the current settings
+  // Entropy calculation for current settings
   const liveStrength = useMemo(() => {
     if (poolValidation.error || poolValidation.combinedPool.length === 0) {
       return null;
@@ -170,7 +206,7 @@ export default function PasswordGeneratorPage() {
   }, [options.length, poolValidation]);
 
   // ---------------------------------------------------------------------------
-  // Password Generation Handlers
+  // Generator Handlers
   // ---------------------------------------------------------------------------
 
   const triggerGenerate = useCallback(
@@ -201,14 +237,13 @@ export default function PasswordGeneratorPage() {
     []
   );
 
-  // Generate initial client-side password on mount (async to satisfy React 19 and Next.js SSR)
+  // Initial client generation on mount
   useEffect(() => {
     const timer = setTimeout(() => {
       triggerGenerate(DEFAULT_PASSWORD_OPTIONS, 1);
     }, 0);
     return () => clearTimeout(timer);
   }, [triggerGenerate]);
-
 
   const handleRegenerate = useCallback(() => {
     setIsRegenerating(true);
@@ -236,7 +271,6 @@ export default function PasswordGeneratorPage() {
       [key]: !options[key],
     };
 
-    // Ensure at least one category remains selected
     const activeCount =
       (nextOptions.includeUppercase ? 1 : 0) +
       (nextOptions.includeLowercase ? 1 : 0) +
@@ -244,7 +278,7 @@ export default function PasswordGeneratorPage() {
       (nextOptions.includeSymbols ? 1 : 0);
 
     if (activeCount === 0) {
-      setErrorMessage("At least one character category must be enabled.");
+      setErrorMessage("At least one character category must remain selected.");
       return;
     }
 
@@ -275,7 +309,8 @@ export default function PasswordGeneratorPage() {
 
   const handleApplyPreset = (presetId: PasswordPresetId) => {
     const preset = PASSWORD_PRESETS[presetId];
-    const newLength = preset.defaultLength && presetId === "pin" ? preset.defaultLength : options.length;
+    const newLength =
+      preset.defaultLength && presetId === "pin" ? preset.defaultLength : options.length;
     const nextOptions: PasswordOptions = {
       ...options,
       ...preset.options,
@@ -304,16 +339,17 @@ export default function PasswordGeneratorPage() {
   // ---------------------------------------------------------------------------
 
   const handleCopySingle = async (text: string, id: string) => {
+    if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
-      setCopyFeedback("Password copied to clipboard!");
+      setCopyFeedback("Copied to clipboard!");
       setTimeout(() => {
         setCopiedId(null);
         setCopyFeedback(null);
       }, 2000);
     } catch {
-      setCopyFeedback("Failed to copy password. Please grant clipboard permissions.");
+      setCopyFeedback("Failed to copy. Grant clipboard permission.");
       setTimeout(() => setCopyFeedback(null), 3000);
     }
   };
@@ -324,158 +360,413 @@ export default function PasswordGeneratorPage() {
       const allText = passwords.map((p) => p.password).join("\n");
       await navigator.clipboard.writeText(allText);
       setCopiedId("all");
-      setCopyFeedback(`All ${passwords.length} passwords copied to clipboard!`);
+      setCopyFeedback(`All ${passwords.length} passwords copied!`);
       setTimeout(() => {
         setCopiedId(null);
         setCopyFeedback(null);
       }, 2000);
     } catch {
-      setCopyFeedback("Failed to copy passwords. Please grant clipboard permissions.");
+      setCopyFeedback("Failed to copy passwords.");
       setTimeout(() => setCopyFeedback(null), 3000);
     }
+  };
+
+  const handleDownloadTxt = () => {
+    if (passwords.length === 0) return;
+    const content = passwords.map((p) => p.password).join("\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `iusedaily-passwords-${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const primaryPasswordResult = passwords[activePasswordIndex] || passwords[0];
   const primaryPassword = primaryPasswordResult?.password || "";
 
   // ---------------------------------------------------------------------------
-  // Sidebar Content: Presets & Reference
+  // Keyboard Shortcuts (Space/R = Regenerate, C = Copy, H = Toggle Show)
   // ---------------------------------------------------------------------------
 
-  const sidebarContent = (
-    <ToolSidebar title="Presets & Security Tips">
-      <div className="flex flex-1 flex-col gap-6 text-xs">
-        {/* Quick Presets */}
-        <div className="space-y-3">
-          <label className="font-semibold text-foreground flex items-center justify-between">
-            <span>Quick Presets</span>
-            <span className="text-[10px] uppercase font-mono text-muted-foreground">Standard</span>
-          </label>
-          <div className="grid grid-cols-1 gap-2">
-            {(Object.keys(PASSWORD_PRESETS) as PasswordPresetId[]).map((key) => {
-              const preset = PASSWORD_PRESETS[key];
-              const isActive = selectedPreset === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleApplyPreset(key)}
-                  className={`flex items-start justify-between rounded-xl border p-2.5 text-left transition-all ${
-                    isActive
-                      ? "border-primary bg-primary/5 text-primary shadow-xs dark:bg-primary/10"
-                      : "border-border bg-card text-foreground hover:bg-muted/60"
-                  }`}
-                >
-                  <div className="space-y-0.5">
-                    <span className="font-semibold block text-xs">{preset.name}</span>
-                    <span className="text-[11px] text-muted-foreground block leading-tight">
-                      {preset.description}
-                    </span>
-                  </div>
-                  {isActive && <Check className="h-4 w-4 shrink-0 text-primary mt-0.5" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't intercept if focused in input or textarea
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
+        return;
+      }
 
-        {/* Security Best Practices */}
-        <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-3">
-          <div className="flex items-center gap-1.5 font-semibold text-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            <span>Password Best Practices</span>
-          </div>
-          <ul className="space-y-1.5 text-[11px] text-muted-foreground leading-relaxed list-disc list-inside">
-            <li>
-              <strong>Length beats complexity:</strong> A 16+ character password is exponentially harder to crack than an 8-character one.
-            </li>
-            <li>
-              <strong>Never reuse passwords:</strong> Use a dedicated password manager to store distinct passwords for each account.
-            </li>
-            <li>
-              <strong>Enable Multi-Factor Authentication:</strong> MFA adds a crucial second layer of security even if credentials leak.
-            </li>
-          </ul>
-        </div>
+      if (e.key === "r" || e.key === "R" || e.code === "Space") {
+        e.preventDefault();
+        handleRegenerate();
+      } else if ((e.key === "c" || e.key === "C") && !e.metaKey && !e.ctrlKey) {
+        if (primaryPassword) {
+          e.preventDefault();
+          handleCopySingle(primaryPassword, "primary");
+        }
+      } else if (e.key === "h" || e.key === "H") {
+        e.preventDefault();
+        setShowPassword((prev) => !prev);
+      }
+    };
 
-        {/* Quick Reset Settings */}
-        <button
-          type="button"
-          onClick={handleReset}
-          className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset to Default Settings</span>
-        </button>
-      </div>
-    </ToolSidebar>
-  );
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleRegenerate, primaryPassword]);
+
+  // Character breakdown counts
+  const charStats = useMemo(() => {
+    if (!primaryPassword) return null;
+    let upper = 0;
+    let lower = 0;
+    let num = 0;
+    let sym = 0;
+    for (const ch of primaryPassword) {
+      if (/[A-Z]/.test(ch)) upper++;
+      else if (/[a-z]/.test(ch)) lower++;
+      else if (/[0-9]/.test(ch)) num++;
+      else sym++;
+    }
+    return { upper, lower, num, sym };
+  }, [primaryPassword]);
 
   // ---------------------------------------------------------------------------
-  // Workspace Content: Interactive Generator & Results
+  // Render: Workspace Content
   // ---------------------------------------------------------------------------
 
   const workspaceContent = (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      {/* ── Left Column: Generator Controls (7 cols) ── */}
-      <div className="space-y-6 lg:col-span-7">
-        {/* Warning if Web Crypto API is missing */}
-        {!hasSecureCrypto && (
-          <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
-            <div>
-              <p className="font-semibold">Web Crypto API Unavailable</p>
-              <p className="mt-0.5">
-                Your browser environment does not support `crypto.getRandomValues()`. Insecure pseudo-random generation is disabled for your safety.
-              </p>
-            </div>
+    <div ref={containerRef} className="mx-auto max-w-4xl space-y-6">
+      {/* 1. Security Alert if Web Crypto is unavailable */}
+      {!hasSecureCrypto && (
+        <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 flex items-start gap-3">
+          <ShieldAlert className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+          <div>
+            <p className="font-semibold">Web Crypto API Unavailable</p>
+            <p className="mt-0.5">
+              Your browser environment does not support `crypto.getRandomValues()`. Insecure pseudo-random generation is disabled for your security.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Validation / Warning Banner */}
+      {errorMessage && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+          <div>
+            <p className="font-semibold">Adjustment Needed</p>
+            <p className="mt-0.5">{errorMessage}</p>
+          </div>
+        </div>
+      )}
+
+      {/* 3. HERO PASSWORD DISPLAY CARD (Front & Center) */}
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-muted/20 p-6 sm:p-8 shadow-sm transition-all">
+        {/* Subtle decorative glow */}
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 -bottom-20 h-56 w-56 rounded-full bg-sky-500/10 blur-3xl" />
+
+        {/* Top Header of Display: Status & Quick Controls */}
+        <div className="flex items-center justify-between gap-3 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-semibold tracking-wide uppercase text-muted-foreground">
+              {bulkCount > 1 ? `Password 1 of ${passwords.length}` : "Generated Password"}
+            </span>
+            <span className="hidden sm:inline-block rounded-md bg-muted px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
+              {options.length} Chars
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Show / Hide Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              title={showPassword ? "Mask password (Key: H)" : "Reveal password (Key: H)"}
+              className="flex items-center gap-1.5 rounded-xl border border-border/80 bg-background/80 px-3 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-xs transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {showPassword ? (
+                <>
+                  <EyeOff className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Hide</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Show</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Primary Password Field with Interactive Click-to-Copy */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleCopySingle(primaryPassword, "hero")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleCopySingle(primaryPassword, "hero");
+            }
+          }}
+          title="Click text to copy immediately"
+          className="group relative mt-2 flex min-h-[84px] cursor-pointer items-center justify-between rounded-2xl border border-border/80 bg-background/90 p-4 sm:p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/40"
+        >
+          <div className="min-w-0 flex-1 overflow-x-auto py-1">
+            <p className="font-mono text-xl sm:text-2xl lg:text-3xl font-bold tracking-wider break-all select-all leading-relaxed">
+              {showPassword ? (
+                renderHighlightedPassword(primaryPassword || "Select settings")
+              ) : (
+                <span className="text-muted-foreground tracking-widest">
+                  {"•".repeat(Math.min(primaryPassword.length || 16, 40))}
+                </span>
+              )}
+            </p>
+          </div>
+
+          {/* Hover / Click Copy Badge Indicator */}
+          <div className="ml-3 shrink-0 flex items-center">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-muted/80 px-3 py-1.5 text-xs font-medium text-muted-foreground opacity-70 transition-all group-hover:opacity-100 group-hover:bg-primary/10 group-hover:text-primary">
+              {copiedId === "hero" ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Click to copy</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* Action Row: Big Copy Button + Regenerate Button */}
+        <div className="mt-4 flex flex-col sm:flex-row items-center gap-3">
+          <button
+            type="button"
+            onClick={() => handleCopySingle(primaryPassword, "btn-main")}
+            disabled={!primaryPassword}
+            className="group relative flex h-12 w-full sm:flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:opacity-95 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] disabled:opacity-50"
+          >
+            {copiedId === "btn-main" || copiedId === "hero" ? (
+              <>
+                <Check className="h-4 w-4 text-primary-foreground animate-in zoom-in" />
+                <span>Password Copied to Clipboard!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4 transition-transform group-hover:scale-110" />
+                <span>Copy Password</span>
+                <kbd className="hidden md:inline-block ml-1 rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-mono">
+                  C
+                </kbd>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRegenerate}
+            title="Generate a new password (Key: Space or R)"
+            className="group flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 text-sm font-semibold text-foreground shadow-xs transition-all hover:bg-muted hover:border-primary/40 active:scale-[0.99]"
+          >
+            <RefreshCw
+              className={`h-4 w-4 transition-transform ${
+                isRegenerating ? "animate-spin text-primary" : "group-hover:rotate-45"
+              }`}
+            />
+            <span>Regenerate</span>
+            <kbd className="hidden md:inline-block ml-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+              Space
+            </kbd>
+          </button>
+        </div>
+
+        {/* Floating Copy Feedback Banner */}
+        {copyFeedback && (
+          <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 animate-in fade-in duration-200">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{copyFeedback}</span>
           </div>
         )}
 
-        {/* Validation or Error Message */}
-        {errorMessage && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
-            <div>
-              <p className="font-semibold">Adjustment Needed</p>
-              <p className="mt-0.5">{errorMessage}</p>
+        {/* Character Breakdown & Entropy Details */}
+        {primaryPasswordResult && charStats && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4 text-xs">
+            {/* Syntax Breakdown Chips */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium text-muted-foreground">Composition:</span>
+              {charStats.upper > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                  {charStats.upper} Upper
+                </span>
+              )}
+              {charStats.lower > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground/80">
+                  {charStats.lower} Lower
+                </span>
+              )}
+              {charStats.num > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                  {charStats.num} Numbers
+                </span>
+              )}
+              {charStats.sym > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  {charStats.sym} Symbols
+                </span>
+              )}
             </div>
-          </div>
-        )}
 
-        {/* Password Length Configuration Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Password Length
+            {/* Entropy & Pool Stats */}
+            <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Hash className="h-3 w-3" />
+                Pool: {primaryPasswordResult.poolSize} chars
+              </span>
+              <span>•</span>
+              <span className="text-primary font-semibold">
+                ~{primaryPasswordResult.entropy} bits entropy
               </span>
             </div>
+          </div>
+        )}
+
+        {/* Integrated Live Strength Bar */}
+        {liveStrength && (
+          <div className="mt-4 rounded-2xl border border-border/60 bg-muted/30 p-3 sm:p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <span className="font-semibold text-foreground">Security Rating</span>
+              </div>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  liveStrength.score === 1
+                    ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400"
+                    : liveStrength.score === 2
+                    ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400"
+                    : liveStrength.score === 3
+                    ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400"
+                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+                }`}
+              >
+                {liveStrength.rating}
+              </span>
+            </div>
+
+            {/* Segmented / Smooth Progress Bar */}
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  liveStrength.score === 1
+                    ? "bg-rose-500"
+                    : liveStrength.score === 2
+                    ? "bg-amber-500"
+                    : liveStrength.score === 3
+                    ? "bg-blue-500"
+                    : "bg-emerald-500"
+                }`}
+                style={{ width: `${liveStrength.barWidthPercent}%` }}
+              />
+            </div>
+
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <span className="text-foreground font-medium">{liveStrength.description}</span>
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* 4. QUICK PRESETS ROW */}
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+        <div className="flex items-center justify-between pb-3">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Security Presets
+            </span>
+          </div>
+          <span className="text-[11px] text-muted-foreground">One-click configurations</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {(Object.keys(PASSWORD_PRESETS) as PasswordPresetId[]).map((key) => {
+            const preset = PASSWORD_PRESETS[key];
+            const isActive = selectedPreset === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleApplyPreset(key)}
+                className={`flex flex-col items-start justify-between rounded-xl border p-3 text-left transition-all ${
+                  isActive
+                    ? "border-primary bg-primary/10 text-primary shadow-xs font-semibold"
+                    : "border-border bg-background text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-xs font-bold">{preset.name}</span>
+                  {isActive && <Check className="h-3.5 w-3.5 text-primary" />}
+                </div>
+                <span className="mt-1 line-clamp-1 text-[10px] text-muted-foreground">
+                  {preset.description}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 5. LENGTH & CHARACTER CUSTOMIZATION */}
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
+        {/* Length Control */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground">Chars:</span>
+              <Sliders className="h-4 w-4 text-primary" />
+              <label htmlFor="length-slider" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Password Length
+              </label>
+            </div>
+            <div className="flex items-center gap-2">
               <input
+                id="length-number"
                 type="number"
                 min={8}
                 max={128}
                 value={options.length}
                 onChange={(e) => handleLengthChange(parseInt(e.target.value, 10) || 8)}
-                className="h-8 w-16 rounded-lg border border-border bg-background px-2 text-center text-xs font-mono font-bold text-foreground focus:border-primary focus:outline-none"
+                className="h-8 w-16 rounded-xl border border-border bg-background px-2 text-center text-xs font-mono font-bold text-foreground focus:border-primary focus:outline-none"
               />
+              <span className="text-xs text-muted-foreground font-medium">characters</span>
             </div>
           </div>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-2 pt-1">
             <input
+              id="length-slider"
               type="range"
               min={8}
               max={128}
               value={options.length}
               onChange={(e) => handleLengthChange(parseInt(e.target.value, 10))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
+              className="h-2.5 w-full cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
             />
 
-            {/* Quick length presets */}
+            {/* Quick Length Pills */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <span className="text-[11px] text-muted-foreground mr-1">Quick pick:</span>
               {[8, 12, 16, 20, 24, 32, 64].map((len) => (
@@ -485,7 +776,7 @@ export default function PasswordGeneratorPage() {
                   onClick={() => handleLengthChange(len)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-mono font-medium transition-colors ${
                     options.length === len
-                      ? "bg-primary text-primary-foreground font-semibold"
+                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                       : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
@@ -496,25 +787,25 @@ export default function PasswordGeneratorPage() {
           </div>
         </div>
 
-        {/* Character Categories Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+        {/* Character Categories Grid */}
+        <div className="space-y-3 border-t border-border/60 pt-5">
+          <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Character Variety
+              Included Character Types
             </span>
-            <span className="text-[11px] text-muted-foreground">Select one or more</span>
+            <span className="text-[11px] text-muted-foreground">Toggle to customize</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Uppercase */}
             <label
-              className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition-all ${
+              className={`flex items-center justify-between rounded-xl border p-3.5 cursor-pointer transition-all ${
                 options.includeUppercase
                   ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
                   : "border-border bg-background hover:bg-muted/40"
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={options.includeUppercase}
@@ -523,20 +814,23 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Uppercase (A–Z)</span>
-                  <span className="text-[10px] font-mono text-muted-foreground block">ABC...XYZ</span>
+                  <span className="text-[11px] font-mono text-muted-foreground block">ABC...XYZ</span>
                 </div>
               </div>
+              <span className="text-[10px] font-mono rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                26 chars
+              </span>
             </label>
 
             {/* Lowercase */}
             <label
-              className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition-all ${
+              className={`flex items-center justify-between rounded-xl border p-3.5 cursor-pointer transition-all ${
                 options.includeLowercase
                   ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
                   : "border-border bg-background hover:bg-muted/40"
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={options.includeLowercase}
@@ -545,20 +839,23 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Lowercase (a–z)</span>
-                  <span className="text-[10px] font-mono text-muted-foreground block">abc...xyz</span>
+                  <span className="text-[11px] font-mono text-muted-foreground block">abc...xyz</span>
                 </div>
               </div>
+              <span className="text-[10px] font-mono rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                26 chars
+              </span>
             </label>
 
             {/* Numbers */}
             <label
-              className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition-all ${
+              className={`flex items-center justify-between rounded-xl border p-3.5 cursor-pointer transition-all ${
                 options.includeNumbers
                   ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
                   : "border-border bg-background hover:bg-muted/40"
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={options.includeNumbers}
@@ -567,20 +864,25 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Numbers (0–9)</span>
-                  <span className="text-[10px] font-mono text-muted-foreground block">0123456789</span>
+                  <span className="text-[11px] font-mono text-sky-600 dark:text-sky-400 block font-semibold">
+                    0123456789
+                  </span>
                 </div>
               </div>
+              <span className="text-[10px] font-mono rounded bg-sky-500/10 px-2 py-0.5 text-sky-600 dark:text-sky-400 font-semibold">
+                10 chars
+              </span>
             </label>
 
             {/* Symbols */}
             <label
-              className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition-all ${
+              className={`flex items-center justify-between rounded-xl border p-3.5 cursor-pointer transition-all ${
                 options.includeSymbols
                   ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
                   : "border-border bg-background hover:bg-muted/40"
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={options.includeSymbols}
@@ -589,331 +891,227 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Symbols (!@#$%)</span>
-                  <span className="text-[10px] font-mono text-muted-foreground block">!@#$%^&*()_+</span>
+                  <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400 block font-semibold">
+                    !@#$%^&*()_+
+                  </span>
                 </div>
               </div>
+              <span className="text-[10px] font-mono rounded bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                26 chars
+              </span>
             </label>
           </div>
         </div>
 
-        {/* Exclusion & Custom Rules Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Exclusion Rules
-            </span>
-            <span className="text-[11px] text-muted-foreground">Readability & compatibility</span>
-          </div>
-
-          <div className="space-y-4">
-            {/* Exclude Ambiguous Characters */}
-            <label
-              className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition-all ${
-                options.excludeAmbiguous
-                  ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
-                  : "border-border bg-background hover:bg-muted/40"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={options.excludeAmbiguous}
-                onChange={handleToggleAmbiguous}
-                className="h-4 w-4 mt-0.5 rounded border-border text-primary accent-primary cursor-pointer"
-              />
-              <div className="space-y-0.5">
-                <span className="text-xs font-semibold text-foreground block">
-                  Exclude ambiguous characters
-                </span>
-                <span className="text-[11px] text-muted-foreground block leading-tight">
-                  Omits visually similar characters: <code className="font-mono font-bold text-foreground">0</code> and <code className="font-mono font-bold text-foreground">O</code>, <code className="font-mono font-bold text-foreground">1</code>, <code className="font-mono font-bold text-foreground">l</code>, and <code className="font-mono font-bold text-foreground">I</code>.
-                </span>
-              </div>
-            </label>
-
-            {/* Custom Excluded Characters Input */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>Exclude specific characters</span>
-                <span className="text-[10px] font-normal text-muted-foreground">Optional</span>
-              </label>
-              <input
-                type="text"
-                value={options.customExcludedChars}
-                onChange={(e) => handleCustomExcludedChange(e.target.value)}
-                placeholder='e.g. <>"{}|/\~'
-                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono text-foreground focus:border-primary focus:outline-none placeholder:text-muted-foreground/60"
-              />
-              <span className="text-[11px] text-muted-foreground block">
-                Any characters entered here will be removed from the active generation pool.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bulk Generation Quantity Selector */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
-            <div className="flex items-center gap-1.5">
-              <Layers className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Generation Quantity
-              </span>
-            </div>
-            <span className="text-[11px] text-muted-foreground font-mono">
-              {bulkCount === 1 ? "Single mode" : `${bulkCount} passwords`}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-5 gap-2">
-            {[1, 5, 10, 20, 50].map((count) => (
-              <button
-                key={count}
-                type="button"
-                onClick={() => handleBulkCountChange(count)}
-                className={`flex flex-col items-center justify-center rounded-xl border py-2.5 transition-all text-xs ${
-                  bulkCount === count
-                    ? "border-primary bg-primary text-primary-foreground font-semibold shadow-xs"
-                    : "border-border bg-background text-foreground hover:bg-muted/60"
-                }`}
-              >
-                <span className="font-mono font-bold text-sm">{count}</span>
-                <span className="text-[10px] opacity-80">{count === 1 ? "Single" : "Batch"}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Right Column: Generated Password & Strength Meter (5 cols) ── */}
-      <div className="space-y-6 lg:col-span-5">
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5 sticky top-24">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+        {/* Advanced Accordion Toggle */}
+        <div className="border-t border-border/60 pt-4">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className="flex w-full items-center justify-between rounded-xl bg-muted/40 px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+          >
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {bulkCount > 1 ? "Generated Passwords" : "Generated Password"}
-              </span>
+              <Settings2 className="h-4 w-4 text-primary" />
+              <span>Advanced Exclusion & Batch Settings</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                title={showPassword ? "Hide password characters" : "Show password characters"}
-                className="flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              >
-                {showPassword ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5" />
-                    <span>Hide</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Show</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Primary Prominent Password Card */}
-          <div className="space-y-3">
-            <div className="relative rounded-2xl border border-border/80 bg-muted/20 p-4 transition-all">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0 flex-1 overflow-x-auto py-1">
-                  <p className="font-mono text-base sm:text-lg font-bold tracking-wider text-foreground break-all select-all leading-relaxed">
-                    {showPassword
-                      ? primaryPassword || "Select settings"
-                      : "•".repeat(Math.min(primaryPassword.length || 16, 32))}
-                  </p>
-                </div>
-              </div>
-
-              {/* Character Details Chips */}
-              {primaryPasswordResult && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/40 pt-2.5 text-[10px] font-mono text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Hash className="h-3 w-3" />
-                    {primaryPassword.length} chars
-                  </span>
-                  <span>•</span>
-                  <span>Pool: {primaryPasswordResult.poolSize}</span>
-                  <span>•</span>
-                  <span className="text-primary font-semibold">
-                    ~{primaryPasswordResult.entropy} bits entropy
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Quick Actions: Copy and Regenerate */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleCopySingle(primaryPassword, "primary")}
-                disabled={!primaryPassword}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:opacity-50"
-              >
-                {copiedId === "primary" ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    <span>Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    <span>Copy Password</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleRegenerate}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
-              >
-                <RefreshCw className={`h-4 w-4 ${isRegenerating ? "animate-spin text-primary" : ""}`} />
-                <span>Regenerate</span>
-              </button>
-            </div>
-
-            {/* Clipboard Feedback Banner */}
-            {copyFeedback && (
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                <span>{copyFeedback}</span>
-              </div>
+            {showAdvanced ? (
+              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             )}
-          </div>
+          </button>
 
-          {/* Strength Analysis & Entropy Bar */}
-          {liveStrength && (
-            <div className="rounded-2xl border border-border/80 bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-foreground">Entropy & Strength</span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    liveStrength.score === 1
-                      ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400"
-                      : liveStrength.score === 2
-                      ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400"
-                      : liveStrength.score === 3
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400"
-                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                  }`}
-                >
-                  {liveStrength.rating}
-                </span>
-              </div>
+          {showAdvanced && (
+            <div className="mt-4 space-y-4 rounded-2xl border border-border/80 bg-muted/20 p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+              {/* Exclude Ambiguous */}
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.excludeAmbiguous}
+                  onChange={handleToggleAmbiguous}
+                  className="h-4 w-4 mt-0.5 rounded border-border text-primary accent-primary cursor-pointer"
+                />
+                <div>
+                  <span className="text-xs font-semibold text-foreground block">
+                    Exclude Ambiguous Characters (0, O, 1, l, I)
+                  </span>
+                  <span className="text-[11px] text-muted-foreground block leading-relaxed">
+                    Prevents misreading characters on printed documents or mobile screens.
+                  </span>
+                </div>
+              </label>
 
-              {/* Progress Bar */}
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                <div
-                  className={`h-full transition-all duration-300 ${
-                    liveStrength.score === 1
-                      ? "bg-rose-500"
-                      : liveStrength.score === 2
-                      ? "bg-amber-500"
-                      : liveStrength.score === 3
-                      ? "bg-blue-500"
-                      : "bg-emerald-500"
-                  }`}
-                  style={{ width: `${liveStrength.barWidthPercent}%` }}
+              {/* Custom Excluded Characters */}
+              <div className="space-y-1.5 pt-2 border-t border-border/40">
+                <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>Exclude Custom Characters</span>
+                  <span className="text-[10px] text-muted-foreground">Optional</span>
+                </label>
+                <input
+                  type="text"
+                  value={options.customExcludedChars}
+                  onChange={(e) => handleCustomExcludedChange(e.target.value)}
+                  placeholder='e.g. <>"{}|/\~'
+                  className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono text-foreground focus:border-primary focus:outline-none placeholder:text-muted-foreground/60"
                 />
               </div>
 
-              <div className="space-y-1.5 text-[11px] text-muted-foreground leading-relaxed">
-                <p className="text-foreground font-medium">{liveStrength.description}</p>
-                <p className="flex items-center gap-1 text-[10px]">
-                  <Info className="h-3 w-3 shrink-0" />
-                  <span>
-                    Estimated ~{liveStrength.entropyBits} bits based on {options.length} chars & pool of {liveStrength.poolSize}.
+              {/* Batch Generation Control */}
+              <div className="space-y-2 pt-2 border-t border-border/40">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Layers className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-xs font-semibold text-foreground">
+                      Batch Quantity
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {bulkCount === 1 ? "1 (Single)" : `${bulkCount} passwords`}
                   </span>
-                </p>
-              </div>
-            </div>
-          )}
+                </div>
 
-          {/* Bulk Passwords List (Visible when bulkCount > 1) */}
-          {bulkCount > 1 && passwords.length > 1 && (
-            <div className="space-y-3 pt-2 border-t border-border/60">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  Batch Output ({passwords.length})
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleCopyAll}
-                    className="flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-muted transition-colors"
-                  >
-                    {copiedId === "all" ? (
-                      <>
-                        <Check className="h-3 w-3 text-primary" />
-                        <span className="text-primary">All Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>Copy All</span>
-                      </>
-                    )}
-                  </button>
+                <div className="grid grid-cols-5 gap-2">
+                  {[1, 5, 10, 20, 50].map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      onClick={() => handleBulkCountChange(count)}
+                      className={`rounded-xl border py-2 text-xs font-mono font-bold transition-all ${
+                        bulkCount === count
+                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                          : "border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {count}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="max-h-60 overflow-y-auto space-y-1.5 rounded-xl border border-border/80 bg-muted/20 p-2 text-xs">
-                {passwords.map((res, index) => {
-                  const isCopied = copiedId === `bulk-${index}`;
-                  const isSelected = activePasswordIndex === index;
-                  return (
-                    <div
-                      key={index}
-                      className={`flex items-center justify-between gap-2 rounded-lg p-2 transition-all ${
-                        isSelected
-                          ? "bg-primary/10 border border-primary/30"
-                          : "hover:bg-muted/60"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setActivePasswordIndex(index)}
-                        className="flex items-center gap-2 min-w-0 flex-1 text-left"
-                      >
-                        <span className="font-mono text-[10px] text-muted-foreground w-4 shrink-0">
-                          {index + 1}.
-                        </span>
-                        <span className="font-mono text-xs font-medium text-foreground truncate">
-                          {showPassword ? res.password : "•".repeat(Math.min(res.password.length, 20))}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCopySingle(res.password, `bulk-${index}`)}
-                        title="Copy this password"
-                        className="p-1.5 rounded-md hover:bg-background text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                      >
-                        {isCopied ? (
-                          <Check className="h-3.5 w-3.5 text-primary" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
+              {/* Reset to defaults button */}
+              <div className="pt-2 text-right">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset all settings</span>
+                </button>
               </div>
             </div>
           )}
+        </div>
+      </div>
 
-          {/* Privacy Note Guarantee */}
-          <div className="rounded-xl border border-border/60 bg-muted/20 p-3 text-[11px] text-muted-foreground flex items-center gap-2.5">
-            <Lock className="h-4 w-4 shrink-0 text-primary" />
-            <span>
-              Generated locally in your browser. Passwords are never sent, stored or tracked.
-            </span>
+      {/* 6. BATCH PASSWORDS LIST (Visible if bulkCount > 1) */}
+      {bulkCount > 1 && passwords.length > 1 && (
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-foreground">
+                Batch Passwords ({passwords.length})
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Click any password to preview in the main hero display.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyAll}
+                className="flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                {copiedId === "all" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="text-emerald-600 dark:text-emerald-400">All Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy All</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadTxt}
+                className="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Export TXT</span>
+              </button>
+            </div>
           </div>
+
+          <div className="max-h-72 overflow-y-auto space-y-2 rounded-xl border border-border/80 bg-muted/20 p-2 text-xs">
+            {passwords.map((res, index) => {
+              const isCopied = copiedId === `bulk-${index}`;
+              const isSelected = activePasswordIndex === index;
+              return (
+                <div
+                  key={index}
+                  className={`flex items-center justify-between gap-3 rounded-xl p-2.5 transition-all ${
+                    isSelected
+                      ? "bg-primary/10 border border-primary/30"
+                      : "hover:bg-muted/60"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActivePasswordIndex(index)}
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                  >
+                    <span className="font-mono text-[11px] text-muted-foreground w-6 shrink-0">
+                      #{index + 1}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-foreground truncate">
+                      {showPassword
+                        ? res.password
+                        : "•".repeat(Math.min(res.password.length, 24))}
+                    </span>
+                  </button>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] font-mono text-muted-foreground hidden sm:inline">
+                      {res.entropy} bits
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopySingle(res.password, `bulk-${index}`)}
+                      title="Copy this password"
+                      className="p-1.5 rounded-lg border border-border/60 bg-background text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {isCopied ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 7. Bottom Privacy Guarantee Banner */}
+      <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 text-xs text-muted-foreground flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <Lock className="h-4 w-4 shrink-0 text-primary" />
+          <span>
+            <strong>100% Client-Side Privacy:</strong> Generated locally via Web Crypto API. Passwords never leave your device.
+          </span>
+        </div>
+        <div className="hidden sm:flex items-center gap-2 text-[10px] text-muted-foreground/80 font-mono">
+          <span>Shortcuts:</span>
+          <kbd className="rounded bg-muted px-1.5 py-0.5">Space</kbd>
+          <kbd className="rounded bg-muted px-1.5 py-0.5">C</kbd>
+          <kbd className="rounded bg-muted px-1.5 py-0.5">H</kbd>
         </div>
       </div>
     </div>
@@ -923,7 +1121,6 @@ export default function PasswordGeneratorPage() {
     <ToolPageLayout
       tool={passwordGeneratorMetadata}
       workspaceContent={workspaceContent}
-      sidebarContent={sidebarContent}
     />
   );
 }
