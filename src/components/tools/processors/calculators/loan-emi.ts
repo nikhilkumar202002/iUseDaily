@@ -267,7 +267,7 @@ export function calculateLoanEMI(input: LoanInput): LoanCalculationResult {
     const openingBalance = balance;
     const paymentDate = startDate ? addMonthsToDate(startDate, i - 1) : `Month ${i}`;
 
-    let interest = openingBalance * monthlyRate;
+    const interest = openingBalance * monthlyRate;
     let principalPaid = 0;
     let actualEMI = monthlyEMI;
     let closingBalance = 0;
