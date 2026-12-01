@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { CornerDownLeft, Search } from "lucide-react";
-import { searchOrganizer, type SearchEntry } from "@/app/features/organizer/search";
+import { searchOrganizer, searchProviders, taskSearchProvider, type SearchEntry } from "@/app/features/organizer/search";
 import { useOrganizer } from "@/app/features/organizer/organizer-provider";
 import { cn } from "@/lib/utils";
 import { DialogClose, DialogSurface, focus } from "../shared/ui";
@@ -60,14 +60,17 @@ function PaletteContent({ close }: { close: () => void }) {
   const router = useRouter();
   const { setCreateAction, state } = useOrganizer();
 
+  const records = state.status === "ready" ? state.records : null;
+
   useEffect(() => {
     let current = true;
-    searchOrganizer(query).then(
+    const providers = records ? [...searchProviders, taskSearchProvider(records.tasks, records.taskCategories)] : searchProviders;
+    searchOrganizer(query, providers).then(
       (entries) => { if (current) setResponse({ query, entries }); },
       () => { if (current) setResponse({ query, entries: [], failed: true }); },
     );
     return () => { current = false; };
-  }, [query]);
+  }, [query, records]);
 
   const loaded = response?.query === query;
   const matches = loaded ? response.entries.filter((entry) => "href" in entry || state.status === "ready") : [];
@@ -75,7 +78,7 @@ function PaletteContent({ close }: { close: () => void }) {
   return (
     <DialogSurface initialFocus={input}>
       <Dialog.Title className="sr-only">Search workspace</Dialog.Title>
-      <Dialog.Description className="sr-only">Find organizer pages, Everyday Tools, and quick actions.</Dialog.Description>
+      <Dialog.Description className="sr-only">Find tasks, organizer pages, Everyday Tools, and quick actions.</Dialog.Description>
       <Autocomplete.Root
         inline open
         autoHighlight

@@ -69,14 +69,15 @@ export function CreateDialog() {
 }
 
 function CreateForm({ action }: { action: CreateAction }) {
-  const { createTask, createNote, setCreateAction, now } = useOrganizer();
+  const { createTask, createNote, setCreateAction, now, state } = useOrganizer();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const titleInput = useRef<HTMLInputElement>(null);
+  const submitting = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (submitting.current) return;
     setError("");
     const form = new FormData(event.currentTarget);
     const title = String(form.get("title") ?? "");
@@ -86,11 +87,13 @@ function CreateForm({ action }: { action: CreateAction }) {
       return;
     }
 
+    submitting.current = true;
     setSaving(true);
     try {
       if (action === "task") {
         await createTask({
           title,
+          categoryId: String(form.get("categoryId") ?? "") || undefined,
           dueDate: String(form.get("dueDate") ?? "") || undefined,
           priority: form.get("priority") as TaskPriority,
         });
@@ -100,13 +103,14 @@ function CreateForm({ action }: { action: CreateAction }) {
       setCreateAction(null);
     } catch {
       setError(`Could not save the ${action} in this browser. Check browser storage and try again.`);
+      submitting.current = false;
       setSaving(false);
     }
   }
 
   return (
     <Dialog.Root open onOpenChange={(open, details) => {
-      if (saving) details.cancel();
+      if (submitting.current) details.cancel();
       else if (!open) setCreateAction(null);
     }}>
       <DialogSurface initialFocus={titleInput}>
@@ -131,6 +135,15 @@ function CreateForm({ action }: { action: CreateAction }) {
                   <span>Priority</span>
                   <select className={inputClass} name="priority" defaultValue="medium">
                     {taskPriorities.map((priority) => <option key={priority} value={priority}>{priority[0].toUpperCase() + priority.slice(1)}</option>)}
+                  </select>
+                </label>
+                <label className="min-w-0 space-y-1.5 text-sm font-medium sm:col-span-2">
+                  <span>Category</span>
+                  <select name="categoryId" className={inputClass}>
+                    <option value="">Unassigned</option>
+                    {state.status === "ready" && state.records.taskCategories.map(({ id, name }) => (
+                      <option key={id} value={id}>{name}</option>
+                    ))}
                   </select>
                 </label>
               </div>

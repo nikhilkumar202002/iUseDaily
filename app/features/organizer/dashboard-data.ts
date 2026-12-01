@@ -1,22 +1,24 @@
-import type { CalendarEvent, Note, Reminder, Task } from "../../types/organizer";
-import { dateOnly, instant, localDateKey } from "../../lib/organizer/dates";
+import type { CalendarEvent, Note, Reminder } from "../../types/organizer";
+import { instant, localDateKey } from "../../lib/organizer/dates";
 import type { OrganizerRepositories } from "../../lib/organizer/repositories";
 
-export interface DashboardRecords {
-  tasks: Task[];
+import type { TaskData } from "./tasks/task-repository";
+import { compareDueDate, isOpenTask, isOverdue, tasksDueBetween } from "./tasks/task-date";
+
+export interface DashboardRecords extends TaskData {
   notes: Note[];
   reminders: Reminder[];
   events: CalendarEvent[];
 }
 
-export async function readDashboardRecords(repositories: Pick<OrganizerRepositories, keyof DashboardRecords>): Promise<DashboardRecords> {
-  const [tasks, notes, reminders, events] = await Promise.all([
-    repositories.tasks.list(),
+export async function readDashboardRecords(repositories: Pick<OrganizerRepositories, "tasks" | "notes" | "reminders" | "events">): Promise<DashboardRecords> {
+  const [taskData, notes, reminders, events] = await Promise.all([
+    repositories.tasks.snapshot(),
     repositories.notes.list(),
     repositories.reminders.list(),
     repositories.events.list(),
   ]);
-  return { tasks, notes, reminders, events };
+  return { ...taskData, notes, reminders, events };
 }
 
 export function sortByLastModified<T extends { updatedAt: string }>(records: T[]) {
@@ -34,16 +36,15 @@ export function getDashboardData(records: DashboardRecords, now: Date) {
     return date ? localDateKey(date) === today : false;
   };
 
-  const todaysTasks: Task[] = [];
-  let pendingTasks = 0;
-  let completedToday = 0;
-  for (const task of records.tasks) {
-    if (task.status === "pending") pendingTasks++;
-    const completed = task.status === "completed" && todayInstant(task.completedAt);
-    if (completed) completedToday++;
-    if (completed || (dateOnly(task.dueDate) && task.dueDate === today)) todaysTasks.push(task);
-  }
-  todaysTasks.sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed"));
+  const active = records.tasks.filter(isOpenTask);
+  const completed = records.tasks.filter((task) => task.status === "completed");
+  const completedToday = completed.filter((task) => todayInstant(task.completedAt)).length;
+  const todaysTasks = [
+    ...tasksDueBetween(active, today, today).sort(compareDueDate),
+    ...completed.filter((task) => todayInstant(task.completedAt)),
+  ];
+  const upcomingTasks = tasksDueBetween(active, today)
+    .filter((task) => task.dueDate !== today).sort(compareDueDate).slice(0, 5);
 
   const reminders = records.reminders
     .flatMap((reminder) => {
@@ -71,12 +72,15 @@ export function getDashboardData(records: DashboardRecords, now: Date) {
 
   return {
     counts: {
-      pendingTasks,
+      pendingTasks: active.length,
+      overdueTasks: active.filter((task) => isOverdue(task, now)).length,
       completedToday,
       upcomingReminders: reminders.length,
       eventsToday: scheduled.filter(({ date }) => localDateKey(date) === today).length,
     },
     todaysTasks,
+    upcomingTasks,
+    completionProgress: { completed: completed.length, total: completed.length + active.length },
     recentNotes,
     reminders: reminders.slice(0, 4),
     schedule: Array.from(schedule.values()),

@@ -5,15 +5,53 @@ interface OrganizerEntity {
   updatedAt: string;
 }
 
-export const taskPriorities = ["low", "medium", "high"] as const;
+export const taskStatuses = ["todo", "in_progress", "completed", "cancelled"] as const;
+export const taskPriorities = ["none", "low", "medium", "high", "urgent"] as const;
+export type TaskStatus = (typeof taskStatuses)[number];
 export type TaskPriority = (typeof taskPriorities)[number];
+export const recurrenceFrequencies = ["daily", "weekly", "monthly", "yearly"] as const;
+
+export interface TaskRecurrence {
+  frequency: (typeof recurrenceFrequencies)[number];
+  interval: number;
+  weekdays?: number[];
+  endDate?: string;
+  maxOccurrences?: number;
+}
 
 export interface Task extends OrganizerEntity {
   title: string;
+  description?: string;
+  status: TaskStatus;
   priority: TaskPriority;
-  status: "pending" | "completed";
+  categoryId?: string;
+  tags: string[];
+  startDate?: string;
   dueDate?: string;
+  dueTime?: string;
+  estimatedMinutes?: number;
   completedAt?: string;
+  recurrence?: TaskRecurrence;
+  occurrence?: {
+    anchorDate: string;
+    number: number;
+    previousTaskId?: string;
+    nextTaskId?: string;
+  };
+  sortOrder: number;
+}
+
+export interface Subtask extends OrganizerEntity {
+  taskId: string;
+  title: string;
+  completed: boolean;
+  sortOrder: number;
+}
+
+export interface TaskCategory extends OrganizerEntity {
+  name: string;
+  color: string;
+  icon?: string;
 }
 
 export interface Note extends OrganizerEntity {
@@ -77,6 +115,8 @@ export interface DailyFlow extends OrganizerEntity {
 
 export interface OrganizerEntities {
   tasks: Task;
+  subtasks: Subtask;
+  taskCategories: TaskCategory;
   notes: Note;
   events: CalendarEvent;
   reminders: Reminder;

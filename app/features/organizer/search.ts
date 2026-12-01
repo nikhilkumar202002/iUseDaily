@@ -1,4 +1,6 @@
-import type { LucideIcon } from "lucide-react";
+import { ListTodo, type LucideIcon } from "lucide-react";
+import type { Task, TaskCategory } from "../../types/organizer";
+import { taskMatchesSearch } from "./tasks/task-queries";
 import { tools } from "../../config/tools";
 import { organizerNavigation, quickActions, settingsLink, toolsLink, type CreateAction } from "../../config/organizer-navigation";
 
@@ -52,4 +54,19 @@ export const searchProviders: readonly SearchProvider[] = [
 
 export async function searchOrganizer(query: string, providers = searchProviders) {
   return (await Promise.all(providers.map((provider) => provider.search(query)))).flat();
+}
+
+export function taskSearchProvider(tasks: readonly Task[], categories: readonly TaskCategory[]): SearchProvider {
+  const names = new Map(categories.map(({ id, name }) => [id, name]));
+  return {
+    search(query) {
+      if (!query.trim()) return [];
+      return tasks.filter((task) => taskMatchesSearch(task, names.get(task.categoryId ?? ""), query))
+        .slice(0, 25)
+        .map((task) => ({
+          id: `task-${task.id}`, label: task.title, group: "Tasks", icon: ListTodo,
+          href: `/organizer/tasks?task=${encodeURIComponent(task.id)}`,
+        }));
+    },
+  };
 }

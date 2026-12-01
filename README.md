@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Organizer tasks
+
+Open `/organizer/tasks` for the list and board. You can move cards with desktop drag-and-drop or use the status and ordering controls in each card’s actions. Undo restores the most recent task deletion while the task workspace remains open.
+
+Guest tasks, subtasks, and categories are saved in IndexedDB on the current browser. The version 2 upgrade keeps existing task IDs and timestamps, maps `pending` to `todo`, and adds tags, manual ordering, and stores for subtasks and categories. Clearing browser data removes these records.
+
+A recurring task creates its next occurrence when you complete it, using its scheduled due date. Only one successor is created per occurrence, even if you reopen and complete it again. Late completion advances one interval at a time. Weekly rules with selected weekdays use Monday-based weeks. Monthly and yearly rules use the original day when possible and the target month’s last day when needed. End dates are inclusive, and the occurrence limit includes the first task. Due dates and times stay the same on the local calendar when the browser’s time zone changes. The board and task lists reflect changes from the Organizer repository. Other modules can query it for tasks in an inclusive due-date range.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

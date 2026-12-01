@@ -15,6 +15,7 @@ import { DailyFlowTemplates } from "./daily-flows";
 
 const summaryCards = [
   { key: "pendingTasks", label: "Pending tasks", icon: ListTodo },
+  { key: "overdueTasks", label: "Overdue tasks", icon: Clock3 },
   { key: "completedToday", label: "Completed today", icon: CircleCheck },
   { key: "upcomingReminders", label: "Upcoming reminders", icon: Bell },
   { key: "eventsToday", label: "Today’s events", icon: CalendarDays },
@@ -56,7 +57,7 @@ export function OrganizerDashboard() {
       {state.status !== "error" && (
         <section aria-labelledby="summary-title" aria-busy={!dashboard}>
           <h2 id="summary-title" className="mb-3 text-base font-semibold">Today’s overview</h2>
-          <dl className="grid grid-cols-2 gap-2.5 xl:grid-cols-4 xl:gap-3">
+          <dl className="grid grid-cols-2 gap-2.5 xl:grid-cols-5 xl:gap-3">
             {summaryCards.map(({ key, label, icon }) => <SummaryCard key={key} label={label} icon={icon} count={dashboard?.counts[key]} />)}
           </dl>
         </section>
@@ -81,12 +82,26 @@ export function OrganizerDashboard() {
 }
 
 function DashboardPanels({ dashboard }: { dashboard: DashboardData }) {
-  const { todaysTasks, schedule, recentNotes, reminders } = dashboard;
+  const { todaysTasks, upcomingTasks, completionProgress, schedule, recentNotes, reminders } = dashboard;
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Panel title="Today’s Tasks" icon={ClipboardList} action={<PanelLink href="/organizer/tasks">View all tasks</PanelLink>}>
         {todaysTasks.length ? <TaskList tasks={todaysTasks} /> : (
           <EmptyState icon={ListTodo} title="No tasks for today" description="Add a task with today’s due date to see it here." action={<CreateButton action="task" subtle />} />
+        )}
+      </Panel>
+
+      <Panel title="Task Progress" icon={CircleCheck} action={<PanelLink href="/organizer/tasks?view=completed">Completed tasks</PanelLink>}>
+        <div className="space-y-2 px-4 py-4 sm:px-5">
+          <p className="text-sm font-medium">{completionProgress.completed} of {completionProgress.total} tasks completed</p>
+          <progress aria-label="Task completion progress" value={completionProgress.completed} max={completionProgress.total || 1}
+            className="block h-2 w-full accent-[#2563eb]" />
+        </div>
+      </Panel>
+
+      <Panel title="Upcoming Tasks" icon={ListTodo} action={<PanelLink href="/organizer/tasks?view=upcoming">View upcoming</PanelLink>}>
+        {upcomingTasks.length ? <TaskList tasks={upcomingTasks} /> : (
+          <EmptyState icon={ListTodo} title="No upcoming tasks" description="Tasks due after today will appear here." />
         )}
       </Panel>
 

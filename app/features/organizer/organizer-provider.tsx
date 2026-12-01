@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { CreateAction } from "../../config/organizer-navigation";
 import { indexedDbStorage } from "../../lib/organizer/indexed-db";
-import { createOrganizerRepositories, type CreateNoteInput, type CreateTaskInput } from "../../lib/organizer/repositories";
+import { createOrganizerRepositories, type CreateNoteInput } from "../../lib/organizer/repositories";
+import type { TaskInput, TaskRepository } from "./tasks/task-repository";
 import { readDashboardRecords, type DashboardRecords } from "./dashboard-data";
 
 type LoadState =
@@ -19,7 +20,8 @@ interface OrganizerContext {
   retry(): void;
   createAction: CreateAction | null;
   setCreateAction(action: CreateAction | null): void;
-  createTask(input: CreateTaskInput): Promise<void>;
+  createTask(input: TaskInput): Promise<string>;
+  mutateTasks<T>(operation: (repository: TaskRepository) => Promise<T>): Promise<T>;
   createNote(input: CreateNoteInput): Promise<void>;
   setTaskCompleted(id: string, complete: boolean): Promise<void>;
 }
@@ -82,10 +84,11 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
     };
   }, [invalidate, refresh]);
 
-  async function commit(write: Promise<void>) {
-    await write;
+  async function commit<T>(write: Promise<T>) {
+    const result = await write;
     channel.current?.postMessage("changed");
     await refresh();
+    return result;
   }
 
   return (
@@ -98,6 +101,7 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
       },
       createAction,
       setCreateAction,
+      mutateTasks: (operation) => commit(operation(repositories.tasks)),
       createTask: (input) => commit(repositories.tasks.create(input)),
       createNote: (input) => commit(repositories.notes.create(input)),
       setTaskCompleted: (id, complete) => commit(repositories.tasks.setCompleted(id, complete)),
