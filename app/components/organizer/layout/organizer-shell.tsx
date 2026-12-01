@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
@@ -14,6 +14,7 @@ import {
 } from "@/app/config/organizer-navigation";
 import { getDashboardData } from "@/app/features/organizer/dashboard-data";
 import { OrganizerProvider, useOrganizer } from "@/app/features/organizer/organizer-provider";
+import { organizerWorkspaceHref } from "@/app/config/release";
 import { displayDate } from "@/app/lib/organizer/dates";
 import { cn } from "@/lib/utils";
 import { CreateDialog, QuickActionList } from "../shared/quick-create";
@@ -21,7 +22,11 @@ import { focus, GuestStorageNotice, iconButton, popoverClass, primaryButton, qui
 import { CommandPalette } from "./command-palette";
 
 export function OrganizerShell({ children }: { children: React.ReactNode }) {
-  return <OrganizerProvider><Workspace>{children}</Workspace></OrganizerProvider>;
+  return <OrganizerProvider>
+    <Suspense fallback={<main className="mx-auto w-full max-w-[90rem] p-6" aria-busy="true">Loading organizer…</main>}>
+      <Workspace>{children}</Workspace>
+    </Suspense>
+  </OrganizerProvider>;
 }
 
 function Workspace({ children }: { children: React.ReactNode }) {
@@ -87,7 +92,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
 
 function Brand({ collapsed = false, onClick }: { collapsed?: boolean; onClick?: () => void }) {
   return (
-    <Link href="/organizer" aria-label="iUseDaily organizer" onClick={onClick} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-1", focus)}>
+    <Link href={organizerWorkspaceHref} aria-label="iUseDaily organizer" onClick={onClick} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-1", focus)}>
       <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#2563eb] text-base font-black text-white">i</span>
       {!collapsed && <span className="text-lg font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>}
     </Link>

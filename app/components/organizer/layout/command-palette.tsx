@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { CornerDownLeft, Search } from "lucide-react";
-import { searchOrganizer, searchProviders, taskSearchProvider, type SearchEntry } from "@/app/features/organizer/search";
+import { noteSearchProvider, searchOrganizer, searchProviders, taskSearchProvider, type SearchEntry } from "@/app/features/organizer/search";
 import { useOrganizer } from "@/app/features/organizer/organizer-provider";
 import { cn } from "@/lib/utils";
 import { DialogClose, DialogSurface, focus } from "../shared/ui";
@@ -64,7 +64,7 @@ function PaletteContent({ close }: { close: () => void }) {
 
   useEffect(() => {
     let current = true;
-    const providers = records ? [...searchProviders, taskSearchProvider(records.tasks, records.taskCategories)] : searchProviders;
+    const providers = records ? [...searchProviders, taskSearchProvider(records.tasks, records.taskCategories), noteSearchProvider(records)] : searchProviders;
     searchOrganizer(query, providers).then(
       (entries) => { if (current) setResponse({ query, entries }); },
       () => { if (current) setResponse({ query, entries: [], failed: true }); },
@@ -78,7 +78,7 @@ function PaletteContent({ close }: { close: () => void }) {
   return (
     <DialogSurface initialFocus={input}>
       <Dialog.Title className="sr-only">Search workspace</Dialog.Title>
-      <Dialog.Description className="sr-only">Find tasks, organizer pages, Everyday Tools, and quick actions.</Dialog.Description>
+      <Dialog.Description className="sr-only">Find notes, tasks, organizer pages, Everyday Tools, and quick actions.</Dialog.Description>
       <Autocomplete.Root
         inline open
         autoHighlight
@@ -115,7 +115,11 @@ function PaletteContent({ close }: { close: () => void }) {
               }}
             >
               <entry.icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 break-words font-medium">{entry.label}</span>
+              <span className="min-w-0 flex-1 break-words">
+                <span className="block font-medium">{entry.label}</span>
+                {entry.preview && <span className="block truncate text-xs text-muted-foreground">{entry.preview}</span>}
+                {entry.detail && <span className="block truncate text-xs text-muted-foreground">{entry.detail}</span>}
+              </span>
               <span className="shrink-0 text-xs text-muted-foreground">{entry.group}</span>
             </Autocomplete.Item>
           )}

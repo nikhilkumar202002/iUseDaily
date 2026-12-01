@@ -6,6 +6,7 @@ import { displayDate, instant } from "@/app/lib/organizer/dates";
 import { useOrganizer } from "@/app/features/organizer/organizer-provider";
 import { displayDueDate, displayDueTime } from "@/app/features/organizer/tasks/task-date";
 import { priorityLabels, statusLabels } from "@/app/features/organizer/tasks/task-queries";
+import { noteHref, notePreview } from "@/app/features/organizer/notes/note-queries";
 import type { Note, Task } from "@/app/types/organizer";
 import { cn } from "@/lib/utils";
 import { focus } from "./ui";
@@ -74,24 +75,15 @@ function TaskRow({ task }: { task: Task }) {
   );
 }
 
-export function NoteList({ notes, previews = false }: { notes: Note[]; previews?: boolean }) {
+export function NoteList({ notes }: { notes: Note[] }) {
   return (
     <ul className="divide-y">
       {notes.map((note) => {
-        const updated = displayDate(instant(note.updatedAt));
+        const updated = displayDate(instant(note.updatedAt), { dateStyle: "medium", timeStyle: "short" });
         return (
           <li key={note.id} className="px-4 py-3 sm:px-5">
-            {previews ? (
-              <div>
-                <p className="break-words text-sm font-medium">{note.title}</p>
-                <p className="mt-1 line-clamp-2 break-words text-sm text-muted-foreground">{note.body || "No note text"}</p>
-              </div>
-            ) : (
-              <details>
-                <summary className={cn("min-h-11 cursor-pointer content-center break-words rounded text-sm font-medium", focus)}>{note.title}</summary>
-                <p className="mt-1 break-words whitespace-pre-wrap text-sm text-muted-foreground">{note.body || "No note text"}</p>
-              </details>
-            )}
+            <Link href={noteHref(note.id)} className={cn("block break-words rounded text-sm font-medium hover:underline", focus)}>{note.title}</Link>
+            <p className="mt-1 line-clamp-2 break-words text-sm text-muted-foreground">{notePreview(note.plainText) || "Empty note"}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {updated ? <>Updated <time dateTime={note.updatedAt}>{updated}</time></> : "Modified date unavailable"}
             </p>

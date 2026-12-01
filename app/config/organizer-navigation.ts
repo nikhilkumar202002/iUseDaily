@@ -4,6 +4,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { organizerWorkspaceHref } from "./release";
+
 interface NavigationItem {
   href: string;
   label: string;
@@ -11,7 +13,7 @@ interface NavigationItem {
 }
 
 export const organizerNavigation = [
-  { href: "/organizer", label: "Overview", icon: LayoutDashboard },
+  { href: organizerWorkspaceHref, label: "Overview", icon: LayoutDashboard },
   { href: "/organizer/tasks", label: "My Tasks", icon: ListTodo },
   { href: "/organizer/notes", label: "Notes", icon: NotebookPen },
   { href: "/organizer/calendar", label: "Calendar", icon: CalendarDays },
@@ -28,7 +30,7 @@ export const assistantItem = { label: "AI Assistant", icon: Sparkles };
 
 export function activeNavigation(pathname: string) {
   return [...organizerNavigation, settingsLink].find(
-    ({ href }) => pathname === href || (href !== "/organizer" && pathname.startsWith(href + "/")),
+    ({ href }) => pathname === href || pathname.startsWith(href + "/"),
   );
 }
 

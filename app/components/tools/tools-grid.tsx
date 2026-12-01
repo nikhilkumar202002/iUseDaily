@@ -30,7 +30,7 @@ export function ToolsGrid({
           <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
             {searchQuery.trim() ? "Search results" : selectedCategoryName}
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+          <p role="status" className="mt-0.5 break-words text-xs text-muted-foreground sm:text-sm">
             {searchQuery.trim() ? (
               <>
                 Showing {displayedTools.length} result{displayedTools.length === 1 ? "" : "s"} for{" "}

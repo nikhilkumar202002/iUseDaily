@@ -111,7 +111,7 @@ function readRecords<T>(
   for (const name of stores) {
     const request = transaction.objectStore(name).getAll();
     request.onsuccess = () => {
-      data[name] = request.result;
+      data[name] = request.result as T[typeof name];
       if (--remaining === 0) {
         try { done(data); } catch (error) { fail(error); }
       }

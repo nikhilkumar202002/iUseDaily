@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { CreateAction } from "../../config/organizer-navigation";
 import { indexedDbStorage } from "../../lib/organizer/indexed-db";
 import { createOrganizerRepositories } from "../../lib/organizer/repositories";
@@ -62,9 +62,20 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
     await refresh();
     return result;
   }, [refresh]);
-  const noteAutosave = useMemo(() => new NoteAutosave(
-    (id, draft, version) => commit(repositories.notes.save(id, draft, version)),
-  ), [commit]);
+  const [noteAutosave] = useState(() => new NoteAutosave(repositories.notes.save));
+
+  useEffect(() => noteAutosave.subscribeToSaves((note) => {
+    invalidate();
+    setState((current) => current.status !== "ready" ? current : {
+      ...current,
+      records: {
+        ...current.records,
+        notes: current.records.notes.map((item) => item.id === note.id && item.revision < note.revision ? note : item),
+      },
+    });
+    channel.current?.postMessage("changed");
+    void refresh();
+  }), [invalidate, noteAutosave, refresh]);
 
   useEffect(() => {
     function beforeUnload(event: BeforeUnloadEvent) {

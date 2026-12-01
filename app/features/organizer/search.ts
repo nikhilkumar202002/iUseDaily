@@ -1,14 +1,20 @@
-import { ListTodo, type LucideIcon } from "lucide-react";
+import { ListTodo, NotebookPen, type LucideIcon } from "lucide-react";
 import type { Task, TaskCategory } from "../../types/organizer";
 import { taskMatchesSearch } from "./tasks/task-queries";
 import { tools } from "../../config/tools";
 import { organizerNavigation, quickActions, settingsLink, toolsLink, type CreateAction } from "../../config/organizer-navigation";
+
+import { displayDate, instant } from "../../lib/organizer/dates";
+import { folderPath, noteHref, noteMatches, notePreview, searchWords } from "./notes/note-queries";
+import type { NoteData } from "./notes/note-repository";
 
 export type SearchEntry = {
   id: string;
   label: string;
   group: string;
   keywords?: string;
+  preview?: string;
+  detail?: string;
   icon: LucideIcon;
 } & ({ href: string } | { action: CreateAction });
 
@@ -66,6 +72,24 @@ export function taskSearchProvider(tasks: readonly Task[], categories: readonly 
         .map((task) => ({
           id: `task-${task.id}`, label: task.title, group: "Tasks", icon: ListTodo,
           href: `/organizer/tasks?task=${encodeURIComponent(task.id)}`,
+        }));
+    },
+  };
+}
+
+
+export function noteSearchProvider(data: NoteData): SearchProvider {
+  return {
+    search(query) {
+      const words = searchWords(query);
+      if (!words.length) return [];
+      return data.notes.filter((note) => !note.deletedAt && noteMatches(note, data, words))
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 25)
+        .map((note) => ({
+          id: `note-${note.id}`, label: note.title, group: "Notes", icon: NotebookPen,
+          href: noteHref(note.id), preview: notePreview(note.plainText, words),
+          detail: [folderPath(data.noteFolders, note.folderId) || "Unfiled", displayDate(instant(note.updatedAt))]
+            .filter(Boolean).join(" · "),
         }));
     },
   };

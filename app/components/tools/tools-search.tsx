@@ -24,6 +24,8 @@ export function ToolsSearch({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
+        !e.defaultPrevented &&
+        !(e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) &&
         (e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) &&
         document.activeElement !== inputRef.current
       ) {
@@ -75,6 +77,9 @@ export function ToolsSearch({
         <Search className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary" />
 
         <input
+          id="tool-search"
+          aria-label="Search tools"
+          maxLength={120}
           ref={inputRef}
           type="text"
           value={searchQuery}
@@ -84,7 +89,7 @@ export function ToolsSearch({
           }}
           onFocus={() => setShowSuggestions(true)}
           placeholder="What do you need to get done?"
-          className="w-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
+          className="w-full scroll-mt-24 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
         />
 
         {/* Clear Button */}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "./components/providers/theme-provider";
+import { site } from "./config/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,18 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "iUseDaily – Free Online Tools, AI Assistant & Daily Planner",
-  description:
-    "Simplify everyday life with iUseDaily. Explore free online tools, organize tasks and reminders, and get things done faster with AI assistance.",
-  applicationName: "iUseDaily",
-  keywords: [
-    "free online tools",
-    "daily productivity tools",
-    "AI assistant",
-    "online utilities",
-    "task organizer",
-    "daily planner",
-  ],
+  metadataBase: new URL(site.origin),
+  title: { default: site.name, template: "%s | iUseDaily" },
+  description: site.description,
+  applicationName: site.name,
 };
 
 export default function RootLayout({
@@ -36,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

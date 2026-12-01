@@ -82,7 +82,7 @@ export function OrganizerDashboard() {
 }
 
 function DashboardPanels({ dashboard }: { dashboard: DashboardData }) {
-  const { todaysTasks, upcomingTasks, completionProgress, schedule, recentNotes, reminders } = dashboard;
+  const { todaysTasks, upcomingTasks, completionProgress, schedule, recentNotes, pinnedNotes, reminders } = dashboard;
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Panel title="Today’s Tasks" icon={ClipboardList} action={<PanelLink href="/organizer/tasks">View all tasks</PanelLink>}>
@@ -127,10 +127,14 @@ function DashboardPanels({ dashboard }: { dashboard: DashboardData }) {
         )}
       </Panel>
 
+      {pinnedNotes.length > 0 && <Panel title="Pinned Notes" icon={NotebookPen} action={<PanelLink href="/organizer/notes?view=pinned">View pinned</PanelLink>}>
+        <NoteList notes={pinnedNotes} />
+      </Panel>}
+
       <Panel title="Recent Notes" icon={NotebookPen} action={<PanelLink href="/organizer/notes">View all notes</PanelLink>}>
         {recentNotes.length ? (
           <>
-            <NoteList notes={recentNotes} previews />
+            <NoteList notes={recentNotes} />
             <div className="border-t px-3"><CreateButton action="note" subtle /></div>
           </>
         ) : (

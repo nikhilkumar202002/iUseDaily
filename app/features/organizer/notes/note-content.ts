@@ -111,11 +111,13 @@ export function cleanNoteDocument(input: NoteDocument): NoteDocument {
   return { type: "doc", content: content.length ? content : [paragraph] };
 }
 
-export function notePlainText(node: NoteNode): string {
+export function notePlainText(node: NoteNode, checklist = false): string {
   if (node.type === "text") return node.text ?? "";
   if (node.type === "hardBreak") return "\n";
   const inline = ["paragraph", "heading", "codeBlock"].includes(node.type);
-  return (node.content ?? []).map(notePlainText).join(inline ? "" : node.type === "tableRow" ? "\t" : "\n");
+  const contents = (node.content ?? []).map((child) => notePlainText(child, checklist))
+    .join(inline ? "" : node.type === "tableRow" ? "\t" : "\n");
+  return checklist && node.type === "taskItem" ? `[${node.attrs?.checked ? "x" : " "}] ${contents}` : contents;
 }
 
 export function noteStatistics(content: NoteDocument) {

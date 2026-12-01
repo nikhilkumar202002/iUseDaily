@@ -17,6 +17,8 @@ interface Entry {
 
 export class NoteAutosave {
   private entries = new Map<string, Entry>();
+  private saved = new Map<string, Note>();
+  private saveListeners = new Set<(note: Note) => void>();
   private listeners = new Set<() => void>();
 
   private save: (id: string, draft: NoteDraft, revision: number) => Promise<Note>;
@@ -32,7 +34,16 @@ export class NoteAutosave {
     return () => { this.listeners.delete(listener); };
   };
 
+  subscribeToSaves(listener: (note: Note) => void) {
+    this.saveListeners.add(listener);
+    return () => { this.saveListeners.delete(listener); };
+  }
+
   read(id: string) { return this.entries.get(id)?.state ?? null; }
+  latestSaved(id: string) { return this.saved.get(id); }
+  acknowledge(id: string, revision: number) {
+    if ((this.saved.get(id)?.revision ?? Infinity) <= revision) this.saved.delete(id);
+  }
   hasPending() { return this.entries.size > 0; }
   private notify() { for (const listener of this.listeners) listener(); }
 
@@ -60,6 +71,8 @@ export class NoteAutosave {
           entry.state = { value, revision, status: "saving" };
           this.notify();
           const saved = await this.save(id, value, revision);
+          this.saved.set(id, saved);
+          for (const listener of this.saveListeners) listener(saved);
           if (value === entry.state.value) {
             this.entries.delete(id);
             return true;

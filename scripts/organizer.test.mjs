@@ -3,21 +3,27 @@ import { test } from "node:test";
 import { activeNavigation } from "../app/config/organizer-navigation.ts";
 import { tools } from "../app/config/tools.ts";
 import { getDashboardData, readDashboardRecords } from "../app/features/organizer/dashboard-data.ts";
-import { searchOrganizer, taskSearchProvider } from "../app/features/organizer/search.ts";
+import { noteSearchProvider, searchOrganizer, taskSearchProvider } from "../app/features/organizer/search.ts";
 import { dateOnly, greetingFor, instant, localDateKey } from "../app/lib/organizer/dates.ts";
 import { indexedDbStorage } from "../app/lib/organizer/indexed-db.ts";
 import { emptyFilters, queryTasks } from "../app/features/organizer/tasks/task-queries.ts";
 import { nextOccurrence, nextStartDate } from "../app/features/organizer/tasks/task-recurrence.ts";
+import { cleanNoteDocument, notePlainText, noteStatistics, safeNoteLink, textDocument } from "../app/features/organizer/notes/note-content.ts";
+import { NoteAutosave } from "../app/features/organizer/notes/note-autosave.ts";
+import { exportNote } from "../app/features/organizer/notes/note-export.ts";
+import { folderPath, highlightParts, queryNotes } from "../app/features/organizer/notes/note-queries.ts";
+import { migrateLegacyNote, NoteConflict } from "../app/features/organizer/notes/note-repository.ts";
+import { noteTemplates } from "../app/features/organizer/notes/note-templates.ts";
 import { createOrganizerRepositories } from "../app/lib/organizer/repositories.ts";
 
 const now = new Date(2026, 11, 1, 12);
 const hour = (value, day = 1) => new Date(2026, 11, day, value).toISOString();
-const empty = { tasks: [], subtasks: [], taskCategories: [], notes: [], reminders: [], events: [] };
+const empty = { tasks: [], subtasks: [], taskCategories: [], notes: [], noteFolders: [], noteTags: [], reminders: [], events: [] };
 
 test("empty repositories return zero summaries and empty dashboard lists", () => {
   assert.deepEqual(getDashboardData(empty, now), {
     counts: { pendingTasks: 0, overdueTasks: 0, completedToday: 0, upcomingReminders: 0, eventsToday: 0 },
-    todaysTasks: [], upcomingTasks: [], completionProgress: { completed: 0, total: 0 }, recentNotes: [], reminders: [], schedule: [],
+    todaysTasks: [], upcomingTasks: [], completionProgress: { completed: 0, total: 0 }, recentNotes: [], pinnedNotes: [], reminders: [], schedule: [],
   });
 });
 
@@ -54,7 +60,7 @@ test("dashboard derives counts, grouping, order, and date eligibility from repos
   ];
   const records = await readDashboardRecords({
     tasks: { snapshot: async () => ({ tasks, subtasks: [], taskCategories: [] }) },
-    notes: { list: async () => notes },
+    notes: { snapshot: async () => ({ notes, noteFolders: [], noteTags: [] }) },
     events: { list: async () => events },
     reminders: { list: async () => reminders },
   });
@@ -87,10 +93,10 @@ test("task and note writes use repositories, with persistent identifiers and ide
   await repositories.tasks.create({ title: " Plan ", priority: "high", dueDate: "2026-12-01" });
   await repositories.notes.create({ title: " Ideas ", body: " Draft " });
   const [task] = await repositories.tasks.list();
-  const [note] = await repositories.notes.list();
+  const [note] = (await repositories.notes.snapshot()).notes;
   assert.equal(task.title, "Plan");
   assert.equal(note.title, "Ideas");
-  assert.equal(note.body, "Draft");
+  assert.equal(note.plainText, " Draft ");
   assert.notEqual(task.id, note.id);
   await repositories.tasks.setCompleted(task.id, true);
   const [completed] = await repositories.tasks.list();
@@ -110,7 +116,7 @@ test("unavailable browser storage and repository failures remain explicit", asyn
   await assert.rejects(
     readDashboardRecords({
       tasks: { snapshot: async () => { throw new Error("storage denied"); } },
-      notes: { list: async () => [] },
+      notes: { snapshot: async () => ({ notes: [], noteFolders: [], noteTags: [] }) },
       events: { list: async () => [] },
       reminders: { list: async () => [] },
     }),
@@ -133,7 +139,8 @@ test("search covers the existing Tools catalog, organizer navigation, and availa
 });
 
 test("active matching leaves the overview inactive on child routes", () => {
-  assert.equal(activeNavigation("/organizer")?.label, "Overview");
+  assert.equal(activeNavigation("/organizer"), undefined);
+  assert.equal(activeNavigation("/organizer/workspace")?.label, "Overview");
   assert.equal(activeNavigation("/organizer/tasks")?.label, "My Tasks");
   assert.equal(activeNavigation("/organizer/tasks/example")?.label, "My Tasks");
   assert.equal(activeNavigation("/organizer/tasksmith"), undefined);
@@ -142,10 +149,16 @@ test("active matching leaves the overview inactive on child routes", () => {
 function createTestRepositories() {
   let taskData = { tasks: new Map(), subtasks: new Map(), taskCategories: new Map() };
   let pending = Promise.resolve();
-  const notes = new Map();
+  let notes = { notes: new Map(), noteFolders: new Map(), noteTags: new Map() };
   return createOrganizerRepositories({
-    list: async (store) => store === "notes" ? Array.from(notes.values()) : [],
-    insert: async (_store, record) => notes.set(record.id, record),
+    list: async () => [],
+    readNoteData: async () => Object.fromEntries(Object.entries(notes).map(([key, data]) => [key, Array.from(data.values())])),
+    async changeNoteData(change) {
+      const next = structuredClone(notes);
+      const result = change(next);
+      notes = next;
+      return result;
+    },
     readTaskData: async () => Object.fromEntries(Object.entries(taskData).map(([key, data]) => [key, Array.from(data.values())])),
     changeTaskData(change) {
       const transaction = pending.then(() => {
@@ -326,4 +339,186 @@ test("task views, combined filters, ranges, sorting, and palette search use stor
   const matches = await searchOrganizer(query, [taskSearchProvider(tasks, taskCategories)]);
   assert.equal(matches.length, 2);
   assert.ok(matches.every(({ href }) => href.startsWith("/organizer/tasks?task=")));
+});
+
+test("legacy note migration preserves attribution and line structure", () => {
+  const legacy = { id: "old", title: "<Title>", body: "First\r\n\r\nThird", createdAt: hour(1), updatedAt: hour(2) };
+  const note = migrateLegacyNote(legacy);
+  assert.equal(note.id, legacy.id);
+  assert.equal(note.title, legacy.title);
+  assert.equal(note.plainText, "First\n\nThird");
+  assert.equal(note.createdAt, legacy.createdAt);
+  assert.equal(note.updatedAt, legacy.updatedAt);
+  assert.equal(note.revision, 1);
+  assert.equal(note.body, undefined);
+});
+
+test("note CRUD maintains canonical content, independent copies, and archive, pin, and trash state", async () => {
+  const repo = createTestRepositories().notes;
+  const first = await repo.create({ title: "  First  ", body: "initial" });
+  const draft = { title: " Renamed ", content: textDocument("Revised\nbody") };
+  const edited = await repo.save(first.id, draft, first.revision);
+  assert.equal(edited.title, "Renamed");
+  assert.equal(edited.plainText, "Revised\nbody");
+  assert.equal(edited.revision, 2);
+  assert.deepEqual(await repo.save(edited.id, draft, edited.revision), edited);
+  await assert.rejects(repo.save(first.id, draft, first.revision), NoteConflict);
+  await repo.organize(edited.id, { isPinned: true, isArchived: true });
+  const copy = await repo.duplicate(edited.id);
+  assert.notEqual(edited.id, copy.id);
+  assert.equal(copy.isPinned, false);
+  assert.equal(copy.isArchived, false);
+  assert.deepEqual(copy.content, edited.content);
+  await assert.rejects(repo.permanentlyDelete(edited.id), /trash/);
+  const trashed = await repo.trash(edited.id);
+  assert.ok(trashed.deletedAt);
+  await assert.rejects(repo.save(trashed.id, draft, trashed.revision), /Restore/);
+  const restored = await repo.restore(edited.id);
+  assert.equal(restored.deletedAt, undefined);
+  assert.equal(restored.isPinned, true);
+  assert.equal(restored.isArchived, true);
+  await repo.trash(edited.id);
+  await repo.permanentlyDelete(edited.id);
+  assert.deepEqual((await repo.snapshot()).notes.map(({ id }) => id), [copy.id]);
+});
+
+test("nested folders reject cycles and deletion reparents notes and child folders", async () => {
+  const repo = createTestRepositories().notes;
+  const root = await repo.saveFolder({ name: "Work", color: "#2563eb" });
+  const child = await repo.saveFolder({ name: "Research", parentId: root.id });
+  const grandchild = await repo.saveFolder({ name: "Drafts", parentId: child.id });
+  await assert.rejects(repo.saveFolder({ name: "Work", parentId: grandchild.id }, root.id), /cannot contain itself/);
+  await assert.rejects(repo.saveFolder({ name: "work" }), /already in use/);
+  await repo.saveFolder({ name: "Research and interviews", parentId: root.id }, child.id);
+  assert.equal(folderPath((await repo.snapshot()).noteFolders, grandchild.id), "Work / Research and interviews / Drafts");
+  const note = await repo.create({ title: "Interview", folderId: child.id });
+  await repo.deleteFolder(child.id);
+  const data = await repo.snapshot();
+  assert.equal(data.notes.find(({ id }) => id === note.id).folderId, root.id);
+  assert.equal(data.noteFolders.find(({ id }) => id === grandchild.id).parentId, root.id);
+});
+
+test("tag IDs survive renaming, deduplicate assignment, and detach on deletion", async () => {
+  const repo = createTestRepositories().notes;
+  const first = await repo.saveTag({ name: " Work " });
+  await assert.rejects(repo.saveTag({ name: "WORK" }), /already in use/);
+  const second = await repo.saveTag({ name: "Plan", color: "#101010" });
+  const note = await repo.create({ title: "Planning", tags: [first.id, first.id, second.id] });
+  assert.deepEqual(note.tags, [first.id, second.id]);
+  await repo.saveTag({ name: "Renamed" }, first.id);
+  await repo.deleteTag(second.id);
+  const data = await repo.snapshot();
+  assert.deepEqual(data.notes[0].tags, [first.id]);
+  assert.equal(data.noteTags[0].name, "Renamed");
+});
+
+test("note filters and palette search locate folder, tags, and body without exposing trash", async () => {
+  const repo = createTestRepositories().notes;
+  const folder = await repo.saveFolder({ name: "Interviews" });
+  const tag = await repo.saveTag({ name: "Candidate" });
+  const note = await repo.create({
+    title: "Résumé discussion", body: "Ask about <b>distributed</b> queues.", folderId: folder.id, tags: [tag.id],
+  });
+  await repo.organize(note.id, { isPinned: true });
+  const discarded = await repo.create({ title: "Discarded", body: "distributed", folderId: folder.id, tags: [tag.id] });
+  await repo.trash(discarded.id);
+  const data = await repo.snapshot();
+  assert.deepEqual(queryNotes(data, { view: "pinned", folderId: folder.id, tagId: tag.id, query: "distributed candidate" }).map(({ id }) => id), [note.id]);
+  assert.deepEqual(queryNotes(data, { view: "trash" }).map(({ id }) => id), [discarded.id]);
+  const found = await searchOrganizer("interviews candidate distributed", [noteSearchProvider(data)]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].href, `/organizer/notes/${note.id}`);
+  assert.match(found[0].preview, /distributed/);
+  assert.match(found[0].detail, /Interviews/);
+  assert.deepEqual(highlightParts("<b>Distributed</b>", ["distributed"]).filter(({ match }) => match), [{ text: "Distributed", match: true }]);
+});
+
+test("templates provide editable JSON and actual document statistics", () => {
+  assert.equal(noteTemplates.length, 10);
+  assert.equal(notePlainText(noteTemplates[0].content), "");
+  const checklist = structuredClone(noteTemplates[9].content);
+  const list = checklist.content.find(({ type }) => type === "taskList");
+  list.content[0].attrs.checked = true;
+  const stats = noteStatistics(checklist);
+  assert.deepEqual(stats.checklist, { completed: 1, total: 2 });
+  assert.ok(stats.words > 10);
+  assert.ok(stats.characters > stats.words);
+  assert.equal(stats.readingMinutes, 1);
+});
+
+test("exports are derived from the canonical document, preserve formatting, and reject unsafe HTML and links", async () => {
+  const repo = createTestRepositories().notes;
+  const input = {
+    type: "doc", content: [
+      { type: "paragraph", attrs: { textAlign: "center", onclick: "alert(1)" }, content: [
+        { type: "text", text: '<script>alert("x")</script>', marks: [{ type: "bold" }, { type: "link", attrs: { href: "javascript:alert(1)" } }] },
+        { type: "hardBreak" },
+        { type: "text", text: "Read docs", marks: [{ type: "link", attrs: { href: "https://example.com/docs", onclick: "alert(1)" } }] },
+      ] },
+      { type: "image", attrs: { src: "https://example.com/track" } },
+      { type: "taskList", content: [{ type: "taskItem", attrs: { checked: true }, content: textDocument("Reviewed").content }] },
+    ],
+  };
+  const note = await repo.create({ title: "../<title>", content: input });
+  assert.deepEqual(note.content, cleanNoteDocument(input));
+  assert.equal(safeNoteLink("https://user:password@example.com"), undefined);
+  assert.equal(safeNoteLink("data:text/html,<script>alert(1)</script>"), undefined);
+  assert.equal(safeNoteLink("mailto:test@example.com"), "mailto:test@example.com");
+  const html = exportNote(note, "html");
+  assert.doesNotMatch(html.filename, /[<>/]/);
+  assert.doesNotMatch(html.text, /<script|javascript:|onclick|<img/i);
+  assert.match(html.text, /<strong>&lt;script&gt;/);
+  assert.match(html.text, /href="https:\/\/example\.com\/docs"/);
+  assert.match(html.text, /text-align:center/);
+  assert.match(exportNote(note, "md").text, /- \[x\] Reviewed/);
+  assert.match(exportNote(note, "txt").text, /\[x\] Reviewed/);
+  assert.deepEqual(JSON.parse(exportNote(note, "json").text).note.content, note.content);
+});
+
+test("autosave debounces, keeps rapid switches independent, and serializes newer edits", async () => {
+  const repo = createTestRepositories().notes;
+  const first = await repo.create({ title: "A" });
+  const second = await repo.create({ title: "B" });
+  const calls = [];
+  let release;
+  const hold = new Promise((resolve) => { release = resolve; });
+  const autosave = new NoteAutosave(async (id, draft, version) => {
+    calls.push([id, draft.title, version]);
+    if (id === first.id && calls.length === 1) await hold;
+    return repo.save(id, draft, version);
+  }, 10_000);
+  autosave.edit(first.id, { title: "A old", content: first.content }, first.revision);
+  autosave.edit(first.id, { title: "A first write", content: first.content }, first.revision);
+  assert.equal(calls.length, 0);
+  const saving = autosave.flush(first.id);
+  await Promise.resolve();
+  autosave.edit(first.id, { title: "A newest", content: first.content }, first.revision);
+  autosave.edit(second.id, { title: "B new", content: second.content }, second.revision);
+  await autosave.flush(second.id);
+  release();
+  assert.equal(await saving, true);
+  assert.deepEqual(calls, [[first.id, "A first write", 1], [second.id, "B new", 1], [first.id, "A newest", 2]]);
+  assert.equal(autosave.hasPending(), false);
+  assert.equal(autosave.latestSaved(first.id).title, "A newest");
+});
+
+test("autosave retains a failed draft, retries storage errors, and requires explicit conflict resolution", async () => {
+  const repo = createTestRepositories().notes;
+  const note = await repo.create({ title: "Original" });
+  let fail = true;
+  const autosave = new NoteAutosave((id, draft, version) => {
+    if (fail) return Promise.reject(new Error("Quota exceeded"));
+    return repo.save(id, draft, version);
+  }, 10_000);
+  autosave.edit(note.id, { title: "Local draft", content: note.content }, note.revision);
+  assert.equal(await autosave.flush(note.id), false);
+  assert.equal(autosave.read(note.id).error, "Quota exceeded");
+  assert.equal(autosave.read(note.id).value.title, "Local draft");
+  fail = false;
+  const other = await repo.save(note.id, { title: "Elsewhere", content: note.content }, note.revision);
+  assert.equal(await autosave.flush(note.id), false);
+  assert.equal(autosave.read(note.id).conflict.revision, other.revision);
+  assert.equal((await repo.snapshot()).notes[0].title, "Elsewhere");
+  assert.equal(await autosave.keepDraft(note.id), true);
+  assert.equal((await repo.snapshot()).notes[0].title, "Local draft");
 });

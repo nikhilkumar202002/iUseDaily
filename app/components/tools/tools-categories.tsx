@@ -26,14 +26,15 @@ export function ToolsCategories({
             <button
               key={category.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => onSelectCategory(category.id)}
-              className={`group inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all duration-150 ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
                 isSelected
                   ? "bg-foreground text-background shadow-sm"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{category.name}</span>
               <span
                 className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
