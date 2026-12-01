@@ -1,7 +1,12 @@
 export function instant(value?: string): Date | undefined {
-  if (!value) return undefined;
+  const datePart = value?.match(/^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/)?.[1];
+  if (!value || !datePart) return undefined;
+
+  const calendarDate = new Date(`${datePart}T00:00:00Z`);
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== datePart) return undefined;
+
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  return Number.isFinite(date.getTime()) ? date : undefined;
 }
 
 export function localDateKey(date: Date) {
@@ -14,8 +19,8 @@ export function localDateKey(date: Date) {
 
 export function dateOnly(value?: string): Date | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const date = instant(`${value}T00:00:00`);
-  return date && localDateKey(date) === value ? date : undefined;
+  const date = new Date(`${value}T00:00:00`);
+  return localDateKey(date) === value ? date : undefined;
 }
 
 export function displayDate(date?: Date, options: Intl.DateTimeFormatOptions = { dateStyle: "medium" }) {

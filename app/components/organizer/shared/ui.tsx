@@ -98,9 +98,9 @@ export function DialogSurface({ className, children, ...props }: Dialog.Popup.Pr
   );
 }
 
-export function DialogClose() {
+export function DialogClose({ disabled }: { disabled?: boolean }) {
   return (
-    <Dialog.Close aria-label="Close dialog" className={iconButton}>
+    <Dialog.Close aria-label="Close dialog" disabled={disabled} className={iconButton}>
       <X aria-hidden="true" className="size-5" />
     </Dialog.Close>
   );

@@ -4,7 +4,7 @@ import { activeNavigation } from "../app/config/organizer-navigation.ts";
 import { tools } from "../app/config/tools.ts";
 import { getDashboardData, readDashboardRecords } from "../app/features/organizer/dashboard-data.ts";
 import { searchOrganizer } from "../app/features/organizer/search.ts";
-import { dateOnly, greetingFor, localDateKey } from "../app/lib/organizer/dates.ts";
+import { dateOnly, greetingFor, instant, localDateKey } from "../app/lib/organizer/dates.ts";
 import { indexedDbStorage } from "../app/lib/organizer/indexed-db.ts";
 import { createOrganizerRepositories } from "../app/lib/organizer/repositories.ts";
 
@@ -26,7 +26,7 @@ test("dashboard derives counts, grouping, order, and date eligibility from repos
     { id: "unscheduled", status: "pending" },
     { id: "invalid", status: "pending", dueDate: "2026-11-31" },
     { id: "done", status: "completed", completedAt: hour(9) },
-    { id: "old", status: "completed", completedAt: hour(9, 30).replace("12-30", "11-30") },
+    { id: "old", status: "completed", completedAt: new Date(2026, 10, 30, 9).toISOString() },
     { id: "unknown", status: "completed", completedAt: "invalid" },
   ];
   const events = [
@@ -35,7 +35,7 @@ test("dashboard derives counts, grouping, order, and date eligibility from repos
     { id: "morning", status: "scheduled", startsAt: hour(9) },
     { id: "first", status: "scheduled", startsAt: hour(13) },
     { id: "cancelled", status: "cancelled", startsAt: hour(15) },
-    { id: "invalid", status: "scheduled", startsAt: "invalid" },
+    { id: "invalid", status: "scheduled", startsAt: "2026-11-31T15:00:00Z" },
   ];
   const reminders = [
     { id: "later", status: "pending", remindAt: hour(15) },
@@ -65,6 +65,8 @@ test("date-only values use local calendar days and reject invalid input", () => 
   assert.equal(localDateKey(dateOnly("2026-12-01")), "2026-12-01");
   assert.equal(dateOnly("2026-11-31"), undefined);
   assert.equal(dateOnly("invalid"), undefined);
+  assert.equal(instant("2026-02-30T12:00:00Z"), undefined);
+  assert.equal(instant("2026-12-01T12:00:00+05:30")?.toISOString(), "2026-12-01T06:30:00.000Z");
   assert.equal(greetingFor(new Date(2026, 11, 1, 8)), "Good morning");
   assert.equal(greetingFor(now), "Good afternoon");
   assert.equal(greetingFor(new Date(2026, 11, 1, 20)), "Good evening");

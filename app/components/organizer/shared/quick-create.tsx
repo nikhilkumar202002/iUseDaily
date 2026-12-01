@@ -64,12 +64,8 @@ export function QuickActionList({ compact = false, onSelect }: {
 }
 
 export function CreateDialog() {
-  const { createAction, setCreateAction } = useOrganizer();
-  return (
-    <Dialog.Root open={createAction !== null} onOpenChange={(open) => { if (!open) setCreateAction(null); }}>
-      {createAction && <CreateForm key={createAction} action={createAction} />}
-    </Dialog.Root>
-  );
+  const { createAction } = useOrganizer();
+  return createAction && <CreateForm key={createAction} action={createAction} />;
 }
 
 function CreateForm({ action }: { action: CreateAction }) {
@@ -109,44 +105,49 @@ function CreateForm({ action }: { action: CreateAction }) {
   }
 
   return (
-    <DialogSurface initialFocus={titleInput}>
-      <div className="flex items-center justify-between border-b px-4 py-2 sm:px-5">
-        <Dialog.Title className="text-lg font-semibold">Create {action}</Dialog.Title>
-        <DialogClose />
-      </div>
-      <form onSubmit={submit} className="space-y-4 p-4 sm:p-5">
-        <Dialog.Description className="text-sm text-muted-foreground">Saved to this browser’s organizer.</Dialog.Description>
-        <fieldset disabled={saving} className="min-w-0 space-y-4">
-          <label className="block space-y-1.5 text-sm font-medium">
-            <span>Title</span>
-            <input name="title" ref={titleInput} required maxLength={160} className={inputClass} />
-          </label>
-          {action === "task" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="min-w-0 space-y-1.5 text-sm font-medium">
-                <span>Due date <span className="font-normal text-muted-foreground">(optional)</span></span>
-                <input name="dueDate" type="date" defaultValue={now ? localDateKey(now) : undefined} className={inputClass} />
-              </label>
-              <label className="min-w-0 space-y-1.5 text-sm font-medium">
-                <span>Priority</span>
-                <select className={inputClass} name="priority" defaultValue="medium">
-                  {taskPriorities.map((priority) => <option key={priority} value={priority}>{priority[0].toUpperCase() + priority.slice(1)}</option>)}
-                </select>
-              </label>
-            </div>
-          ) : (
-            <label className="block space-y-1.5 text-sm font-medium">
-              <span>Note <span className="font-normal text-muted-foreground">(optional)</span></span>
-              <textarea className={inputClass} name="body" rows={5} maxLength={20_000} />
-            </label>
-          )}
-        </fieldset>
-        {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Dialog.Close className={quietButton}>Cancel</Dialog.Close>
-          <button type="submit" disabled={saving} className={primaryButton}>{saving ? "Saving…" : `Save ${action}`}</button>
+    <Dialog.Root open onOpenChange={(open, details) => {
+      if (saving) details.cancel();
+      else if (!open) setCreateAction(null);
+    }}>
+      <DialogSurface initialFocus={titleInput}>
+        <div className="flex items-center justify-between border-b px-4 py-2 sm:px-5">
+          <Dialog.Title className="text-lg font-semibold">Create {action}</Dialog.Title>
+          <DialogClose disabled={saving} />
         </div>
-      </form>
-    </DialogSurface>
+        <form onSubmit={submit} className="space-y-4 p-4 sm:p-5">
+          <Dialog.Description className="text-sm text-muted-foreground">Saved to this browser’s organizer.</Dialog.Description>
+          <fieldset disabled={saving} className="min-w-0 space-y-4">
+            <label className="block space-y-1.5 text-sm font-medium">
+              <span>Title</span>
+              <input name="title" ref={titleInput} required maxLength={160} className={inputClass} />
+            </label>
+            {action === "task" ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="min-w-0 space-y-1.5 text-sm font-medium">
+                  <span>Due date <span className="font-normal text-muted-foreground">(optional)</span></span>
+                  <input name="dueDate" type="date" defaultValue={now ? localDateKey(now) : undefined} className={inputClass} />
+                </label>
+                <label className="min-w-0 space-y-1.5 text-sm font-medium">
+                  <span>Priority</span>
+                  <select className={inputClass} name="priority" defaultValue="medium">
+                    {taskPriorities.map((priority) => <option key={priority} value={priority}>{priority[0].toUpperCase() + priority.slice(1)}</option>)}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <label className="block space-y-1.5 text-sm font-medium">
+                <span>Note <span className="font-normal text-muted-foreground">(optional)</span></span>
+                <textarea className={inputClass} name="body" rows={5} maxLength={20_000} />
+              </label>
+            )}
+          </fieldset>
+          {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Dialog.Close disabled={saving} className={quietButton}>Cancel</Dialog.Close>
+            <button type="submit" disabled={saving} className={primaryButton}>{saving ? "Saving…" : `Save ${action}`}</button>
+          </div>
+        </form>
+      </DialogSurface>
+    </Dialog.Root>
   );
 }
