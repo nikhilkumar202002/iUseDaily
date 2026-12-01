@@ -18,7 +18,7 @@ const footerGroups = [
     title: "Productivity",
     links: [
       ["AI Assistant", "/ai-assistant"],
-      ["My Workspace", "/dashboard"],
+      ["My Workspace", "/organizer"],
       ["Tasks & Notes", "/organizer"],
       ["Reminders", "/organizer/reminders"],
       ["Daily Planner", "/organizer/calendar"],
