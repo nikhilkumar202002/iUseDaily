@@ -29,7 +29,7 @@ export function TaskSheet({ task, creating, subtasks, categories, close }: {
   categories: TaskCategory[];
   close: () => void;
 }) {
-  const { mutateTasks, now } = useOrganizer();
+  const { mutateTasks, now, taskSuggestion } = useOrganizer();
   const title = useRef<HTMLInputElement>(null);
   const initialVersion = useRef(task?.updatedAt);
   const busy = useRef(false);
@@ -96,8 +96,8 @@ export function TaskSheet({ task, creating, subtasks, categories, close }: {
               <Dialog.Description className="sr-only">Edit task details and subtasks.</Dialog.Description>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                 <fieldset disabled={saving} className="min-w-0 space-y-5">
-                  <label className={field}><span>Title</span><input ref={title} name="title" required maxLength={160} defaultValue={task?.title} className={inputClass} /></label>
-                  <label className={field}><span>Description</span><textarea name="description" rows={3} maxLength={20_000} defaultValue={task?.description} className={inputClass} /></label>
+                  <label className={field}><span>Title</span><input ref={title} name="title" required maxLength={160} defaultValue={task?.title ?? (creating ? taskSuggestion.trim().replace(/\s+/g, " ").slice(0, 160) : undefined)} className={inputClass} /></label>
+                  <label className={field}><span>Description</span><textarea name="description" rows={3} maxLength={20_000} defaultValue={task?.description ?? (creating && taskSuggestion.length > 160 ? taskSuggestion.slice(0, 20_000) : undefined)} className={inputClass} /></label>
                   <div className={grid}>
                     <label className={field}><span>Status</span><select name="status" defaultValue={task?.status ?? "todo"} className={inputClass}>
                       {taskStatuses.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}

@@ -1,9 +1,10 @@
 import type { OrganizerEntities, Task } from "../../types/organizer";
-import { taskStores, type TaskData, type TaskMaps, type TaskStore } from "../../features/organizer/tasks/task-repository";
+import { taskStores, type TaskData, type TaskMaps } from "../../features/organizer/tasks/task-repository";
+import { migrateLegacyNote, noteStores, type NoteData, type NoteMaps } from "../../features/organizer/notes/note-repository";
 import type { OrganizerStorage, StoreName } from "./repositories";
 
 const databaseName = "iusedaily-organizer";
-const databaseVersion = 2;
+const databaseVersion = 3;
 const initialStores = [
   "tasks", "notes", "events", "reminders", "shoppingLists",
   "shoppingListItems", "goals", "habits", "habitLogs", "dailyFlows",
@@ -27,6 +28,19 @@ function openDatabase(): Promise<IDBDatabase> {
       if (oldVersion < 2) {
         database.createObjectStore("subtasks", { keyPath: "id" });
         database.createObjectStore("taskCategories", { keyPath: "id" });
+      }
+      if (oldVersion < 3) {
+        database.createObjectStore("noteFolders", { keyPath: "id" });
+        database.createObjectStore("noteTags", { keyPath: "id" });
+        if (oldVersion > 0) {
+          const cursorRequest = request.transaction!.objectStore("notes").openCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            cursor.update(migrateLegacyNote(cursor.value));
+            cursor.continue();
+          };
+        }
       }
       if (oldVersion === 1) {
         let sortOrder = 0;
@@ -89,10 +103,12 @@ async function transact<T>(
   }
 }
 
-function readTasks(transaction: IDBTransaction, done: (data: TaskData) => void, fail: (error: unknown) => void) {
-  const data: TaskData = { tasks: [], subtasks: [], taskCategories: [] };
-  let remaining = taskStores.length;
-  for (const name of taskStores) {
+function readRecords<T>(
+  transaction: IDBTransaction, stores: readonly (keyof T & string)[], data: T,
+  done: (data: T) => void, fail: (error: unknown) => void,
+) {
+  let remaining = stores.length;
+  for (const name of stores) {
     const request = transaction.objectStore(name).getAll();
     request.onsuccess = () => {
       data[name] = request.result;
@@ -103,8 +119,8 @@ function readTasks(transaction: IDBTransaction, done: (data: TaskData) => void, 
   }
 }
 
-function writeChanges<K extends TaskStore>(
-  store: IDBObjectStore, original: TaskData[K], changed: TaskMaps[K],
+function writeChanges<T extends { id: string }>(
+  store: IDBObjectStore, original: readonly T[], changed: ReadonlyMap<string, T>,
 ) {
   const previous = new Map(original.map((item) => [item.id, item]));
   for (const [id, item] of changed) {
@@ -112,6 +128,30 @@ function writeChanges<K extends TaskStore>(
     previous.delete(id);
   }
   for (const id of previous.keys()) store.delete(id);
+}
+
+type Snapshot = Partial<Record<StoreName, { id: string }[]>>;
+type SnapshotMaps<S> = { [K in keyof S]: S[K] extends (infer E)[] ? Map<string, E> : never };
+
+function readSnapshot<S extends Snapshot>(stores: readonly (keyof S & StoreName)[], initial: S) {
+  return transact<S>([...stores], "readonly", (transaction, finish, fail) => {
+    readRecords(transaction, stores, initial, finish, fail);
+  });
+}
+
+function changeSnapshot<S extends Snapshot, R>(
+  stores: readonly (keyof S & StoreName)[], initial: S, change: (data: SnapshotMaps<S>) => R,
+) {
+  return transact<R>([...stores], "readwrite", (transaction, finish, fail) => {
+    readRecords(transaction, stores, initial, (data) => {
+      const changed = Object.fromEntries(stores.map((name) => [
+        name, new Map((data[name] ?? []).map((record) => [record.id, record])),
+      ]));
+      const result = change(changed as SnapshotMaps<S>);
+      for (const name of stores) writeChanges(transaction.objectStore(name), data[name] ?? [], changed[name]);
+      finish(result);
+    }, fail);
+  });
 }
 
 export const indexedDbStorage: OrganizerStorage = {
@@ -127,20 +167,15 @@ export const indexedDbStorage: OrganizerStorage = {
     });
   },
   readTaskData() {
-    return transact([...taskStores], "readonly", readTasks);
+    return readSnapshot<TaskData>(taskStores, { tasks: [], subtasks: [], taskCategories: [] });
   },
   changeTaskData<T>(change: (data: TaskMaps) => T) {
-    return transact<T>([...taskStores], "readwrite", (transaction, finish, fail) => {
-      readTasks(transaction, (data) => {
-        const changed: TaskMaps = {
-          tasks: new Map(data.tasks.map((task) => [task.id, task])),
-          subtasks: new Map(data.subtasks.map((subtask) => [subtask.id, subtask])),
-          taskCategories: new Map(data.taskCategories.map((category) => [category.id, category])),
-        };
-        const result = change(changed);
-        for (const name of taskStores) writeChanges(transaction.objectStore(name), data[name], changed[name]);
-        finish(result);
-      }, fail);
-    });
+    return changeSnapshot(taskStores, { tasks: [], subtasks: [], taskCategories: [] } as TaskData, change);
+  },
+  readNoteData() {
+    return readSnapshot<NoteData>(noteStores, { notes: [], noteFolders: [], noteTags: [] });
+  },
+  changeNoteData<T>(change: (data: NoteMaps) => T) {
+    return changeSnapshot(noteStores, { notes: [], noteFolders: [], noteTags: [] } as NoteData, change);
   },
 };

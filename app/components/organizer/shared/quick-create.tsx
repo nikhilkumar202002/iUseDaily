@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { noteHref } from "@/app/features/organizer/notes/note-queries";
 import { Dialog } from "@base-ui/react/dialog";
 import { Plus } from "lucide-react";
 import { quickActions, type CreateAction } from "@/app/config/organizer-navigation";
@@ -69,7 +71,8 @@ export function CreateDialog() {
 }
 
 function CreateForm({ action }: { action: CreateAction }) {
-  const { createTask, createNote, setCreateAction, now, state } = useOrganizer();
+  const router = useRouter();
+  const { createTask, mutateNotes, setCreateAction, now, state } = useOrganizer();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -98,7 +101,9 @@ function CreateForm({ action }: { action: CreateAction }) {
           priority: form.get("priority") as TaskPriority,
         });
       } else {
-        await createNote({ title, body: String(form.get("body") ?? "") });
+        const body = String(form.get("body") ?? "");
+        const note = await mutateNotes((repository) => repository.create({ title, body }));
+        router.push(noteHref(note.id));
       }
       setCreateAction(null);
     } catch {

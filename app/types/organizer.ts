@@ -54,9 +54,47 @@ export interface TaskCategory extends OrganizerEntity {
   icon?: string;
 }
 
+export interface NoteMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+export interface NoteNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: NoteNode[];
+  marks?: NoteMark[];
+  text?: string;
+}
+
+export interface NoteDocument extends NoteNode {
+  type: "doc";
+  content: NoteNode[];
+}
+
 export interface Note extends OrganizerEntity {
   title: string;
-  body: string;
+  content: NoteDocument;
+  plainText: string;
+  folderId?: string;
+  tags: string[]; // Stable NoteTag IDs.
+  color?: string;
+  isPinned: boolean;
+  isArchived: boolean;
+  deletedAt?: string;
+  revision: number;
+}
+
+export interface NoteFolder extends OrganizerEntity {
+  name: string;
+  parentId?: string;
+  color?: string;
+  sortOrder: number;
+}
+
+export interface NoteTag extends OrganizerEntity {
+  name: string;
+  color?: string;
 }
 
 export interface CalendarEvent extends OrganizerEntity {
@@ -118,6 +156,8 @@ export interface OrganizerEntities {
   subtasks: Subtask;
   taskCategories: TaskCategory;
   notes: Note;
+  noteFolders: NoteFolder;
+  noteTags: NoteTag;
   events: CalendarEvent;
   reminders: Reminder;
   shoppingLists: ShoppingList;

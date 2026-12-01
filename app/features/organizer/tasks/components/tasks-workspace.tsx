@@ -47,7 +47,7 @@ function TaskManager({ data, now }: { data: TaskData; now: Date }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
-  const { mutateTasks } = useOrganizer();
+  const { mutateTasks, setTaskSuggestion } = useOrganizer();
   const { tasks, subtasks, taskCategories } = data;
   const constrainedStatus = view === "completed" || view === "board";
   const category = filters.category;
@@ -125,7 +125,7 @@ function TaskManager({ data, now }: { data: TaskData; now: Date }) {
           <button type="button" onClick={() => setCategoriesOpen(true)} className={cn(quietButton, "border bg-card")}>
             <Tags aria-hidden="true" className="size-4" /> Categories
           </button>
-          <button type="button" onClick={() => updateUrl("task", "new")} className={primaryButton}>
+          <button type="button" onClick={() => { setTaskSuggestion(""); updateUrl("task", "new"); }} className={primaryButton}>
             <Plus aria-hidden="true" className="size-4" /> New task
           </button>
         </div>
@@ -189,13 +189,13 @@ function TaskManager({ data, now }: { data: TaskData; now: Date }) {
             description={hasFilters ? "Adjust the filters or try a different search." : emptyDescriptions[view]}
             action={hasFilters
               ? <button type="button" className={quietButton} onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-              : view === "all" ? <button type="button" className={quietButton} onClick={() => updateUrl("task", "new")}>Create a task</button> : undefined}
+              : view === "all" ? <button type="button" className={quietButton} onClick={() => { setTaskSuggestion(""); updateUrl("task", "new"); }}>Create a task</button> : undefined}
           />
         </div>
       )}
       {taskId && <TaskSheet key={taskId} task={activeTask} creating={taskId === "new"}
         subtasks={subtasks.filter(({ taskId: parentId }) => parentId === taskId)}
-        categories={taskCategories} close={() => updateUrl("task", null, true)} />}
+        categories={taskCategories} close={() => { setTaskSuggestion(""); updateUrl("task", null, true); }} />}
       {categoriesOpen && <TaskCategories categories={taskCategories} close={() => setCategoriesOpen(false)} />}
       {deleteIds.length > 0 && <TaskConfirmation
         title={deleteIds.length === 1 ? "Delete this task?" : `Delete ${deleteIds.length} tasks?`}

@@ -1,24 +1,25 @@
-import type { CalendarEvent, Note, Reminder } from "../../types/organizer";
+import type { CalendarEvent, Reminder } from "../../types/organizer";
 import { instant, localDateKey } from "../../lib/organizer/dates";
 import type { OrganizerRepositories } from "../../lib/organizer/repositories";
 
 import type { TaskData } from "./tasks/task-repository";
 import { compareDueDate, isOpenTask, isOverdue, tasksDueBetween } from "./tasks/task-date";
 
-export interface DashboardRecords extends TaskData {
-  notes: Note[];
+import type { NoteData } from "./notes/note-repository";
+
+export interface DashboardRecords extends TaskData, NoteData {
   reminders: Reminder[];
   events: CalendarEvent[];
 }
 
 export async function readDashboardRecords(repositories: Pick<OrganizerRepositories, "tasks" | "notes" | "reminders" | "events">): Promise<DashboardRecords> {
-  const [taskData, notes, reminders, events] = await Promise.all([
+  const [taskData, noteData, reminders, events] = await Promise.all([
     repositories.tasks.snapshot(),
-    repositories.notes.list(),
+    repositories.notes.snapshot(),
     repositories.reminders.list(),
     repositories.events.list(),
   ]);
-  return { ...taskData, notes, reminders, events };
+  return { ...taskData, ...noteData, reminders, events };
 }
 
 export function sortByLastModified<T extends { updatedAt: string }>(records: T[]) {
@@ -68,7 +69,9 @@ export function getDashboardData(records: DashboardRecords, now: Date) {
     else schedule.set(key, [entry]);
   }
 
-  const recentNotes = sortByLastModified(records.notes).slice(0, 3);
+  const activeNotes = records.notes.filter((note) => !note.deletedAt && !note.isArchived);
+  const recentNotes = sortByLastModified(activeNotes).slice(0, 3);
+  const pinnedNotes = sortByLastModified(activeNotes.filter((note) => note.isPinned)).slice(0, 3);
 
   return {
     counts: {
@@ -82,6 +85,7 @@ export function getDashboardData(records: DashboardRecords, now: Date) {
     upcomingTasks,
     completionProgress: { completed: completed.length, total: completed.length + active.length },
     recentNotes,
+    pinnedNotes,
     reminders: reminders.slice(0, 4),
     schedule: Array.from(schedule.values()),
   };

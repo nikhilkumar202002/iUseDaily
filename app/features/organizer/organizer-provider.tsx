@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { CreateAction } from "../../config/organizer-navigation";
 import { indexedDbStorage } from "../../lib/organizer/indexed-db";
-import { createOrganizerRepositories, type CreateNoteInput } from "../../lib/organizer/repositories";
+import { createOrganizerRepositories } from "../../lib/organizer/repositories";
+import { NoteAutosave } from "./notes/note-autosave";
+import type { NoteRepository } from "./notes/note-repository";
 import type { TaskInput, TaskRepository } from "./tasks/task-repository";
 import { readDashboardRecords, type DashboardRecords } from "./dashboard-data";
 
@@ -22,7 +24,10 @@ interface OrganizerContext {
   setCreateAction(action: CreateAction | null): void;
   createTask(input: TaskInput): Promise<string>;
   mutateTasks<T>(operation: (repository: TaskRepository) => Promise<T>): Promise<T>;
-  createNote(input: CreateNoteInput): Promise<void>;
+  mutateNotes<T>(operation: (repository: NoteRepository) => Promise<T>): Promise<T>;
+  noteAutosave: NoteAutosave;
+  taskSuggestion: string;
+  setTaskSuggestion(value: string): void;
   setTaskCompleted(id: string, complete: boolean): Promise<void>;
 }
 
@@ -32,6 +37,7 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [now, setNow] = useState<Date | null>(null);
   const [createAction, setCreateAction] = useState<CreateAction | null>(null);
+  const [taskSuggestion, setTaskSuggestion] = useState("");
   const revision = useRef(0);
   const channel = useRef<BroadcastChannel | null>(null);
 
@@ -49,6 +55,40 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [invalidate]);
+
+  const commit = useCallback(async <T,>(write: Promise<T>) => {
+    const result = await write;
+    channel.current?.postMessage("changed");
+    await refresh();
+    return result;
+  }, [refresh]);
+  const noteAutosave = useMemo(() => new NoteAutosave(
+    (id, draft, version) => commit(repositories.notes.save(id, draft, version)),
+  ), [commit]);
+
+  useEffect(() => {
+    function beforeUnload(event: BeforeUnloadEvent) {
+      if (!noteAutosave.hasPending()) return;
+      void noteAutosave.flushAll();
+      event.preventDefault();
+    }
+    function saveWhenHidden() {
+      if (document.visibilityState === "hidden") void noteAutosave.flushAll();
+    }
+    function syncUnloadWarning() {
+      if (noteAutosave.hasPending()) window.addEventListener("beforeunload", beforeUnload);
+      else window.removeEventListener("beforeunload", beforeUnload);
+    }
+    const unsubscribe = noteAutosave.subscribe(syncUnloadWarning);
+    syncUnloadWarning();
+    document.addEventListener("visibilitychange", saveWhenHidden);
+    return () => {
+      unsubscribe();
+      void noteAutosave.flushAll();
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("visibilitychange", saveWhenHidden);
+    };
+  }, [noteAutosave]);
 
   useEffect(() => {
     function refreshVisible() {
@@ -84,12 +124,6 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
     };
   }, [invalidate, refresh]);
 
-  async function commit<T>(write: Promise<T>) {
-    const result = await write;
-    channel.current?.postMessage("changed");
-    await refresh();
-    return result;
-  }
 
   return (
     <Context.Provider value={{
@@ -103,7 +137,10 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
       setCreateAction,
       mutateTasks: (operation) => commit(operation(repositories.tasks)),
       createTask: (input) => commit(repositories.tasks.create(input)),
-      createNote: (input) => commit(repositories.notes.create(input)),
+      mutateNotes: (operation) => commit(operation(repositories.notes)),
+      noteAutosave,
+      taskSuggestion,
+      setTaskSuggestion,
       setTaskCompleted: (id, complete) => commit(repositories.tasks.setCompleted(id, complete)),
     }}>
       {children}
