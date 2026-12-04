@@ -1,4 +1,4 @@
-const defaultOrigin = "https://iusedaily.com";
+const defaultOrigin = "https://iusedaily.app";
 
 function siteOrigin(value?: string) {
   const url = new URL(value || defaultOrigin);

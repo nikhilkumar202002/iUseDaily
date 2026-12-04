@@ -27,6 +27,6 @@ ProxyPassReverse "/" "http://127.0.0.1:3001/"
 
 Use the host’s TLS configuration for HTTPS. The supplied rules forward the scheme Apache receives and leave ACME HTTP challenges to Apache. If a trusted load balancer terminates TLS instead, configure Apache to forward the public scheme.
 
-Set `IUSEDAILY_SITE_URL` before running `pnpm build:apache` in the source project if the site’s public origin differs from `https://iusedaily.com`. Canonical URLs and the sitemap are generated at build time. Set `IUSEDAILY_CONTACT_EMAIL` before building if a public support inbox should be shown.
+Set `IUSEDAILY_SITE_URL` before running `pnpm build:apache` in the source project if the site’s public origin differs from `https://iusedaily.app`. Canonical URLs and the sitemap are generated at build time. Set `IUSEDAILY_CONTACT_EMAIL` before building if a public support inbox should be shown.
 
 After Apache is serving the bundle, check the homepage, `/tools`, `/tools/india`, `/sitemap.xml`, and `/pdf.worker.min.mjs` on the public domain. Requests to `/organizer/workspace` should return 404.

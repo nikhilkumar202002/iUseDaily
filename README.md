@@ -19,7 +19,7 @@ Everyday Tools are available at `/tools`. The public `/organizer` and `/ai-assis
 
 Use `pnpm dev` to open the Organizer at `/organizer/workspace`. The workspace and all other Organizer subroutes return 404 in production, including note links. Set `IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE=false` to test the closed workspace in development. The flag cannot open it in production.
 
-Set `IUSEDAILY_SITE_URL` to the public site origin before building if it differs from `https://iusedaily.com`. Set `IUSEDAILY_CONTACT_EMAIL` to the published support inbox to enable the contact link.
+Set `IUSEDAILY_SITE_URL` to the public site origin before building if it differs from `https://iusedaily.app`. Set `IUSEDAILY_CONTACT_EMAIL` to the published support inbox to enable the contact link.
 
 Run the release checks before shipping:
 
