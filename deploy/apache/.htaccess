@@ -1,0 +1,8 @@
+# Apache document root for iUseDaily. Next.js listens on loopback.
+RequestHeader unset X-Forwarded-Host
+RequestHeader unset X-Forwarded-Port
+RequestHeader set X-Forwarded-Proto "expr=%{REQUEST_SCHEME}"
+
+RewriteEngine On
+RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
+RewriteRule ^ http://127.0.0.1:3001%{REQUEST_URI} [P,L]

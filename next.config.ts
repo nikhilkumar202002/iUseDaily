@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
 
+const staticExport = process.env.IUSEDAILY_STATIC_EXPORT === "true";
+
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(staticExport
+    ? { output: "export", images: { unoptimized: true } }
+    : { cacheComponents: true, partialPrefetching: true }),
   webpack(config, { dev }) {
     // Keep the supported Webpack fallback on the same Tailwind compilation path.
     config.module.rules.unshift({

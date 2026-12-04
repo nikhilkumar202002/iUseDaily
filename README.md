@@ -32,6 +32,12 @@ From another terminal, run `pnpm smoke http://localhost:3100` while the producti
 
 The standard production build uses Webpack. The Turbopack development configuration is available through `pnpm dev`. When updating `pdfjs-dist`, update `public/pdf.worker.min.mjs` from the same installed version and rerun the production smoke check.
 
+## Apache deployment
+
+For static Apache hosting, run `pnpm build:static` and upload the contents of `out/`, including `out/.htaccess`, to the domain's document root. Apache must enable `mod_rewrite`, allow `FileInfo` overrides, and allow per-directory rewrites with `FollowSymLinks` or `SymLinksIfOwnerMatch`. The export includes the public Organizer preview. The development workspace is excluded. Set `IUSEDAILY_SITE_URL` and any public support email before building to generate the matching metadata.
+
+For Apache with a Node.js backend, run `pnpm build:apache` to generate `build/iusedaily-apache.tar.gz`. The [deployment guide](deploy/apache/DEPLOY.md) covers the document root, Node process, and Apache modules.
+
 ## Organizer tasks
 
 In development, open `/organizer/tasks` for the list and board. You can move cards with desktop drag-and-drop or use the status and ordering controls in each card’s actions. Undo restores the most recent task deletion while the task workspace remains open.

@@ -7,6 +7,7 @@ import { tools } from "../app/config/tools.ts";
 const require = createRequire(import.meta.url);
 const { version: pdfjsVersion } = require("pdfjs-dist/package.json");
 const origin = new URL(process.argv[2] ?? "http://localhost:3000");
+const staticExport = process.argv.includes("--static");
 const publicPaths = [...publicNavigation.map(({ href }) => href), "/privacy", indiaToolsPath, ...tools.map(({ href }) => href)];
 
 async function request(path, status = 200) {
@@ -59,8 +60,12 @@ assert.ok(robots.includes(`Sitemap: ${new URL("/sitemap.xml", site.origin).href}
 
 for (const path of ["/organizer/workspace", "/organizer/tasks", "/organizer/notes/smoke-check"]) {
   const response = await request(path, 404);
-  assert.equal(response.headers.get("x-robots-tag"), "noindex", path);
-  await response.body?.cancel();
+  if (staticExport) {
+    assert.match(await response.text(), /<meta name="robots" content="noindex"/, path);
+  } else {
+    assert.equal(response.headers.get("x-robots-tag"), "noindex", path);
+    await response.body?.cancel();
+  }
 }
 
 const missing = await (await request("/missing-page-smoke-check", 404)).text();

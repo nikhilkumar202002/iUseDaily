@@ -1,0 +1,22 @@
+# iUseDaily static export. Install at the domain's document root.
+ErrorDocument 404 /404.html
+
+<IfModule mod_mime.c>
+  AddType text/javascript .mjs
+</IfModule>
+
+RewriteEngine On
+RewriteRule (^|/)\.(?!well-known(?:/|$)) - [R=404,L]
+RewriteRule ^$ index.html [END]
+
+# Preserve real files, including Next.js navigation payloads and public assets.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [END]
+
+# Keep the exported pages' clean canonical URLs.
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)*)/$ /$1 [R=308,L]
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)*)$ $1.html [END]
+
+RewriteRule ^ - [R=404,L]
