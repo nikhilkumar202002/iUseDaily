@@ -19,6 +19,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="font-semibold">Using the site</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your browser requests pages and supporting assets such as scripts and fonts. The site loads Google Tag Manager and uses Meta Pixel to send page-view events to Meta. These events can include the page URL.</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Microsoft Clarity measures how visitors interact with the site through clicks, scrolling, and session recordings. The tool workspaces are marked for masking in Clarity recordings.</p>
       </section>
       <Link href="/contact" className={secondaryLink}>Contact iUseDaily</Link>
     </div>

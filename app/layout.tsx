@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: "%s | iUseDaily" },
   description: site.description,
   applicationName: site.name,
+  verification: { google: "2S7s1Psyr6WZi_RUPsrL6cpauy6reGIXIlQWwGE_jyE" },
   icons: { icon: { url: "/favicon.png", type: "image/png", sizes: "500x404" } },
 };
 
@@ -70,6 +71,20 @@ export default function RootLayout({
           window.fbq('init', '${metaPixelId}');
           window.fbq('track', 'PageView');
         ` }} />
+        {process.env.NODE_ENV === "production" && (
+          <script dangerouslySetInnerHTML={{ __html: `
+            (function (window, document) {
+              window.clarity = window.clarity || function () {
+                (window.clarity.q = window.clarity.q || []).push(arguments);
+              };
+
+              const tag = document.createElement('script');
+              tag.async = true;
+              tag.src = 'https://www.clarity.ms/tag/znwn25ku0h';
+              document.head.appendChild(tag);
+            })(window, document);
+          ` }} />
+        )}
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
