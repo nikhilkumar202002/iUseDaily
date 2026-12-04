@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
@@ -9,6 +10,7 @@ import {
   Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Plus, UserRound, X, type LucideIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/app/components/layout/header";
+import { BrandLogo } from "@/app/components/layout/brand-logo";
 import {
   activeNavigation, assistantItem, organizerNavigation, settingsLink, toolsLink,
 } from "@/app/config/organizer-navigation";
@@ -17,6 +19,7 @@ import { OrganizerProvider, useOrganizer } from "@/app/features/organizer/organi
 import { organizerWorkspaceHref } from "@/app/config/release";
 import { displayDate } from "@/app/lib/organizer/dates";
 import { cn } from "@/lib/utils";
+import brandIcon from "@/public/favicon.png";
 import { CreateDialog, QuickActionList } from "../shared/quick-create";
 import { focus, GuestStorageNotice, iconButton, popoverClass, primaryButton, quietButton } from "../shared/ui";
 import { CommandPalette } from "./command-palette";
@@ -92,9 +95,10 @@ function Workspace({ children }: { children: React.ReactNode }) {
 
 function Brand({ collapsed = false, onClick }: { collapsed?: boolean; onClick?: () => void }) {
   return (
-    <Link href={organizerWorkspaceHref} aria-label="iUseDaily organizer" onClick={onClick} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-1", focus)}>
-      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#2563eb] text-base font-black text-white">i</span>
-      {!collapsed && <span className="text-lg font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>}
+    <Link href={organizerWorkspaceHref} aria-label="iUseDaily organizer" onClick={onClick} className={cn("flex min-h-11 items-center rounded-lg px-1", focus)}>
+      {collapsed
+        ? <Image src={brandIcon} alt="" sizes="36px" className="h-auto w-9" />
+        : <BrandLogo className="w-32" sizes="128px" />}
     </Link>
   );
 }

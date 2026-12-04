@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: "%s | iUseDaily" },
   description: site.description,
   applicationName: site.name,
+  icons: { icon: { url: "/favicon.png", type: "image/png", sizes: "500x404" } },
 };
 
 export default function RootLayout({

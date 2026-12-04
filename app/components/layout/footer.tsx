@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
 import { categories } from "@/app/config/tools";
+import { BrandLogo } from "./brand-logo";
 
 const navigation = [
   {
@@ -57,9 +58,8 @@ export function Footer() {
         <div className="grid gap-8 py-9 lg:grid-cols-[1fr_1.55fr] lg:gap-12 lg:py-12">
           <div>
             <Link href="/" aria-label="iUseDaily home"
-              className={`inline-flex items-center gap-2.5 rounded-xl ${linkFocus}`}>
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-[#2563eb] text-xl font-black text-white">i</span>
-              <span className="text-xl font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>
+              className={`inline-flex min-h-11 items-center rounded-xl ${linkFocus}`}>
+              <BrandLogo className="w-44" sizes="176px" />
             </Link>
             <p className="mt-3 max-w-2xs text-sm leading-relaxed text-muted-foreground">
               Free online tools for PDFs, images, text, and everyday calculations.

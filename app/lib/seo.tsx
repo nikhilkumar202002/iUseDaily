@@ -7,7 +7,7 @@ export function absoluteUrl(path: string) { return new URL(path, site.origin).hr
 export function pageMetadata(path: string, title: string, description: string): Metadata {
   const url = absoluteUrl(path);
   const socialTitle = `${title} | ${site.name}`;
-  const image = { url: "/iusedaily-brand.png", width: 952, height: 346, alt: "iUseDaily brand mark" };
+  const image = { url: "/main-logo.png", width: 1200, height: 250, alt: "iUseDaily logo" };
   return {
     title,
     description,

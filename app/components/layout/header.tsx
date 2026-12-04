@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
+import { BrandLogo } from "./brand-logo";
 
 const control =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -54,9 +55,8 @@ export function Header() {
         }
       }}>
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="iUseDaily home" className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[#2563eb] text-lg font-black text-white">i</span>
-          <span className="text-lg font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>
+        <Link href="/" aria-label="iUseDaily home" className="flex min-h-11 shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <BrandLogo className="w-37 sm:w-44" sizes="(max-width: 639px) 148px, 176px" />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
           {links(false)}
