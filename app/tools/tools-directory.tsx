@@ -1,66 +1,42 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { tools, categories, type Tool } from "@/app/config/tools";
+import { tools, categories } from "@/app/config/tools";
+import { findTools, readToolCategory, type CategoryFilter } from "@/app/lib/tool-search";
 import { ToolsHeader } from "@/app/components/tools/tools-header";
 import { ToolsCategories } from "@/app/components/tools/tools-categories";
 import { PopularTools } from "@/app/components/tools/popular-tools";
 import { ToolsGrid } from "@/app/components/tools/tools-grid";
 
+const categoryCounts = Object.fromEntries(categories.map(({ id }) => [
+  id, id === "all" ? tools.length : tools.filter(({ category }) => category === id).length,
+]));
+
 function ToolsDirectoryContent() {
   const searchParams = useSearchParams();
-  const query = searchParams.get("q")?.slice(0, 120) ?? "";
-  const category = categories.find(({ id }) => id === searchParams.get("category"))?.id ?? "all";
-  return <ToolsDirectory key={JSON.stringify([query, category])} initialQuery={query} initialCategory={category} />;
-}
+  const urlQuery = searchParams.get("q")?.slice(0, 120) ?? "";
+  const selectedCategory = readToolCategory(searchParams.get("category"));
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+  const [previousUrlQuery, setPreviousUrlQuery] = useState(urlQuery);
+  if (previousUrlQuery !== urlQuery) {
+    setPreviousUrlQuery(urlQuery);
+    setSearchQuery(urlQuery);
+  }
 
-function ToolsDirectory({ initialQuery, initialCategory }: { initialQuery: string; initialCategory: string }) {
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  function updateFilters(query: string, category: CategoryFilter) {
+    setSearchQuery(query);
+    const url = new URL(window.location.href);
+    if (query.trim()) url.searchParams.set("q", query.trim());
+    else url.searchParams.delete("q");
+    if (category === "all") url.searchParams.delete("category");
+    else url.searchParams.set("category", category);
+    if (url.href !== window.location.href) window.history.pushState(null, "", url);
+  }
 
-  // Calculate tool count for each category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: tools.length,
-    };
-
-    categories.forEach((cat) => {
-      if (cat.id !== "all") {
-        counts[cat.id] = tools.filter((t) => t.category === cat.id).length;
-      }
-    });
-
-    return counts;
-  }, []);
-
-  // Filter tools based on search query and category
-  const filteredTools = useMemo(() => {
-    return tools.filter((tool: Tool) => {
-      const matchesCategory =
-        selectedCategory === "all" || tool.category === selectedCategory;
-
-      const trimmed = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        trimmed.length === 0 ||
-        tool.name.toLowerCase().includes(trimmed) ||
-        tool.description.toLowerCase().includes(trimmed) ||
-        tool.category.toLowerCase().includes(trimmed);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [searchQuery, selectedCategory]);
-
-  const selectedCategoryObj = categories.find((c) => c.id === selectedCategory);
-  const selectedCategoryName = selectedCategoryObj ? selectedCategoryObj.name : "All Tools";
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory("all");
-  };
-
-  // Only show popular tools when no search is active and all tools category is selected
-  const isDefaultView = searchQuery.trim().length === 0 && selectedCategory === "all";
+  const filteredTools = findTools(searchQuery, selectedCategory);
+  const selectedCategoryName = categories.find(({ id }) => id === selectedCategory)!.name;
+  const isDefaultView = !searchQuery.trim() && selectedCategory === "all";
 
   return (
     <div className="min-h-screen px-4 pb-24 sm:px-6 lg:px-8">
@@ -69,14 +45,16 @@ function ToolsDirectory({ initialQuery, initialCategory }: { initialQuery: strin
         <ToolsHeader
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onClearSearch={() => setSearchQuery("")}
+          suggestions={filteredTools.slice(0, 5)}
+          onSubmit={() => updateFilters(searchQuery, selectedCategory)}
+          onClearSearch={() => updateFilters("", selectedCategory)}
         />
 
         {/* Category Navigation Pills */}
         <div className="mb-10">
           <ToolsCategories
             selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
+            onSelectCategory={(category) => updateFilters(searchQuery, category)}
             categoryCounts={categoryCounts}
           />
         </div>
@@ -90,7 +68,7 @@ function ToolsDirectory({ initialQuery, initialCategory }: { initialQuery: strin
           totalCount={tools.length}
           selectedCategoryName={selectedCategoryName}
           searchQuery={searchQuery}
-          onResetFilters={handleResetFilters}
+          onResetFilters={() => updateFilters("", "all")}
         />
       </div>
     </div>

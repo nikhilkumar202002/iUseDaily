@@ -40,7 +40,7 @@ const compressPdfMetadata: ToolMetadata = {
   id: "pdf-compress",
   name: "Compress PDF",
   description:
-    "Reduce PDF file size and optimize document structure while maintaining maximum visual quality and formatting.",
+    "Optimize PDF structure and compare the resulting file size before downloading.",
   category: "PDF",
   categoryHref: "/tools?category=PDF",
   icon: FileMinus,
@@ -59,7 +59,7 @@ const compressPdfMetadata: ToolMetadata = {
       step: 2,
       title: "Choose optimization mode",
       description:
-        "Select between Basic (stream compression), Balanced (stream + metadata purge), or Maximum structural compaction.",
+        "Choose a profile based on the document information and form settings you want to keep.",
     },
     {
       step: 3,
@@ -70,21 +70,21 @@ const compressPdfMetadata: ToolMetadata = {
   ],
   features: [
     {
-      title: "Transparent & Honest",
+      title: "Exact size comparison",
       description:
-        "No fake percentages or artificial delays. We compute exact byte differences and inform you if a document is already compressed.",
+        "Compare the original and output sizes to see whether your PDF got smaller.",
       icon: Sparkles,
     },
     {
-      title: "100% Client-Side Privacy",
+      title: "Browser-local processing",
       description:
-        "Your document never leaves your browser. All structural compaction and stream bundling run locally via WebAssembly and pdf-lib.",
+        "Your browser reads and optimizes the PDF using pdf-lib.",
       icon: ShieldCheck,
     },
     {
       title: "3 Optimization Profiles",
       description:
-        "Choose between safe structural packing, metadata pruning, or aggressive dictionary deduplication tailored to your workflow.",
+        "Each profile packs PDF objects into streams. The profiles differ in how they handle document information and form appearances.",
       icon: Zap,
     },
   ],
@@ -97,12 +97,12 @@ const compressPdfMetadata: ToolMetadata = {
     {
       question: "Does this tool downsample high-resolution images?",
       answer:
-        "In our browser-only implementation, we prioritize visual fidelity and security by optimizing PDF syntax, cross-reference tables, and object streams without lossy raster downsampling. Your photos and graphics maintain 100% of their original visual sharpness.",
+        "Embedded images keep their original resolution. Scanned PDFs can have little room for structural savings.",
     },
     {
       question: "What happens if a PDF cannot be made smaller?",
       answer:
-        "If your document was already produced by a modern, highly optimized PDF export pipeline, further structural compaction may yield no reduction (or a trivial few bytes difference). Our tool honestly displays this comparison rather than misrepresenting results.",
+        "Rewriting a PDF can produce a file of the same size or a larger one. Compare both sizes and keep the original when your goal is a smaller file.",
     },
     {
       question: "Are my documents secure during compression?",
@@ -265,8 +265,8 @@ export default function CompressPdfPage() {
           title={result.isSmaller ? "PDF Optimized Successfully!" : "Optimization Finished"}
           subtitle={
             result.isSmaller
-              ? `Reduced by ${result.reductionPercentage}% (${formatBytes(result.savedBytes || 0)} saved) while preserving full document structure.`
-              : "This document is already highly compacted. The optimized structure is virtually identical in size."
+              ? `Reduced by ${result.reductionPercentage}% (${formatBytes(result.savedBytes || 0)} saved).`
+              : "The output did not reduce the file size. Keep the original if you only need a smaller file."
           }
           downloadLabel="Download Optimized PDF"
           resetLabel="Compress another PDF"
@@ -379,9 +379,6 @@ export default function CompressPdfPage() {
                       </p>
                     </div>
 
-                    <div className="mt-3 border-t border-border/60 pt-2 text-[10px] font-semibold text-primary">
-                      {profile.expectedReduction}
-                    </div>
                   </button>
                 );
               })}
@@ -469,12 +466,13 @@ export default function CompressPdfPage() {
     <ToolSidebar title="Compression Options">
       {/* Output Filename Field */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
+        <label htmlFor="pdf-compression-filename" className="text-xs font-semibold text-foreground">
           Output Filename
         </label>
         <div className="relative">
           <input
             type="text"
+            id="pdf-compression-filename"
             value={outputBaseName}
             onChange={(e) => setOutputBaseName(e.target.value)}
             disabled={isProcessing || !file}

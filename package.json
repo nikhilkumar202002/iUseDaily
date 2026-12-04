@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
+    "check": "pnpm lint && pnpm test && pnpm build",
+    "smoke": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/smoke.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/qa-audit.mjs && node --experimental-strip-types --loader ./scripts/ts-loader.mjs --test ./scripts/*.test.mjs"

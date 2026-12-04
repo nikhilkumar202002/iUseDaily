@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
+import { site } from "@/app/config/site";
 import { categories } from "@/app/config/tools";
 import { BrandLogo } from "./brand-logo";
 
@@ -86,7 +87,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t py-4 text-xs text-muted-foreground">
-          <p>© iUseDaily</p>
+          <p>© 2026 {site.name}. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
             <ShieldCheck className="size-4 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
             Tools run in your browser

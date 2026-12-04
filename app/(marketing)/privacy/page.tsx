@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2 className="font-semibold">Search and preferences</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">A search submitted from the homepage appears in the tools page URL and may be visible in your browser history. Search for a tool by name or task. Your browser stores your light or dark theme preference.</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Submitted searches and category filters appear in the tools page URL and may be visible in your browser history. Search for a tool by name or task. Your browser stores your light or dark theme preference.</p>
       </section>
       <section>
         <h2 className="font-semibold">Using the site</h2>

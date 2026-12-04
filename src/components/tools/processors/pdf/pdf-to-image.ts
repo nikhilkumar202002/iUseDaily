@@ -1,15 +1,9 @@
-import * as pdfjs from "pdfjs-dist";
 import JSZip from "jszip";
 import type { ProcessingResult, SplitOutputFile } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 import { parsePageSelection } from "./split-pdf";
 
-// Ensure worker is registered in browser environment
-if (typeof window !== "undefined") {
-  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-  }
-}
+import { loadBrowserPdf } from "./pdfjs-browser";
 
 export type ImageOutputFormat = "png" | "jpg";
 export type ImageQualityTier = "standard" | "high" | "maximum";
@@ -71,27 +65,11 @@ export async function convertPdfToImages(
   const profile = QUALITY_PROFILES[quality];
 
   onProgress?.(5, "Loading PDF document in browser memory...");
-  const arrayBuffer = await file.arrayBuffer();
-
-  const loadingTask = pdfjs.getDocument({
-    data: arrayBuffer,
-    useSystemFonts: true,
-  });
-
-  let pdfDoc: pdfjs.PDFDocumentProxy;
-  try {
-    pdfDoc = await loadingTask.promise;
-  } catch (err: unknown) {
-    const errStr = (err instanceof Error ? err.message : String(err)).toLowerCase();
-    if (errStr.includes("password") || errStr.includes("encrypt")) {
-      throw new Error(`"${file.name}" is password-protected. Please decrypt it before converting.`);
-    }
-    throw new Error(`"${file.name}" is corrupted or unreadable.`);
-  }
+  const { document: pdfDoc, loadingTask } = await loadBrowserPdf(file, "converting");
 
   const totalDocPages = pdfDoc.numPages;
   if (totalDocPages === 0) {
-    await loadingTask.destroy();
+    await loadingTask.destroy().catch(() => {});
     throw new Error("This PDF document contains no readable pages.");
   }
 
@@ -102,7 +80,7 @@ export async function convertPdfToImages(
   } else {
     const parsed = parsePageSelection(customPages, totalDocPages);
     if (!parsed.valid) {
-      await loadingTask.destroy();
+      await loadingTask.destroy().catch(() => {});
       throw new Error(parsed.error || "Invalid page selection.");
     }
     targetPages = parsed.pages;
@@ -113,7 +91,7 @@ export async function convertPdfToImages(
   const rawBase = outputBaseName?.trim() || file.name.replace(/\.pdf$/i, "");
   const baseName = rawBase.replace(/\.pdf$/i, "");
 
-  const outputFiles: SplitOutputFile[] = [];
+  const rendered: { name: string; blob: Blob; dimensions: { width: number; height: number } }[] = [];
   const zip = new JSZip();
   let totalOutputBytes = 0;
 
@@ -130,103 +108,73 @@ export async function convertPdfToImages(
       const canvas = document.createElement("canvas");
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
-      const ctx = canvas.getContext("2d", { willReadFrequently: false });
+      try {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Could not initialize the image canvas.");
+        await page.render({ canvas, canvasContext: ctx, viewport, background: format === "jpg" ? "#ffffff" : undefined }).promise;
 
-      if (!ctx) {
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            (image) => image ? resolve(image) : reject(new Error(`Could not encode page ${pageNum}.`)),
+            mimeType,
+            format === "jpg" ? profile.jpegQuality : undefined,
+          );
+        });
+        const name = `${baseName}-page-${pageNum}.${fileExtension}`;
+        rendered.push({ name, blob, dimensions: { width: canvas.width, height: canvas.height } });
+        totalOutputBytes += blob.size;
+        if (targetPages.length > 1) zip.file(name, await blob.arrayBuffer());
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
         page.cleanup();
-        throw new Error("Failed to initialize canvas 2D rendering context.");
       }
-
-      // If rendering to JPG, paint a white background first so transparent PDFs don't become black
-      if (format === "jpg") {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      await page.render({
-        canvas,
-        canvasContext: ctx,
-        viewport,
-      }).promise;
-
-      // Extract image blob with appropriate quality parameter
-      const imageBlob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) => {
-            if (b) resolve(b);
-            else reject(new Error(`Failed to encode image for page ${pageNum}.`));
-          },
-          mimeType,
-          format === "jpg" ? profile.jpegQuality : undefined
-        );
-      });
-
-      // Cleanup canvas memory immediately
-      canvas.width = 0;
-      canvas.height = 0;
-      page.cleanup();
-
-      const imageFileName = `${baseName}-page-${pageNum}.${fileExtension}`;
-      const imageUrl = URL.createObjectURL(imageBlob);
-      totalOutputBytes += imageBlob.size;
-
-      outputFiles.push({
-        name: imageFileName,
-        size: imageBlob.size,
-        formattedSize: formatBytes(imageBlob.size),
-        pageCount: 1,
-        downloadUrl: imageUrl,
-        previewUrl: imageUrl,
-        dimensions: {
-          width: Math.floor(viewport.width),
-          height: Math.floor(viewport.height),
-        },
-      });
-
-      const imgBuffer = await imageBlob.arrayBuffer();
-      zip.file(imageFileName, imgBuffer);
     }
   } finally {
-    // Release PDF.js worker document resources
-    try {
-      await pdfDoc.cleanup();
-      await loadingTask.destroy();
-    } catch {
-      // Ignore non-fatal cleanup errors
-    }
+    await loadingTask.destroy().catch(() => {});
   }
 
-  // If only 1 image generated, return single output
-  if (outputFiles.length === 1) {
-    onProgress?.(100, "Done!");
-    const single = outputFiles[0];
+  let zipBlob: Blob | undefined;
+  if (rendered.length > 1) {
+    onProgress?.(90, "Compressing images into ZIP archive...");
+    zipBlob = await zip.generateAsync({ type: "blob" });
+  }
+  onProgress?.(100, "Done!");
+  const outputFiles: SplitOutputFile[] = rendered.map(({ name, blob, dimensions }) => {
+    const url = URL.createObjectURL(blob);
     return {
-      fileName: single.name,
-      fileSize: single.size,
-      formattedSize: single.formattedSize,
-      downloadUrl: single.downloadUrl,
-      previewUrl: single.previewUrl,
+      name,
+      size: blob.size,
+      formattedSize: formatBytes(blob.size),
+      pageCount: 1,
+      downloadUrl: url,
+      previewUrl: url,
+      dimensions,
+    };
+  });
+  const [first] = outputFiles;
+  if (!zipBlob) {
+    return {
+      fileName: first.name,
+      fileSize: first.size,
+      formattedSize: first.formattedSize,
+      downloadUrl: first.downloadUrl,
+      previewUrl: first.previewUrl,
       outputFiles,
       itemCount: 1,
       pageCount: 1,
       meta: {
         format,
         quality,
-        width: single.dimensions?.width || 0,
-        height: single.dimensions?.height || 0,
+        width: first.dimensions?.width || 0,
+        height: first.dimensions?.height || 0,
         pagesConverted: 1,
       },
     };
   }
 
-  // Multi-image bundle in ZIP
-  onProgress?.(90, "Compressing images into ZIP archive...");
-  const zipBlob = await zip.generateAsync({ type: "blob" });
   const zipUrl = URL.createObjectURL(zipBlob);
   const zipFileName = `${baseName}-${format}-images.zip`;
-
-  onProgress?.(100, "Done!");
-
   return {
     fileName: zipFileName,
     fileSize: zipBlob.size,
@@ -241,7 +189,7 @@ export async function convertPdfToImages(
       format,
       quality,
       totalImages: outputFiles.length,
-      totalUncompressedSize: formatBytes(totalOutputBytes),
+      totalUncompressedSize: totalOutputBytes,
     },
   };
 }

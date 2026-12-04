@@ -315,90 +315,42 @@ export function wallClockToUtcInstant(
   timeZone: string
 ): WallClockResolution {
   const { year, month, day, hour, minute } = wallClock;
-  const targetUtcMs = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  const dayMs = 86_400_000;
+  const label = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 
-  // 1. Initial probe: assume UTC, check the zone's offset at that instant
-  const probeParts = getPartsInZone(new Date(targetUtcMs), timeZone);
-  const probeWallMs = Date.UTC(
-    probeParts.year,
-    probeParts.month - 1,
-    probeParts.day,
-    probeParts.hour,
-    probeParts.minute,
-    0,
-    0
-  );
-  const offset1 = probeWallMs - targetUtcMs;
+  function localTimestamp(instant: number) {
+    const parts = getPartsInZone(new Date(instant), timeZone);
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  }
 
-  // 2. Candidate instant #1
-  const candidate1Ms = targetUtcMs - offset1;
-  const c1Parts = getPartsInZone(new Date(candidate1Ms), timeZone);
-  const c1WallMs = Date.UTC(
-    c1Parts.year,
-    c1Parts.month - 1,
-    c1Parts.day,
-    c1Parts.hour,
-    c1Parts.minute,
-    0,
-    0
-  );
-
-  // If candidate #1 produces the exact wall clock time:
-  if (c1WallMs === targetUtcMs) {
-    // Check if ambiguous (e.g. fall-back overlap repeated hour)
-    const earlierProbeMs = candidate1Ms - 3600000;
-    const earlierParts = getPartsInZone(new Date(earlierProbeMs), timeZone);
-    const earlierWallMs = Date.UTC(
-      earlierParts.year,
-      earlierParts.month - 1,
-      earlierParts.day,
-      earlierParts.hour,
-      earlierParts.minute,
-      0,
-      0
-    );
-    const earlierOffset = earlierWallMs - earlierProbeMs;
-    const isAmbiguous = earlierOffset !== offset1;
-
+  // Probe both sides of the transition so half-hour changes and both hemispheres work.
+  const offsets = new Set([target - dayMs, target, target + dayMs]
+    .map((probe) => localTimestamp(probe) - probe));
+  const candidates = Array.from(offsets, (offset) => {
+    const instant = target - offset;
+    return { instant, difference: localTimestamp(instant) - target };
+  });
+  const matches = candidates.filter(({ difference }) => difference === 0);
+  if (matches.length) {
+    const isDstAmbiguous = matches.length > 1;
     return {
-      utcDate: new Date(candidate1Ms),
+      utcDate: new Date(Math.min(...matches.map(({ instant }) => instant))),
       isDstGap: false,
-      isDstAmbiguous: isAmbiguous,
-      notice: isAmbiguous
-        ? `Note: ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} is repeated in ${timeZone} due to Daylight Saving Time fall-back. The Daylight Saving Time offset is selected.`
-        : undefined,
+      isDstAmbiguous,
+      notice: isDstAmbiguous ? `${label} occurs twice in ${timeZone}. Showing the earlier occurrence.` : undefined,
     };
   }
 
-  // 3. Candidate #2: refine with the offset observed at candidate #1
-  const offset2 = c1WallMs - candidate1Ms;
-  const candidate2Ms = targetUtcMs - offset2;
-  const c2Parts = getPartsInZone(new Date(candidate2Ms), timeZone);
-  const c2WallMs = Date.UTC(
-    c2Parts.year,
-    c2Parts.month - 1,
-    c2Parts.day,
-    c2Parts.hour,
-    c2Parts.minute,
-    0,
-    0
-  );
-
-  if (c2WallMs === targetUtcMs) {
-    return {
-      utcDate: new Date(candidate2Ms),
-      isDstGap: false,
-      isDstAmbiguous: true,
-      notice: `Note: ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} is repeated in ${timeZone} due to Daylight Saving Time fall-back. Standard Time offset is applied.`,
-    };
-  }
-
-  // If neither exact candidate matches, this wall-clock time falls inside a DST gap (skipped spring-forward hour)
+  // Advance by the size of the clock change, preserving minutes within the gap.
+  const afterGap = candidates.filter(({ difference }) => difference > 0)
+    .sort((first, second) => first.difference - second.difference)[0];
+  if (!afterGap) throw new RangeError(`Cannot resolve ${label} in ${timeZone}.`);
   return {
-    utcDate: new Date(candidate2Ms),
+    utcDate: new Date(afterGap.instant),
     isDstGap: true,
     isDstAmbiguous: false,
-    notice: `Note: ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} does not exist in ${timeZone} because clocks spring forward for Daylight Saving Time. Converted using the adjacent valid time.`,
+    notice: `${label} is skipped in ${timeZone}. Showing the time after moving forward by the clock change.`,
   };
 }
 

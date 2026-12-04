@@ -1,12 +1,6 @@
-import * as pdfjs from "pdfjs-dist";
 import { parsePageSelection } from "./split-pdf";
 
-// Ensure worker is configured in browser
-if (typeof window !== "undefined") {
-  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-  }
-}
+import { loadBrowserPdf } from "./pdfjs-browser";
 
 export interface ExtractedPageText {
   pageNumber: number;
@@ -119,27 +113,11 @@ export async function extractTextFromPdf(
   } = options;
 
   onProgress?.(5, "Loading PDF document in browser memory...");
-  const arrayBuffer = await file.arrayBuffer();
-
-  const loadingTask = pdfjs.getDocument({
-    data: arrayBuffer,
-    useSystemFonts: true,
-  });
-
-  let pdfDoc: pdfjs.PDFDocumentProxy;
-  try {
-    pdfDoc = await loadingTask.promise;
-  } catch (err: unknown) {
-    const errStr = (err instanceof Error ? err.message : String(err)).toLowerCase();
-    if (errStr.includes("password") || errStr.includes("encrypt")) {
-      throw new Error(`"${file.name}" is password-protected. Please decrypt it before extracting text.`);
-    }
-    throw new Error(`"${file.name}" is corrupted or unreadable.`);
-  }
+  const { document: pdfDoc, loadingTask } = await loadBrowserPdf(file, "extracting text");
 
   const totalPages = pdfDoc.numPages;
   if (totalPages === 0) {
-    await loadingTask.destroy();
+    await loadingTask.destroy().catch(() => {});
     throw new Error("This PDF document contains no readable pages.");
   }
 
@@ -150,7 +128,7 @@ export async function extractTextFromPdf(
   } else {
     const parsed = parsePageSelection(customPages, totalPages);
     if (!parsed.valid) {
-      await loadingTask.destroy();
+      await loadingTask.destroy().catch(() => {});
       throw new Error(parsed.error || "Invalid page selection.");
     }
     targetPages = parsed.pages;
@@ -208,12 +186,7 @@ export async function extractTextFromPdf(
       page.cleanup();
     }
   } finally {
-    try {
-      await pdfDoc.cleanup();
-      await loadingTask.destroy();
-    } catch {
-      // Ignore non-fatal cleanup errors
-    }
+    await loadingTask.destroy().catch(() => {});
   }
 
   const fullText = fullTextBlocks.join("\n\n\n");

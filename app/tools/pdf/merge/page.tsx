@@ -103,7 +103,7 @@ const mergePdfMetadata: ToolMetadata = {
     {
       question: "Will the formatting or links inside my PDFs change?",
       answer:
-        "No. The merge process preserves all embedded fonts, bookmarks, images, links, and vector illustrations exactly as they exist in your source files.",
+        "The merger copies pages in order. The bookmark option adds a link to the first page of each source PDF. Review interactive forms and links in the merged download before sharing it.",
     },
   ],
   privacyNote:
@@ -390,12 +390,13 @@ export default function MergePdfPage() {
     <ToolSidebar title="Merge Options">
       {/* Output Filename Field (defaults to merged-document.pdf) */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
+        <label htmlFor="pdf-merge-filename" className="text-xs font-semibold text-foreground">
           Output Filename
         </label>
         <div className="relative">
           <input
             type="text"
+            id="pdf-merge-filename"
             value={outputName}
             onChange={(e) => setOutputName(e.target.value)}
             disabled={isProcessing}
@@ -415,7 +416,7 @@ export default function MergePdfPage() {
             disabled={isProcessing}
             className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary"
           />
-          <span>Include bookmarks table of contents</span>
+          <span>Add a bookmark for each source PDF</span>
         </label>
       </div>
 

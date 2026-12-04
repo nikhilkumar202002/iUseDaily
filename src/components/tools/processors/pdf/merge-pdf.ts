@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFHexString, PDFName, type PDFRef } from "pdf-lib";
 import type { ProcessingResult, PdfProcessingOptions } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 
@@ -104,12 +104,13 @@ export async function mergePdfFiles(
     throw new Error("At least two PDF files are required to merge.");
   }
 
-  const { onProgress, outputFilename = "merged-document.pdf" } = options;
+  const { onProgress, outputFilename = "merged-document.pdf", includeBookmarks = false } = options;
 
   onProgress?.(5, "Initializing merged document container...");
   const mergedPdf = await PDFDocument.create();
 
   const total = files.length;
+  const bookmarks: { title: string; page: PDFRef }[] = [];
   let totalPageCount = 0;
 
   for (let i = 0; i < total; i++) {
@@ -120,8 +121,10 @@ export async function mergePdfFiles(
     try {
       const arrayBuffer = await file.arrayBuffer();
       // Ensure we catch password-protected/corrupted files safely
-      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
+      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false, updateMetadata: false });
       const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+      if (!copiedPages.length) throw new Error("The PDF has no pages.");
+      if (includeBookmarks) bookmarks.push({ title: file.name, page: copiedPages[0].ref });
 
       for (const page of copiedPages) {
         mergedPdf.addPage(page);
@@ -140,6 +143,28 @@ export async function mergePdfFiles(
     }
   }
 
+  if (bookmarks.length) {
+    const { context, catalog } = mergedPdf;
+    const root = context.nextRef();
+    const entries = bookmarks.map(() => context.nextRef());
+    bookmarks.forEach(({ title, page }, index) => {
+      context.assign(entries[index], context.obj({
+        Title: PDFHexString.fromText(title),
+        Parent: root,
+        Prev: entries[index - 1],
+        Next: entries[index + 1],
+        Dest: [page, "Fit"],
+      }));
+    });
+    context.assign(root, context.obj({
+      Type: "Outlines",
+      First: entries[0],
+      Last: entries[entries.length - 1],
+      Count: entries.length,
+    }));
+    catalog.set(PDFName.of("Outlines"), root);
+  }
+
   onProgress?.(90, "Finalizing and encoding merged PDF document...");
   const mergedPdfBytes = await mergedPdf.save();
   const blob = new Blob([mergedPdfBytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
@@ -147,9 +172,8 @@ export async function mergePdfFiles(
 
   onProgress?.(100, "Done!");
 
-  const finalName = outputFilename.trim().toLowerCase().endsWith(".pdf")
-    ? outputFilename.trim()
-    : `${outputFilename.trim()}.pdf`;
+  const requestedName = outputFilename.trim().replace(/\.pdf$/i, "");
+  const finalName = `${requestedName || "merged-document"}.pdf`;
 
   return {
     fileName: finalName,

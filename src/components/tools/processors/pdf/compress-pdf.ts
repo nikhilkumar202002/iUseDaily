@@ -9,7 +9,6 @@ export interface CompressionProfile {
   name: string;
   tagline: string;
   description: string;
-  expectedReduction: string;
   features: string[];
   browserSupported: boolean;
   limitationNotice?: string;
@@ -19,48 +18,27 @@ export const COMPRESSION_PROFILES: CompressionProfile[] = [
   {
     id: "basic",
     name: "Basic Optimization",
-    tagline: "Stream packing & structure compaction",
-    description:
-      "Compresses object streams, cleans duplicate dictionary identifiers, and removes unreferenced objects with zero change to text, vectors, or images.",
-    expectedReduction: "5% – 20% on unoptimized PDFs",
-    features: [
-      "Object stream (xref) compression",
-      "Removes unreferenced and orphan objects",
-      "Retains all document metadata & bookmarks",
-      "100% visual fidelity guaranteed",
-    ],
+    tagline: "Pack PDF objects into streams",
+    description: "Resaves the PDF using compressed object streams.",
+    features: ["Packs PDF objects into streams", "Keeps document information such as title and author"],
     browserSupported: true,
   },
   {
     id: "balanced",
     name: "Balanced Optimization",
-    tagline: "Stream packing + metadata purging",
-    description:
-      "Combines structural compaction with purging redundant metadata (creator tags, producer stamps, search keywords) to produce a cleaner, lighter file.",
-    expectedReduction: "10% – 30% on multi-revision PDFs",
-    features: [
-      "Complete object stream compaction",
-      "Purges unnecessary metadata and creator tags",
-      "Consolidates font and resource dictionaries",
-      "Keeps original embedded image resolution",
-    ],
+    tagline: "Stream packing and document information cleanup",
+    description: "Packs PDF objects and clears selected document information fields.",
+    features: ["Clears title, author, subject, and keywords", "Sets the creator and producer to iUseDaily"],
     browserSupported: true,
   },
   {
     id: "maximum",
     name: "Maximum Optimization",
-    tagline: "Aggressive structural compaction",
-    description:
-      "Applies the deepest structural stream compression available in the browser, stripping cached appearances and auxiliary catalog streams.",
-    expectedReduction: "15% – 40% (Structural only)",
-    features: [
-      "Maximum object stream packing",
-      "Purges all auxiliary metadata & appearance caches",
-      "Optimizes cross-reference tables",
-    ],
+    tagline: "Stream packing with existing form appearances",
+    description: "Applies balanced optimization and skips regenerating the visual appearance of form fields.",
+    features: ["Clears selected document information fields", "Keeps existing form field appearances"],
     browserSupported: true,
-    limitationNotice:
-      "Client-side note: Browser-local processing optimizes PDF syntax and structural streams. Because it operates client-side without a backend raster image downsampler, embedded high-DPI scanned photos will remain at their original resolution.",
+    limitationNotice: "These profiles keep embedded images at their original resolution. File size can increase when a PDF is rewritten.",
   },
 ];
 
@@ -72,7 +50,7 @@ export interface CompressPdfOptions {
 
 /**
  * Modular PDF Compression Engine
- * Executes client-side optimization using pdf-lib's object stream packing and dictionary deduplication.
+ * Executes client-side optimization using pdf-lib's object stream packing.
  */
 export async function compressPdfFile(
   file: File,
@@ -86,7 +64,7 @@ export async function compressPdfFile(
 
   let pdfDoc: PDFDocument;
   try {
-    pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
+    pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false, updateMetadata: false });
   } catch (err: unknown) {
     const errStr = (err instanceof Error ? err.message : String(err)).toLowerCase();
     if (errStr.includes("encrypt") || errStr.includes("password")) {
@@ -151,9 +129,9 @@ export async function compressPdfFile(
   const blob = new Blob([compressedBytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
   const downloadUrl = URL.createObjectURL(blob);
 
-  const rawBase = outputFilename?.trim() || file.name.replace(/\.pdf$/i, "");
-  const baseName = rawBase.replace(/\.pdf$/i, "");
-  const finalFileName = `${baseName}-optimized.pdf`;
+  const requestedName = outputFilename?.trim().replace(/\.pdf$/i, "");
+  const baseName = requestedName || `${file.name.replace(/\.pdf$/i, "") || "document"}-optimized`;
+  const finalFileName = `${baseName}.pdf`;
 
   onProgress?.(100, "Done!");
 

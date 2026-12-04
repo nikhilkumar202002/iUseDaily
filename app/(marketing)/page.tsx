@@ -142,7 +142,7 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="faq-title" className="grid items-start gap-5 lg:grid-cols-[1fr_1.65fr] lg:gap-12">
-          <h2 id="faq-title" className={heading}>Frequently asked questions</h2>
+          <h2 id="faq-title" className={`${heading} scroll-mt-24`}>Frequently asked questions</h2>
           <div className="divide-y rounded-2xl border bg-card">
             {questions.map(({ question, answer, href }) => (
               <details key={question} className="group px-4 sm:px-5">

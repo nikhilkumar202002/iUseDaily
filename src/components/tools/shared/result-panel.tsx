@@ -160,7 +160,7 @@ export function ResultPanel({
                 {result.originalSize !== undefined && result.reductionPercentage !== undefined && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-border pt-2 text-xs">
                     <span className="text-muted-foreground">
-                      Original: <span className="line-through">{formatBytes(result.originalSize)}</span>
+                      Original: <span>{formatBytes(result.originalSize)}</span>
                     </span>
                     <span className="font-semibold text-foreground">
                       New: {result.formattedSize}
@@ -171,7 +171,7 @@ export function ResultPanel({
                       </span>
                     ) : (
                       <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                        Already optimized ({result.reductionPercentage < 0 ? `+${Math.abs(result.reductionPercentage)}%` : "0% difference"})
+                        {result.fileSize > result.originalSize ? `${formatBytes(result.fileSize - result.originalSize)} larger` : "Same size"}
                       </span>
                     )}
                   </div>

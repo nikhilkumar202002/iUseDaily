@@ -1,0 +1,42 @@
+import { categories, tools, type ToolCategory } from "../config/tools";
+
+export type CategoryFilter = ToolCategory | "all";
+
+const keywords: Record<string, string> = {
+  "image-compress": "compress images shrink photo reduce file size jpg jpeg png webp",
+  "image-resize": "resize images photo dimensions jpg jpeg png webp",
+  "word-counter": "count words characters sentences",
+  "character-counter": "count characters letters",
+  "qr-generator": "create generate qr code",
+  "loan-emi": "monthly loan payment amortization",
+  "time-converter": "time zone timezone world clock",
+};
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+const searchableTools = tools.map((tool) => ({
+  ...tool,
+  normalizedName: normalize(tool.name),
+  searchableText: normalize(`${tool.name} ${tool.description} ${tool.category} ${keywords[tool.id] ?? ""}`),
+}));
+
+export function readToolCategory(value: string | null): CategoryFilter {
+  return categories.find(({ id }) => id.toLowerCase() === value?.toLowerCase())?.id ?? "all";
+}
+
+export function findTools(query: string, category: CategoryFilter) {
+  const normalizedQuery = normalize(query);
+  const terms = normalizedQuery.split(" ").filter(Boolean);
+  const matching = searchableTools.filter((tool) =>
+    (category === "all" || tool.category === category) &&
+    terms.every((term) => tool.searchableText.includes(term)),
+  );
+  if (!terms.length) return matching;
+  return matching.sort((first, second) => {
+    const rank = (name: string) => {
+      if (name === normalizedQuery) return -1;
+      return terms.filter((term) => !name.includes(term)).length;
+    };
+    return rank(first.normalizedName) - rank(second.normalizedName);
+  });
+}
