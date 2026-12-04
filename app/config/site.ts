@@ -11,9 +11,13 @@ function siteOrigin(value?: string) {
 
 export const site = {
   name: "iUseDaily",
+  language: "en",
   origin: siteOrigin(process.env.IUSEDAILY_SITE_URL),
   description: "Free online tools for PDFs, images, text, calculations, and everyday tasks. Open a tool and get to work in your browser.",
 };
+
+export const indiaToolsPath = "/tools/india";
+export const indiaLocale = { language: "en-IN", openGraph: "en_IN", country: "India" };
 
 export function getContactEmail(value = process.env.IUSEDAILY_CONTACT_EMAIL) {
   const email = value?.trim();

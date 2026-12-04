@@ -48,6 +48,7 @@ export interface Tool {
   icon: LucideIcon;
   popular?: boolean;
   featured?: boolean;
+  seo?: { title: string; locale?: "en-IN" };
 }
 
 export const categories = [
@@ -294,15 +295,16 @@ export const tools: Tool[] = [
   {
     id: "gst",
     name: "GST Calculator",
-    description: "Calculate GST amounts and totals.",
+    description: "Calculate Indian GST in rupees. Add GST to a base amount or find the tax included in a total using a rate you enter.",
     category: "Calculators",
     href: "/tools/calculators/gst",
     icon: Receipt,
+    seo: { title: "India GST Calculator – Add or Remove GST in INR", locale: "en-IN" },
   },
   {
     id: "loan-emi",
     name: "Loan EMI Calculator",
-    description: "Estimate monthly loan repayments.",
+    description: "Estimate monthly loan payments, total interest, and your repayment schedule in INR, USD, EUR, and other supported currencies.",
     category: "Calculators",
     href: "/tools/calculators/loan-emi",
     icon: Wallet,
@@ -337,7 +339,7 @@ export const tools: Tool[] = [
   {
     id: "time-converter",
     name: "Time Converter",
-    description: "Convert time between different time zones.",
+    description: "Convert between India Standard Time (IST), UTC, and other time zones for a selected date and time.",
     category: "Other",
     href: "/tools/other/time-converter",
     icon: Clock,

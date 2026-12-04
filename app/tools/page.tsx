@@ -1,24 +1,14 @@
 import { tools } from "@/app/config/tools";
-import { absoluteUrl, pageMetadata, StructuredData } from "@/app/lib/seo";
+import { pageMetadata, ToolCollectionStructuredData } from "@/app/lib/seo";
 import ToolsDirectoryPage from "./tools-directory";
 
-export const metadata = pageMetadata("/tools", "All Free Everyday Tools",
-  "Browse free PDF, image, text, calculator, and everyday tools. Search by name or choose a category.");
+const page = { name: "Everyday Tools", href: "/tools" };
+const description = "Browse free PDF, image, text, calculator, and everyday tools. Search by name or choose a category.";
+export const metadata = pageMetadata(page.href, "All Free Everyday Tools", description);
 
 export default function ToolsPage() {
   return <>
-    <StructuredData data={{
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: "Everyday Tools",
-      url: absoluteUrl("/tools"),
-      mainEntity: {
-        "@type": "ItemList",
-        itemListElement: tools.map(({ name, href }, position) => ({
-          "@type": "ListItem", position: position + 1, name, url: absoluteUrl(href),
-        })),
-      },
-    }} />
+    <ToolCollectionStructuredData page={page} description={description} items={tools} />
     <ToolsDirectoryPage />
   </>;
 }

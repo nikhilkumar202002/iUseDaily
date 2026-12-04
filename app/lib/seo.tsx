@@ -1,42 +1,134 @@
 import type { Metadata } from "next";
-import { site } from "../config/site";
-import { tools } from "../config/tools";
+import { getContactEmail, indiaLocale, site } from "../config/site";
+import { tools, type Tool } from "../config/tools";
+
+type Region = typeof indiaLocale;
+type LinkItem = { name: string; href: string };
 
 export function absoluteUrl(path: string) { return new URL(path, site.origin).href; }
 
-export function pageMetadata(path: string, title: string, description: string): Metadata {
+const websiteId = absoluteUrl("/#website");
+const organizationId = absoluteUrl("/#organization");
+const brandImage = { url: absoluteUrl("/main-logo.png"), width: 1200, height: 250, alt: "iUseDaily logo" };
+
+export function pageMetadata(path: string, title: string, description: string, region?: Region): Metadata {
   const url = absoluteUrl(path);
   const socialTitle = `${title} | ${site.name}`;
-  const image = { url: "/main-logo.png", width: 1200, height: 250, alt: "iUseDaily logo" };
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", url, title: socialTitle, description, siteName: site.name, images: [image] },
-    twitter: { card: "summary_large_image", title: socialTitle, description, images: [image.url] },
+    openGraph: {
+      type: "website",
+      url,
+      title: socialTitle,
+      description,
+      siteName: site.name,
+      images: [brandImage],
+      ...(region && { locale: region.openGraph }),
+    },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images: [{ url: brandImage.url, alt: brandImage.alt }] },
   };
+}
+
+function toolRegion(tool: Tool) {
+  return tool.seo?.locale === indiaLocale.language ? indiaLocale : undefined;
 }
 
 export function catalogMetadata(path: string) {
   const tool = tools.find((entry) => entry.href === path);
   if (!tool) throw new Error(`No catalog entry for ${path}`);
-  return pageMetadata(tool.href, `${tool.name} – Free Online Tool`, tool.description);
+  return pageMetadata(tool.href, tool.seo?.title ?? `${tool.name} – Free Online Tool`, tool.description, toolRegion(tool));
 }
 
 export function StructuredData({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
+export function SiteStructuredData() {
+  const email = getContactEmail();
+  return <StructuredData data={{
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: site.name,
+        url: absoluteUrl("/"),
+        logo: absoluteUrl("/favicon.png"),
+        ...(email && { email }),
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: site.name,
+        url: absoluteUrl("/"),
+        description: site.description,
+        inLanguage: site.language,
+        publisher: { "@id": organizationId },
+      },
+    ],
+  }} />;
+}
+
+function listItems(items: readonly LinkItem[], itemField: "item" | "url") {
+  return items.map(({ name, href }, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name,
+    [itemField]: absoluteUrl(href),
+  }));
+}
+
+export function BreadcrumbStructuredData({ items }: { items: readonly LinkItem[] }) {
+  return <StructuredData data={{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: listItems(items, "item"),
+  }} />;
+}
+
+export function ToolCollectionStructuredData({ page, description, items, region }: {
+  page: LinkItem;
+  description: string;
+  items: readonly LinkItem[];
+  region?: Region;
+}) {
+  return <StructuredData data={{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: page.name,
+    url: absoluteUrl(page.href),
+    description,
+    inLanguage: region?.language ?? site.language,
+    isPartOf: { "@id": websiteId },
+    ...(region && { spatialCoverage: { "@type": "Country", name: region.country } }),
+    mainEntity: { "@type": "ItemList", itemListElement: listItems(items, "url") },
+  }} />;
+}
+
 export function ToolStructuredData({ path }: { path: string }) {
   const tool = tools.find((entry) => entry.href === path);
   if (!tool) return null;
-  return <StructuredData data={{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: tool.name,
-    description: tool.description,
-    applicationCategory: "UtilitiesApplication",
-    isAccessibleForFree: true,
-    url: absoluteUrl(tool.href),
-  }} />;
+  const region = toolRegion(tool);
+  return <>
+    <StructuredData data={{
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: tool.name,
+      description: tool.description,
+      applicationCategory: "UtilitiesApplication",
+      isAccessibleForFree: true,
+      inLanguage: region?.language ?? site.language,
+      url: absoluteUrl(tool.href),
+      isPartOf: { "@id": websiteId },
+      publisher: { "@id": organizationId },
+      ...(region && { spatialCoverage: { "@type": "Country", name: region.country } }),
+    }} />
+    <BreadcrumbStructuredData items={[
+      { name: "Tools", href: "/tools" },
+      { name: tool.category, href: `/tools?category=${encodeURIComponent(tool.category)}` },
+      tool,
+    ]} />
+  </>;
 }

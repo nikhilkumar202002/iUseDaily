@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { publicNavigation } from "../app/config/public-navigation.ts";
-import { site } from "../app/config/site.ts";
+import { indiaToolsPath, site } from "../app/config/site.ts";
 import { tools } from "../app/config/tools.ts";
 
 const require = createRequire(import.meta.url);
 const { version: pdfjsVersion } = require("pdfjs-dist/package.json");
 const origin = new URL(process.argv[2] ?? "http://localhost:3000");
-const publicPaths = [...publicNavigation.map(({ href }) => href), "/privacy", ...tools.map(({ href }) => href)];
+const publicPaths = [...publicNavigation.map(({ href }) => href), "/privacy", indiaToolsPath, ...tools.map(({ href }) => href)];
 
 async function request(path, status = 200) {
   const response = await fetch(new URL(path, origin), { redirect: "manual", signal: AbortSignal.timeout(15_000) });
@@ -22,6 +22,32 @@ for (const path of publicPaths) {
   assert.equal(new URL(canonical).href, new URL(path, site.origin).href, path);
 }
 console.log(`Verified ${publicPaths.length} public routes and canonical URLs.`);
+
+function structuredData(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .map(([, data]) => JSON.parse(data));
+}
+
+const home = await (await request("/")).text();
+const siteGraph = structuredData(home).find((data) => data["@graph"])?.["@graph"];
+assert.ok(siteGraph?.some((node) => node["@type"] === "Organization" && node.name === site.name));
+assert.ok(siteGraph?.some((node) => node["@type"] === "WebSite" && node.inLanguage === site.language));
+assert.ok(home.includes(`href="${indiaToolsPath}"`), "Homepage is missing the regional tools link");
+
+const india = await (await request(indiaToolsPath)).text();
+assert.match(india, /<meta property="og:locale" content="en_IN"/);
+const regionalCollection = structuredData(india).find((data) => data["@type"] === "CollectionPage");
+assert.equal(regionalCollection?.spatialCoverage.name, "India");
+assert.deepEqual(regionalCollection?.mainEntity.itemListElement.map(({ url }) => new URL(url).pathname), [
+  "/tools/calculators/gst", "/tools/calculators/loan-emi", "/tools/other/time-converter",
+]);
+
+for (const [path, expectedLanguage] of [["/tools/calculators/gst", "en-IN"], ["/tools/pdf/merge", "en"]]) {
+  const html = await (await request(path)).text();
+  const schema = structuredData(html);
+  assert.equal(schema.find((data) => data["@type"] === "WebApplication")?.inLanguage, expectedLanguage);
+  assert.equal(schema.find((data) => data["@type"] === "BreadcrumbList")?.itemListElement.at(-1).item, new URL(path, site.origin).href);
+}
 
 const sitemap = await (await request("/sitemap.xml")).text();
 for (const path of publicPaths) {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Minus, Plus, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
 import { site } from "@/app/config/site";
-import { absoluteUrl, pageMetadata, StructuredData } from "@/app/lib/seo";
+import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 
 export const metadata = pageMetadata("/", "Free Online Everyday Tools for PDF, Images & Text", site.description);
@@ -39,7 +39,7 @@ const card = `group rounded-2xl border bg-card transition-[border-color,box-shad
 export default function Home() {
   return (
     <>
-      <StructuredData data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: absoluteUrl("/"), description: site.description }} />
+      <SiteStructuredData />
 
       <section aria-labelledby="home-title">
         <div className={`${sectionWidth} pt-9 pb-6 text-center sm:pt-16 sm:pb-12 lg:pt-19`}>

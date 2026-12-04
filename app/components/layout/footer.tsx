@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
-import { site } from "@/app/config/site";
+import { indiaToolsPath, site } from "@/app/config/site";
 import { categories } from "@/app/config/tools";
 import { BrandLogo } from "./brand-logo";
 
 const navigation = [
   {
     title: "Tools",
-    links: categories.map(({ id, name }) => ({
-      label: name,
-      href: id === "all" ? "/tools" : { pathname: "/tools", query: { category: id } },
-    })),
+    links: [
+      ...categories.map(({ id, name }) => ({
+        label: name,
+        href: id === "all" ? "/tools" : { pathname: "/tools", query: { category: id } },
+      })),
+      { label: "Tools for India", href: indiaToolsPath },
+    ],
   },
   {
     title: "Coming soon",
