@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "build:apache": "pnpm build && node scripts/package-apache.mjs",
+    "build:cloudflare": "node scripts/build-static.mjs cloudflare",
     "build:static": "node scripts/build-static.mjs",
     "check": "pnpm lint && pnpm test && pnpm build",
     "smoke": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/smoke.mjs",

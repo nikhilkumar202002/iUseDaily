@@ -38,6 +38,13 @@ For static Apache hosting, run `pnpm build:static` and upload the contents of `o
 
 For Apache with a Node.js backend, run `pnpm build:apache` to generate `build/iusedaily-apache.tar.gz`. The [deployment guide](deploy/apache/DEPLOY.md) covers the document root, Node process, and Apache modules.
 
+## Cloudflare deployment
+
+Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The export includes the public Organizer preview and excludes its development workspace. Set `IUSEDAILY_SITE_URL` and `IUSEDAILY_CONTACT_EMAIL` before building if you use a custom origin or publish a support inbox.
+
+- **Workers** — Run `pnpm dlx wrangler deploy` after building. Wrangler uses the Worker name and asset settings in `wrangler.jsonc`. For Workers Builds, use `pnpm build:cloudflare` as the build command and `pnpm dlx wrangler deploy` as the deploy command.
+- **Pages** — Upload `out/` through Direct Upload, or use `pnpm build:cloudflare` as the build command and `out` as the output directory for a Git-connected project. Set `NODE_VERSION=24` and `PNPM_VERSION=12.15.0` in the Pages build environment.
+
 ## Organizer tasks
 
 In development, open `/organizer/tasks` for the list and board. You can move cards with desktop drag-and-drop or use the status and ordering controls in each card’s actions. Undo restores the most recent task deletion while the task workspace remains open.

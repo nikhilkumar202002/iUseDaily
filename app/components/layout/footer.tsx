@@ -30,6 +30,11 @@ const navigation = [
   },
 ];
 
+const socialLinks = [
+  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596949721835" },
+  { label: "Instagram", href: "https://www.instagram.com/iuse.daily/" },
+];
+
 const linkFocus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 export function Footer() {
@@ -68,6 +73,18 @@ export function Footer() {
             <p className="mt-3 max-w-2xs text-sm leading-relaxed text-muted-foreground">
               Free online tools for PDFs, images, text, and everyday calculations.
             </p>
+            <nav aria-label="Social media" className="mt-3">
+              <ul className="flex flex-wrap gap-x-4">
+                {socialLinks.map(({ href, label }) => (
+                  <li key={label}>
+                    <a href={href}
+                      className={`inline-flex min-h-8 items-center rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${linkFocus}`}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
           <nav aria-label="Footer navigation" className="grid grid-cols-3 gap-3 sm:gap-8">

@@ -7,6 +7,10 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
+const target = process.argv[2] ?? "apache";
+if (target !== "apache" && target !== "cloudflare") {
+  throw new Error(`Unknown static export target: ${target}`);
+}
 const staging = await mkdtemp(join(tmpdir(), "iusedaily-static-"));
 const sources = [
   "app", "lib", "public", "src",
@@ -47,7 +51,9 @@ try {
   const exported = join(staging, "out");
   await access(join(exported, "index.html"));
   await access(join(exported, "404.html"));
-  await cp(join(root, "deploy", "static", ".htaccess"), join(exported, ".htaccess"));
+  if (target === "apache") {
+    await cp(join(root, "deploy", "static", ".htaccess"), join(exported, ".htaccess"));
+  }
 
   const buildDirectory = join(root, "build");
   await mkdir(buildDirectory, { recursive: true });
@@ -61,7 +67,9 @@ try {
   } finally {
     await rm(publish, { recursive: true, force: true });
   }
-  console.log("Static Apache build: out/ (includes .htaccess)");
+  console.log(target === "apache"
+    ? "Static Apache build: out/ (includes .htaccess)"
+    : "Cloudflare Workers and Pages build: out/");
 } finally {
   await rm(staging, { recursive: true, force: true });
 }
