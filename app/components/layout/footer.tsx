@@ -1,45 +1,97 @@
 import Link from "next/link";
+import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
 import { categories } from "@/app/config/tools";
 
-const linkClass = "w-fit rounded text-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const navigation = [
+  {
+    title: "Tools",
+    links: categories.map(({ id, name }) => ({
+      label: name,
+      href: id === "all" ? "/tools" : { pathname: "/tools", query: { category: id } },
+    })),
+  },
+  {
+    title: "Coming soon",
+    links: publicNavigation.filter((item) => "upcoming" in item),
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy & tool data", href: "/privacy" },
+    ],
+  },
+];
+
+const linkFocus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 export function Footer() {
   return (
-    <footer className="border-t bg-muted/65">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
-          <div>
-            <Link href="/" aria-label="iUseDaily home" className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-              <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[#2563eb] text-lg font-black text-white">i</span>
-              <span className="text-lg font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>
-            </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">Free online tools for PDFs, images, text, and everyday calculations.</p>
+    <footer className="border-t bg-muted">
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+        <section aria-labelledby="footer-tools-title"
+          className="relative isolate flex flex-col gap-5 overflow-hidden rounded-2xl bg-linear-to-br from-[#172554] via-[#1e3a8a] to-[#1d4ed8] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-3/5 bg-[linear-gradient(to_right,#ffffff18_1px,transparent_1px),linear-gradient(to_bottom,#ffffff18_1px,transparent_1px)] bg-size-[24px_24px] mask-linear-90 mask-linear-from-transparent mask-linear-to-black" />
+          <div className="flex items-start gap-3.5 sm:items-center sm:gap-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/25 ring-inset sm:size-12">
+              <LayoutGrid className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 id="footer-tools-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
+                Find the right tool for the job
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-blue-100">
+                Open a tool and get started without an account.
+              </p>
+            </div>
           </div>
-          <nav aria-label="Tool categories">
-            <h2 className="mb-3 text-sm font-semibold">Tools</h2>
-            <ul className="grid gap-2">
-              {categories.map(({ id, name }) => <li key={id}><Link className={linkClass}
-                href={id === "all" ? "/tools" : `/tools?category=${encodeURIComponent(id)}`}>{name}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-label="Upcoming products">
-            <h2 className="mb-3 text-sm font-semibold">Coming soon</h2>
-            <ul className="grid gap-2">
-              {publicNavigation.filter((item) => "upcoming" in item).map(({ label, href }) =>
-                <li key={href}><Link href={href} className={linkClass}>{label}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-label="Company">
-            <h2 className="mb-3 text-sm font-semibold">iUseDaily</h2>
-            <ul className="grid gap-2">
-              <li><Link href="/about" className={linkClass}>About</Link></li>
-              <li><Link href="/contact" className={linkClass}>Contact</Link></li>
-              <li><Link href="/privacy" className={linkClass}>Privacy &amp; tool data</Link></li>
-            </ul>
+          <Link href="/tools"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-blue-950 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            Explore free tools <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </section>
+
+        <div className="grid gap-8 py-9 lg:grid-cols-[1fr_1.55fr] lg:gap-12 lg:py-12">
+          <div>
+            <Link href="/" aria-label="iUseDaily home"
+              className={`inline-flex items-center gap-2.5 rounded-xl ${linkFocus}`}>
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-[#2563eb] text-xl font-black text-white">i</span>
+              <span className="text-xl font-semibold tracking-tight">iUse<span className="text-primary dark:text-blue-300">Daily</span></span>
+            </Link>
+            <p className="mt-3 max-w-2xs text-sm leading-relaxed text-muted-foreground">
+              Free online tools for PDFs, images, text, and everyday calculations.
+            </p>
+          </div>
+
+          <nav aria-label="Footer navigation" className="grid grid-cols-3 gap-3 sm:gap-8">
+            {navigation.map(({ title, links }) => (
+              <div key={title}>
+                <h2 className="mb-2 text-[13px] font-semibold sm:text-sm">{title}</h2>
+                <ul>
+                  {links.map(({ href, label }) => (
+                    <li key={label}>
+                      <Link href={href}
+                        className={`inline-flex min-h-8 items-center rounded-sm py-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${linkFocus}`}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
-        <p className="border-t py-4 text-xs text-muted-foreground">© iUseDaily</p>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t py-4 text-xs text-muted-foreground">
+          <p>© iUseDaily</p>
+          <p className="flex items-center gap-1.5">
+            <ShieldCheck className="size-4 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
+            Tools run in your browser
+          </p>
+        </div>
       </div>
     </footer>
   );
