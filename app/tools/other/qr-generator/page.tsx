@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
   QrCode,
@@ -23,7 +24,6 @@ import {
 } from "lucide-react";
 import {
   ToolPageLayout,
-  ToolSidebar,
   type ToolMetadata,
 } from "@/app/components/tool-detail";
 import {
@@ -43,9 +43,6 @@ import {
 } from "@/src/components/tools/processors/other/qr-generator";
 import { triggerDownload } from "@/src/components/tools/processors/other/other-utils";
 
-// ---------------------------------------------------------------------------
-// Tool Metadata
-// ---------------------------------------------------------------------------
 
 const qrGeneratorMetadata: ToolMetadata = {
   id: "qr-generator",
@@ -133,41 +130,31 @@ const qrGeneratorMetadata: ToolMetadata = {
   ],
 };
 
-// ---------------------------------------------------------------------------
-// Page Component
-// ---------------------------------------------------------------------------
+
+const exampleUrl = "https://iusedaily.app";
 
 export default function QRCodeGeneratorPage() {
-  // Content Type Tab
   const [contentType, setContentType] = useState<QRCodeType>("url");
 
-  // Inputs state
-  // 1. URL
-  const [urlInput, setUrlInput] = useState<string>("https://iusedaily.com");
+  const [urlInput, setUrlInput] = useState<string>(exampleUrl);
 
-  // 2. Text
   const [textInput, setTextInput] = useState<string>("Scan this QR code to visit iUseDaily free tools!");
 
-  // 3. Wi-Fi
   const [wifiSsid, setWifiSsid] = useState<string>("MyHomeNetwork");
   const [wifiPassword, setWifiPassword] = useState<string>("supersecret123");
   const [wifiSecurity, setWifiSecurity] = useState<"WPA" | "WEP" | "nopass">("WPA");
   const [wifiHidden, setWifiHidden] = useState<boolean>(false);
   const [showWifiPassword, setShowWifiPassword] = useState<boolean>(false);
 
-  // 4. Email
   const [emailAddress, setEmailAddress] = useState<string>("support@example.com");
   const [emailSubject, setEmailSubject] = useState<string>("Product Feedback");
   const [emailBody, setEmailBody] = useState<string>("Hello team,\n\nI wanted to share my feedback.");
 
-  // 5. Phone
   const [phoneNumber, setPhoneNumber] = useState<string>("+1 (555) 019-2834");
 
-  // 6. SMS
   const [smsPhone, setSmsPhone] = useState<string>("+1 (555) 019-2834");
   const [smsMessage, setSmsMessage] = useState<string>("Hi! Checking in on our scheduled meeting.");
 
-  // 7. vCard
   const [vcardFirst, setVcardFirst] = useState<string>("Alex");
   const [vcardLast, setVcardLast] = useState<string>("Morgan");
   const [vcardPhone, setVcardPhone] = useState<string>("+1 (555) 234-5678");
@@ -176,25 +163,19 @@ export default function QRCodeGeneratorPage() {
   const [vcardTitle, setVcardTitle] = useState<string>("Senior Product Specialist");
   const [vcardUrl, setVcardUrl] = useState<string>("https://company.com");
 
-  // Customization Settings
   const [qrSize, setQrSize] = useState<number>(512);
   const [ecLevel, setEcLevel] = useState<QRErrorCorrectionLevel>("M");
   const [fgColor, setFgColor] = useState<string>("#000000");
   const [bgColor, setBgColor] = useState<string>("#ffffff");
   const [margin, setMargin] = useState<number>(4);
 
-  // QR Output States
   const [generatedPng, setGeneratedPng] = useState<string>("");
   const [generatedSvg, setGeneratedSvg] = useState<string>("");
   const [generationError, setGenerationError] = useState<string | null>(null);
 
-  // Clipboard copy states
   const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
   const [copiedImage, setCopiedImage] = useState<boolean>(false);
 
-  // ---------------------------------------------------------------------------
-  // Build Active Payload
-  // ---------------------------------------------------------------------------
   const activePayloadInfo = useMemo(() => {
     switch (contentType) {
       case "url":
@@ -255,12 +236,10 @@ export default function QRCodeGeneratorPage() {
     vcardUrl,
   ]);
 
-  // Color contrast verification
   const contrastRatio = useMemo(() => {
     return getContrastRatio(fgColor, bgColor);
   }, [fgColor, bgColor]);
 
-  // Derived effective QR image, error and state
   const activeQrPng = activePayloadInfo.isValid ? generatedPng : "";
   const activeQrSvg = activePayloadInfo.isValid ? generatedSvg : "";
   const displayError = !activePayloadInfo.isValid
@@ -268,9 +247,6 @@ export default function QRCodeGeneratorPage() {
     : generationError;
   const isGenerating = activePayloadInfo.isValid && !activeQrPng && !generationError;
 
-  // ---------------------------------------------------------------------------
-  // Generate QR Code (PNG & SVG)
-  // ---------------------------------------------------------------------------
   useEffect(() => {
     let isCancelled = false;
 
@@ -316,9 +292,6 @@ export default function QRCodeGeneratorPage() {
     };
   }, [activePayloadInfo, qrSize, ecLevel, fgColor, bgColor, margin]);
 
-  // ---------------------------------------------------------------------------
-  // Action Handlers
-  // ---------------------------------------------------------------------------
   const handleDownloadPNG = useCallback(() => {
     if (!activeQrPng) return;
     triggerDownload(activeQrPng, `iusedaily-qr-${contentType}-${qrSize}x${qrSize}.png`);
@@ -339,7 +312,7 @@ export default function QRCodeGeneratorPage() {
       setCopiedPayload(true);
       setTimeout(() => setCopiedPayload(false), 2000);
     } catch {
-      // Ignore clipboard write failure
+      return;
     }
   }, [activePayloadInfo.payload]);
 
@@ -354,7 +327,7 @@ export default function QRCodeGeneratorPage() {
       setCopiedImage(true);
       setTimeout(() => setCopiedImage(false), 2000);
     } catch {
-      // Ignore clipboard write failure
+      return;
     }
   }, [activeQrPng]);
 
@@ -366,9 +339,6 @@ export default function QRCodeGeneratorPage() {
     setMargin(4);
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Navigation Tabs Configuration
-  // ---------------------------------------------------------------------------
   const contentTabs = [
     { id: "url" as QRCodeType, label: "Website URL", icon: Globe },
     { id: "text" as QRCodeType, label: "Plain Text", icon: FileText },
@@ -379,15 +349,12 @@ export default function QRCodeGeneratorPage() {
     { id: "vcard" as QRCodeType, label: "vCard Contact", icon: Contact },
   ];
 
-  // ---------------------------------------------------------------------------
-  // Sidebar Content: Customization & Presets
-  // ---------------------------------------------------------------------------
   const sidebarContent = (
-    <ToolSidebar title="Styling & Settings">
-      <div className="flex flex-1 flex-col gap-6 text-xs">
-        {/* QR Resolution / Size */}
+    <aside className="min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5 md:col-start-1 xl:col-start-auto">
+      <h2 className="border-b border-border/60 pb-3 text-sm font-semibold">Styling &amp; Settings</h2>
+      <div className="space-y-5 text-xs">
         <div className="space-y-2">
-          <label className="font-semibold text-foreground flex items-center justify-between">
+          <label className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-semibold text-foreground">
             <span>Download Resolution</span>
             <span className="font-mono text-muted-foreground">{qrSize} × {qrSize} px</span>
           </label>
@@ -409,9 +376,8 @@ export default function QRCodeGeneratorPage() {
           </div>
         </div>
 
-        {/* Error Correction Level */}
         <div className="space-y-2">
-          <label className="font-semibold text-foreground flex items-center justify-between">
+          <label className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-semibold text-foreground">
             <span>Error Correction</span>
             <span className="font-mono text-muted-foreground">Level {ecLevel}</span>
           </label>
@@ -441,7 +407,6 @@ export default function QRCodeGeneratorPage() {
           </p>
         </div>
 
-        {/* Color Customization */}
         <div className="space-y-3">
           <span className="font-semibold text-foreground flex items-center gap-1.5">
             <Palette className="h-3.5 w-3.5 text-primary" />
@@ -476,8 +441,7 @@ export default function QRCodeGeneratorPage() {
             </div>
           </div>
 
-          {/* Quick Color Presets */}
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="grid grid-cols-2 gap-1.5 pt-1">
             {[
               { name: "Classic", fg: "#000000", bg: "#ffffff" },
               { name: "iUseDaily Blue", fg: "#2563eb", bg: "#ffffff" },
@@ -491,14 +455,13 @@ export default function QRCodeGeneratorPage() {
                   setFgColor(theme.fg);
                   setBgColor(theme.bg);
                 }}
-                className="rounded-lg border border-border/80 bg-muted/40 px-2.5 py-1 text-[10px] font-medium text-foreground hover:bg-muted"
+                className="min-h-8 rounded-lg border border-border/80 bg-muted/40 px-1.5 py-1 text-[10px] font-medium text-foreground hover:bg-muted"
               >
                 {theme.name}
               </button>
             ))}
           </div>
 
-          {/* Contrast Warning */}
           {contrastRatio < 3.0 && (
             <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
@@ -509,9 +472,8 @@ export default function QRCodeGeneratorPage() {
           )}
         </div>
 
-        {/* Quiet Zone Margin */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between font-semibold text-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-semibold text-foreground">
             <span>Quiet Zone Margin</span>
             <span className="font-mono text-muted-foreground">{margin} modules</span>
           </div>
@@ -538,19 +500,14 @@ export default function QRCodeGeneratorPage() {
           <span>Reset Styling Defaults</span>
         </button>
       </div>
-    </ToolSidebar>
+    </aside>
   );
 
-  // ---------------------------------------------------------------------------
-  // Workspace Content
-  // ---------------------------------------------------------------------------
   const workspaceContent = (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* ── Left Column: Content Type & Form Inputs (7 cols) ── */}
-      <div className="space-y-6 lg:col-span-7">
-        {/* Content Type Selector Tabs */}
+    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="min-w-0 space-y-4">
         <div className="rounded-2xl border border-border bg-card p-2 shadow-xs">
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-1">
             {contentTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = contentType === tab.id;
@@ -558,23 +515,23 @@ export default function QRCodeGeneratorPage() {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => setContentType(tab.id)}
-                  className={`flex items-center gap-2 rounded-xl p-2.5 text-left text-xs transition-all ${
+                  className={`flex min-h-10 items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-xs leading-snug transition-colors ${
                     isActive
                       ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{tab.label}</span>
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Inputs Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <span className="text-sm font-semibold text-foreground flex items-center gap-2">
               {contentType === "url" && <Globe className="h-4 w-4 text-primary" />}
@@ -588,7 +545,6 @@ export default function QRCodeGeneratorPage() {
             </span>
           </div>
 
-          {/* 1. URL Input Form */}
           {contentType === "url" && (
             <div className="space-y-3">
               <div className="space-y-1.5">
@@ -607,20 +563,18 @@ export default function QRCodeGeneratorPage() {
                 </p>
               </div>
 
-              {/* Sample URL chip */}
               <div className="flex gap-1.5 pt-1">
                 <button
                   type="button"
-                  onClick={() => setUrlInput("https://iusedaily.com")}
+                  onClick={() => setUrlInput(exampleUrl)}
                   className="rounded-lg border border-border/80 bg-muted/30 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  Use iUseDaily.com
+                  Use iUseDaily.app
                 </button>
               </div>
             </div>
           )}
 
-          {/* 2. Text Input Form */}
           {contentType === "text" && (
             <div className="space-y-2">
               <label className="text-xs font-semibold text-foreground flex items-center justify-between">
@@ -640,7 +594,6 @@ export default function QRCodeGeneratorPage() {
             </div>
           )}
 
-          {/* 3. Wi-Fi Input Form */}
           {contentType === "wifi" && (
             <div className="space-y-4">
               <div className="space-y-1.5">
@@ -713,7 +666,6 @@ export default function QRCodeGeneratorPage() {
             </div>
           )}
 
-          {/* 4. Email Input Form */}
           {contentType === "email" && (
             <div className="space-y-3">
               <div className="space-y-1.5">
@@ -751,7 +703,6 @@ export default function QRCodeGeneratorPage() {
             </div>
           )}
 
-          {/* 5. Phone Input Form */}
           {contentType === "phone" && (
             <div className="space-y-3">
               <div className="space-y-1.5">
@@ -770,7 +721,6 @@ export default function QRCodeGeneratorPage() {
             </div>
           )}
 
-          {/* 6. SMS Input Form */}
           {contentType === "sms" && (
             <div className="space-y-3">
               <div className="space-y-1.5">
@@ -797,7 +747,6 @@ export default function QRCodeGeneratorPage() {
             </div>
           )}
 
-          {/* 7. vCard Input Form */}
           {contentType === "vcard" && (
             <div className="space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -884,44 +833,39 @@ export default function QRCodeGeneratorPage() {
         </div>
       </div>
 
-      {/* ── Right Column: Live QR Preview & Actions (5 cols) ── */}
-      <div className="space-y-6 lg:col-span-5">
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5 sticky top-24">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Live QR Preview
+      <section className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5 md:col-start-2 md:row-span-2 xl:row-span-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border/60 pb-3">
+          <h2 className="text-sm font-semibold">
+            Live QR Preview
+          </h2>
+          {activePayloadInfo.isValid && activeQrPng && (
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Ready to scan</span>
             </span>
-            {activePayloadInfo.isValid && activeQrPng && (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Ready to scan</span>
-              </span>
-            )}
-          </div>
+          )}
+        </div>
 
-          {/* QR Display Area */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-border/80 bg-muted/20 p-6 min-h-[300px]">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-border/80 bg-muted/20 p-3">
+          <div className="grid aspect-square w-full max-w-56 place-items-center">
             {isGenerating ? (
               <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground animate-pulse">
                 <QrCode className="h-8 w-8 text-primary" />
                 <span>Synthesizing QR code...</span>
               </div>
             ) : activeQrPng ? (
-              <div className="flex flex-col items-center gap-3">
-                <div
-                  className="rounded-2xl border border-border/80 p-3 shadow-md transition-all"
-                  style={{ backgroundColor: bgColor }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeQrPng}
-                    alt="Generated QR Code Preview"
-                    className="h-56 w-56 object-contain"
-                  />
-                </div>
-                <span className="text-[11px] font-mono text-muted-foreground">
-                  {qrSize} × {qrSize} px • Level {ecLevel}
-                </span>
+              <div
+                className="w-full rounded-xl border border-border/80 p-2 shadow-xs"
+                style={{ backgroundColor: bgColor }}
+              >
+                <Image
+                  src={activeQrPng}
+                  width={qrSize}
+                  height={qrSize}
+                  unoptimized
+                  alt="Generated QR Code Preview"
+                  className="aspect-square h-auto w-full object-contain"
+                />
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2 text-center text-xs text-muted-foreground p-4">
@@ -930,90 +874,93 @@ export default function QRCodeGeneratorPage() {
                   {displayError || "Enter content to generate QR code"}
                 </span>
                 <span className="text-[11px]">
-                  Fill in the required fields on the left to synthesize a scannable QR code.
+                  Fill in the required fields to generate a scannable QR code.
                 </span>
               </div>
             )}
           </div>
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-center font-mono text-[11px] text-muted-foreground">
+            <span>{qrSize} × {qrSize} px</span>
+            <span>Level {ecLevel}</span>
+          </div>
+        </div>
 
-          {/* Export & Download Buttons */}
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={!activeQrPng}
-                onClick={handleDownloadPNG}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Download PNG</span>
-              </button>
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={!activeQrPng}
+              onClick={handleDownloadPNG}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Download PNG</span>
+            </button>
 
-              <button
-                type="button"
-                disabled={!activeQrSvg}
-                onClick={handleDownloadSVG}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={!activeQrPng}
-                onClick={handleCopyImage}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/40 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {copiedImage ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-primary" />
-                    <span className="text-primary font-semibold">Image Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>Copy Image</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                disabled={!activePayloadInfo.payload}
-                onClick={handleCopyPayload}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/40 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {copiedPayload ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-primary" />
-                    <span className="text-primary font-semibold">Text Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>Copy Content</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={!activeQrSvg}
+              onClick={handleDownloadSVG}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-2 py-2 text-center text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Download SVG</span>
+            </button>
           </div>
 
-          {/* Raw Payload Preview Box */}
-          {activePayloadInfo.payload && (
-            <div className="rounded-xl border border-border/80 bg-muted/30 p-3 space-y-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Encoded Payload
-              </span>
-              <p className="font-mono text-[11px] leading-relaxed text-foreground/80 break-all select-all">
-                {activePayloadInfo.payload}
-              </p>
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={!activeQrPng}
+              onClick={handleCopyImage}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/40 px-2 py-2 text-center text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {copiedImage ? (
+                <>
+                    <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="text-primary font-semibold">Image Copied!</span>
+                </>
+              ) : (
+                <>
+                    <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span>Copy Image</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={!activePayloadInfo.payload}
+              onClick={handleCopyPayload}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/40 px-2 py-2 text-center text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {copiedPayload ? (
+                <>
+                    <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="text-primary font-semibold">Text Copied!</span>
+                </>
+              ) : (
+                <>
+                    <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span>Copy Content</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+
+        {activePayloadInfo.payload && (
+          <div className="rounded-xl border border-border/80 bg-muted/30 p-3 space-y-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Encoded Payload
+            </span>
+            <p className="font-mono text-[11px] leading-relaxed text-foreground/80 break-all select-all">
+              {activePayloadInfo.payload}
+            </p>
+          </div>
+        )}
+      </section>
+      {sidebarContent}
     </div>
   );
 
@@ -1021,7 +968,6 @@ export default function QRCodeGeneratorPage() {
     <ToolPageLayout
       tool={qrGeneratorMetadata}
       workspaceContent={workspaceContent}
-      sidebarContent={sidebarContent}
     />
   );
 }

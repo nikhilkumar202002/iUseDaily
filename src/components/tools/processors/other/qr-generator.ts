@@ -1,18 +1,3 @@
-/**
- * QR Code Generator Engine
- *
- * Provides typed payload builders and generators for:
- * - URL (with auto-https prefixing)
- * - Plain Text (Unicode & multiline)
- * - Wi-Fi Network (WPA/WPA2, WEP, Open, Hidden, with standard character escaping)
- * - Email (mailto URI with subject & body)
- * - Phone Call (tel URI)
- * - SMS (smsto/sms URI)
- * - vCard 3.0 (Contact Card)
- * - Error correction levels (L, M, Q, H)
- * - PNG and SVG generation using `qrcode`
- * - Color contrast validation
- */
 
 import QRCode from "qrcode";
 
@@ -32,8 +17,8 @@ export interface QROptions {
   margin?: number;
   errorCorrectionLevel?: QRErrorCorrectionLevel;
   color?: {
-    dark?: string; // Foreground color hex
-    light?: string; // Background color hex
+    dark?: string;
+    light?: string;
   };
 }
 
@@ -70,13 +55,6 @@ export interface VCardOptions {
   country?: string;
 }
 
-// ---------------------------------------------------------------------------
-// Payload Builders & Escaping
-// ---------------------------------------------------------------------------
-
-/**
- * Validates and formats URL payload. Adds https:// if protocol is omitted.
- */
 export function buildUrlPayload(url: string): { payload: string; isValid: boolean; error?: string } {
   const trimmed = url.trim();
   if (!trimmed) {
@@ -99,9 +77,6 @@ export function buildUrlPayload(url: string): { payload: string; isValid: boolea
   }
 }
 
-/**
- * Builds Plain Text payload.
- */
 export function buildTextPayload(text: string): { payload: string; isValid: boolean; error?: string } {
   if (!text || text.trim().length === 0) {
     return { payload: "", isValid: false, error: "Please enter some text." };
@@ -109,18 +84,10 @@ export function buildTextPayload(text: string): { payload: string; isValid: bool
   return { payload: text, isValid: true };
 }
 
-/**
- * Escapes special characters for Wi-Fi QR strings (WIFI:...):
- * Backslashes, semicolons, colons, and commas must be escaped with a backslash.
- */
 function escapeWifiString(str: string): string {
   return str.replace(/([\\;:,"])/g, "\\$1");
 }
 
-/**
- * Builds standard Wi-Fi payload:
- * WIFI:T:WPA;S:NetworkSSID;P:NetworkPassword;H:false;;
- */
 export function buildWifiPayload(wifi: WifiOptions): { payload: string; isValid: boolean; error?: string } {
   const ssid = wifi.ssid.trim();
   if (!ssid) {
@@ -147,9 +114,6 @@ export function buildWifiPayload(wifi: WifiOptions): { payload: string; isValid:
   };
 }
 
-/**
- * Builds mailto: URI payload with optional subject & body.
- */
 export function buildEmailPayload(email: EmailOptions): { payload: string; isValid: boolean; error?: string } {
   const address = email.address.trim();
   if (!address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
@@ -170,22 +134,15 @@ export function buildEmailPayload(email: EmailOptions): { payload: string; isVal
   return { payload, isValid: true };
 }
 
-/**
- * Builds tel: URI payload.
- */
 export function buildPhonePayload(phone: string): { payload: string; isValid: boolean; error?: string } {
   const cleaned = phone.trim();
   if (!cleaned) {
     return { payload: "", isValid: false, error: "Please enter a phone number." };
   }
-  // Remove spaces, hyphens, parentheses for tel URI while preserving + for international code
   const sanitized = cleaned.replace(/[\s\(\)\-]/g, "");
   return { payload: `tel:${sanitized}`, isValid: true };
 }
 
-/**
- * Builds smsto: URI payload.
- */
 export function buildSmsPayload(sms: SmsOptions): { payload: string; isValid: boolean; error?: string } {
   const phone = sms.phone.trim().replace(/[\s\(\)\-]/g, "");
   if (!phone) {
@@ -197,9 +154,6 @@ export function buildSmsPayload(sms: SmsOptions): { payload: string; isValid: bo
   return { payload, isValid: true };
 }
 
-/**
- * Builds vCard 3.0 standard payload.
- */
 export function buildVCardPayload(vcard: VCardOptions): { payload: string; isValid: boolean; error?: string } {
   const firstName = vcard.firstName.trim();
   const lastName = (vcard.lastName || "").trim();
@@ -227,8 +181,8 @@ export function buildVCardPayload(vcard: VCardOptions): { payload: string; isVal
   }
 
   const addrParts = [
-    "", // PO Box
-    "", // Extended address
+    "",
+    "",
     (vcard.street || "").trim(),
     (vcard.city || "").trim(),
     (vcard.state || "").trim(),
@@ -244,13 +198,6 @@ export function buildVCardPayload(vcard: VCardOptions): { payload: string; isVal
   return { payload: lines.join("\n"), isValid: true };
 }
 
-// ---------------------------------------------------------------------------
-// QR Code Image & SVG Generators
-// ---------------------------------------------------------------------------
-
-/**
- * Generates PNG data URL from QR content.
- */
 export async function generateQRPNGDataUrl(
   text: string,
   options?: QROptions
@@ -268,9 +215,6 @@ export async function generateQRPNGDataUrl(
   return QRCode.toDataURL(text, opts);
 }
 
-/**
- * Generates standalone SVG markup string from QR content.
- */
 export async function generateQRSVGString(
   text: string,
   options?: QROptions
@@ -288,10 +232,6 @@ export async function generateQRSVGString(
 
   return QRCode.toString(text, opts);
 }
-
-// ---------------------------------------------------------------------------
-// Color Contrast Calculator
-// ---------------------------------------------------------------------------
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const clean = hex.replace("#", "");
@@ -320,9 +260,6 @@ function getLuminance(r: number, g: number, b: number): number {
   return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
 }
 
-/**
- * Returns WCAG contrast ratio between two hex colors (e.g. 21 for black on white).
- */
 export function getContrastRatio(fgHex: string, bgHex: string): number {
   const fg = hexToRgb(fgHex);
   const bg = hexToRgb(bgHex);
