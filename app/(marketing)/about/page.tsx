@@ -5,8 +5,8 @@ import { BrandLogo } from "@/app/components/layout/brand-logo";
 import { categories, tools } from "@/app/config/tools";
 import { pageMetadata } from "@/app/lib/seo";
 
-const description = "iUseDaily makes free browser tools for everyday work with PDFs, images, text, and calculations.";
-export const metadata = pageMetadata("/about", "About iUseDaily", description);
+const description = "Learn how iUseDaily’s free PDF, image, text, and calculator tools work and why your files stay on your device.";
+export const metadata = pageMetadata("/about", "About", description);
 
 const principles = [
   {

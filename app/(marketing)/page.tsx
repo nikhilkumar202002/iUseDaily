@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Minus, Plus, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
-import { site } from "@/app/config/site";
 import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 
-export const metadata = pageMetadata("/", "Free Online Everyday Tools for PDF, Images & Text", site.description);
+export const metadata = pageMetadata(
+  "/",
+  "Free Online PDF, Image & Text Tools",
+  "Merge PDFs, resize images, count words, and run everyday calculations for free. Everything runs in your browser with no sign-up.",
+);
 
 const categoryStyles = {
   PDF: { summary: "Merge, split, compress", color: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" },
