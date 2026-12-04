@@ -41,27 +41,24 @@ export default function Home() {
     <>
       <StructuredData data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: absoluteUrl("/"), description: site.description }} />
 
-      <section aria-labelledby="home-title"
-        className="relative isolate overflow-hidden bg-[#101e43] bg-[radial-gradient(ellipse_at_50%_0%,#234a9c_0%,#162b60_42%,#101e43_78%)] text-white">
-        <div aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#bfdbfe18_1px,transparent_1px),linear-gradient(to_bottom,#bfdbfe18_1px,transparent_1px)] bg-size-[44px_44px] mask-[radial-gradient(ellipse_at_top,black,transparent_78%)]" />
-        <div className={`${sectionWidth} pt-9 pb-15 text-center sm:pt-16 sm:pb-23 lg:pt-19`}>
+      <section aria-labelledby="home-title">
+        <div className={`${sectionWidth} pt-9 pb-6 text-center sm:pt-16 sm:pb-12 lg:pt-19`}>
           <h1 id="home-title" className="mx-auto max-w-4xl text-[clamp(1.875rem,8.7vw,2.5rem)] leading-[1.06] font-semibold tracking-[-0.05em] text-balance sm:text-[clamp(2.5rem,6vw,4.5rem)]">
-            Free online tools for <span className="block text-blue-200">PDFs, images, and more</span>
+            Free online tools for <span className="block text-primary dark:text-blue-300">PDFs, images, and more</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-blue-100 sm:mt-5 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
             Merge PDFs, resize images, count words, and run quick calculations right in your browser.
           </p>
 
           <form action="/tools" method="get" role="search" aria-label="Find a tool"
-            className="mx-auto mt-6 flex max-w-xl items-center gap-1 rounded-xl bg-white p-1.5 text-slate-900 shadow-lg ring-1 ring-white/25 focus-within:ring-2 focus-within:ring-blue-300 sm:mt-8">
+            className="mx-auto mt-6 flex max-w-xl items-center gap-1 rounded-xl bg-card p-1.5 shadow-sm ring-1 ring-border focus-within:ring-2 focus-within:ring-primary sm:mt-8">
             <label className="flex min-w-0 flex-1 items-center gap-2 pl-2.5 sm:gap-3 sm:pl-3">
-              <Search className="size-5 shrink-0 text-slate-500" aria-hidden="true" />
+              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="sr-only">Search tools</span>
               <input type="search" name="q" placeholder="Try “merge PDF”" maxLength={120}
-                className="min-h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-slate-500" />
+                className="min-h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
             </label>
-            <button type="submit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#2563eb] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:px-5">
+            <button type="submit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#2563eb] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5">
               Search <ArrowRight className="hidden size-4 sm:block" aria-hidden="true" />
             </button>
           </form>
@@ -70,21 +67,21 @@ export default function Home() {
             {featuredTools.map(({ href, name }) => (
               <li key={href}>
                 <Link href={href}
-                  className="inline-flex min-h-8 items-center rounded-full bg-white/10 px-2 text-blue-50 ring-1 ring-white/20 ring-inset transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-200 sm:px-3">
+                  className="inline-flex min-h-8 items-center rounded-full bg-muted px-2 ring-1 ring-border ring-inset transition-colors hover:bg-surface-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3">
                   {name}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <ul aria-label="How the tools work" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-blue-100 sm:gap-x-5 sm:text-sm">
-            <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-blue-300" aria-hidden="true" /> No sign-up</li>
-            <li className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-blue-300" aria-hidden="true" /> Files stay on your device</li>
+          <ul aria-label="How the tools work" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground sm:gap-x-5 sm:text-sm">
+            <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-primary dark:text-blue-300" aria-hidden="true" /> No sign-up</li>
+            <li className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-primary dark:text-blue-300" aria-hidden="true" /> Files stay on your device</li>
           </ul>
         </div>
       </section>
 
-      <nav aria-label="Browse tool categories" className={`${sectionWidth} relative -mt-9 sm:-mt-11`}>
+      <nav aria-label="Browse tool categories" className={sectionWidth}>
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
           {categoryOrder.map(({ id, name, icon: Icon }) => {
             const { summary, color } = categoryStyles[id];
