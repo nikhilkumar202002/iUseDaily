@@ -4,6 +4,8 @@ import { ThemeProvider } from "./components/providers/theme-provider";
 import { site } from "./config/site";
 import "./globals.css";
 
+const metaPixelId = "5365704406989354";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -29,9 +31,50 @@ export default function RootLayout({
 }>) {
   return (
     <html lang={site.language} suppressHydrationWarning>
+      <head>
+        {/* eslint-disable-next-line @next/next/next-script-for-ga -- Initialize the supplied data layer before the async tag loads. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (() => {
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function gtag() { window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WDMGSKW9';
+            document.head.appendChild(tag);
+          })();
+        ` }} />
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function (window, document) {
+            if (window.fbq) return;
+
+            const fbq = window.fbq = function () {
+              if (fbq.callMethod) {
+                fbq.callMethod.apply(fbq, arguments);
+              } else {
+                fbq.queue.push(arguments);
+              }
+            };
+            if (!window._fbq) window._fbq = fbq;
+            fbq.push = fbq;
+            fbq.loaded = true;
+            fbq.version = '2.0';
+            fbq.queue = [];
+
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://connect.facebook.net/en_US/fbevents.js';
+            document.head.appendChild(tag);
+          })(window, document);
+          window.fbq('init', '${metaPixelId}');
+          window.fbq('track', 'PageView');
+        ` }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
+        <noscript dangerouslySetInnerHTML={{ __html: `<img alt="" height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${metaPixelId}&amp;ev=PageView&amp;noscript=1">` }} />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

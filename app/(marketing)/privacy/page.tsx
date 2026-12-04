@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2 className="font-semibold">Using the site</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your browser requests pages and supporting assets such as scripts and fonts. Local file processing describes how the tools handle your inputs.</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your browser requests pages and supporting assets such as scripts and fonts. The site loads Google Tag Manager and uses Meta Pixel to send page-view events to Meta. These events can include the page URL.</p>
       </section>
       <Link href="/contact" className={secondaryLink}>Contact iUseDaily</Link>
     </div>

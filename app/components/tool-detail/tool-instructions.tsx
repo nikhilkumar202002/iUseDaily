@@ -100,7 +100,7 @@ export function ToolInstructions({
         <div className="space-y-1">
           <h3 className="text-sm font-bold text-foreground">Privacy & Security First</h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {privacyNote} We prioritize your security: files are handled client-side or automatically purged post-processing without permanent storage or analytics snooping.
+            {privacyNote}
           </p>
         </div>
       </div>
