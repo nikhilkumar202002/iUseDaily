@@ -7,7 +7,7 @@ import { DataTable } from "@/app/components/tools/business/data-table";
 import { LocalPresets } from "@/app/components/tools/business/local-presets";
 import { TableImporter, type ImportedTable } from "@/app/components/tools/business/table-importer";
 import { CheckField, DownloadLink, Section, SelectField, Tabs, TextField, buttonClass, cardClass, hintClass, primaryClass, safeFilename, useFileResult } from "@/app/components/tools/business/controls";
-import { applyOperation, columnTypes, compareDatasets, dateFormats, makeDataset, operationSchema, operations, profile, rules, ruleSchema, validationFailures, type Dataset, type Operation, type OperationKind, type Rule } from "@/src/components/tools/processors/tabular/cleaner";
+import { applyOperation, buildRecipe, columnTypes, compareDatasets, dateFormats, makeDataset, operationSchema, operations, profile, recipes, resolveRecipeRules, rules, ruleSchema, validationFailures, type Dataset, type Operation, type OperationKind, type RecipeName, type Rule } from "@/src/components/tools/processors/tabular/cleaner";
 import { encodeDelimited, delimiters } from "@/src/components/tools/processors/tabular/delimited";
 import { transformTable, validatePattern } from "@/src/components/tools/processors/tabular/browser";
 import { metadata } from "./content";
@@ -52,7 +52,7 @@ function OperationFields({ operation, onChange }: { operation: Operation; onChan
   </div>;
 }
 
-function Validation({ data, ruleset, onRules, onResults }: { data: Dataset; ruleset: Rule[]; onRules: (rules: Rule[]) => void; onResults: (failures: Failure[]) => void }) {
+function Validation({ data, ruleset, failures: current, onRules, onResults }: { data: Dataset; ruleset: Rule[]; failures: Failure[]; onRules: (rules: Rule[]) => void; onResults: (failures: Failure[]) => void }) {
   const [rule, setRule] = useState(blankRule);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -91,9 +91,44 @@ function Validation({ data, ruleset, onRules, onResults }: { data: Dataset; rule
       <button className={buttonClass} type="button" disabled={busy} onClick={() => { onRules(ruleset.filter((_, i) => i !== index)); onResults([]); setMessage(""); }}>Remove rule {index + 1}</button>
     </li>)}</ul>
     <button className={primaryClass} type="button" disabled={busy || !ruleset.length} onClick={() => void run()}>{busy ? "Checking…" : "Run validation"}</button>
-    <p className={hintClass}>Email and phone checks validate syntax. Find highlighted results on the Worksheet tab or download the cleaning report.</p>
+    <p className={hintClass}>Email checks validate address syntax only and do not confirm that a mailbox exists. Phone checks validate the selected format and do not confirm that a number is active. Find highlighted cells on the Worksheet tab or download the cleaning report.</p>
     <p className={hintClass} role="status">{message}</p>
+    {current.length > 0 && <RowSummary data={data} failures={current} />}
   </div>;
+}
+
+function RowSummary({ data, failures }: { data: Dataset; failures: Failure[] }) {
+  const rows = useMemo(() => {
+    const grouped = new Map<number, Map<string, string[]>>();
+    for (const { id, column, rule } of failures) {
+      const row = grouped.get(id) ?? new Map<string, string[]>();
+      const name = data.headers[column] ?? `Column ${column + 1}`;
+      row.set(name, [...(row.get(name) ?? []), rule]);
+      grouped.set(id, row);
+    }
+    return [...grouped].sort(([a], [b]) => a - b).map(([id, columns]) => ({
+      id, cells: [String([...columns.values()].reduce((sum, list) => sum + list.length, 0)), [...columns].map(([name, list]) => `${name}: ${list.join(", ")}`).join("\n")],
+    }));
+  }, [data, failures]);
+  return <div className="grid gap-2">
+    <h3 className="text-sm font-semibold">Rows with validation errors ({rows.length.toLocaleString("en-US")})</h3>
+    <DataTable label="Rows with validation errors" headers={["Failures", "Columns and rules"]} rows={rows} />
+  </div>;
+}
+
+function Recipes({ data, disabled, busy, onPreview }: { data: Dataset; disabled: boolean; busy: boolean; onPreview: (name: RecipeName, queue: Operation[], rules: ReturnType<typeof buildRecipe>["rules"]) => void }) {
+  const [name, setName] = useState<RecipeName>("Customer contact cleanup");
+  const [error, setError] = useState("");
+  return <Section title="Cleaning recipes">
+    <p className={hintClass}>Recipes queue common operations for the columns detected in this worksheet and add matching validation rules. Review the preview before applying. Each operation becomes a separate history step you can undo.</p>
+    <SelectField label="Recipe" value={name} choices={(Object.keys(recipes) as RecipeName[]).map((key) => [key, key])} onChange={(value) => { setName(value); setError(""); }} />
+    <p className={hintClass}>{recipes[name]}</p>
+    <button className={buttonClass} type="button" disabled={disabled || busy} onClick={() => {
+      try { setError(""); const built = buildRecipe(name, data); onPreview(name, built.operations, built.rules); }
+      catch (cause) { setError((cause as Error).message); }
+    }}>{busy ? "Preparing preview…" : "Preview recipe"}</button>
+    {error && <p role="alert" className={hintClass}>{error}</p>}
+  </Section>;
 }
 
 function Compare({ data }: { data: Dataset }) {
@@ -164,6 +199,7 @@ export default function CleanerPage() {
   const [steps, setSteps] = useState<Applied[]>([]);
   const [cursor, setCursor] = useState(0);
   const [preview, setPreview] = useState<ReturnType<typeof applyOperation>>();
+  const [recipe, setRecipe] = useState<{ name: RecipeName; queue: Operation[]; rules: ReturnType<typeof buildRecipe>["rules"]; result: Awaited<ReturnType<typeof transformTable>> }>();
   const [workBusy, setWorkBusy] = useState(false);
   const pendingWork = useRef<AbortController>(null);
   useEffect(() => () => pendingWork.current?.abort(), []);
@@ -193,14 +229,14 @@ export default function CleanerPage() {
     setWorkBusy(false);
   }
   function changed(next: Dataset) {
-    cancelWork(); setData(next); setFailures([]); setSelectedRows(new Set()); setPreview(undefined); output.clear();
+    cancelWork(); setData(next); setFailures([]); setSelectedRows(new Set()); setPreview(undefined); setRecipe(undefined); output.clear();
   }
   function load(source: ImportedTable, sheet = 0, header = 0) {
     setInput(source); setSelection({ sheet, header }); changed(makeDataset(source.sheets[sheet].rows, header));
     setSteps([]); setCursor(0); setSort(undefined); setQuery(""); setFilter(""); setFilterColumn(""); setOverrides({}); setOperation(blankOperation); setRuleset([]);
     setFilename(source.name.replace(/\.[^.]+$/, "") + "-cleaned"); setNotice("");
   }
-  async function runWork(base: Dataset, queue: Operation[], complete: (result: ReturnType<typeof applyOperation>) => void) {
+  async function runWork(base: Dataset, queue: Operation[], complete: (result: Awaited<ReturnType<typeof transformTable>>) => void) {
     cancelWork();
     const job = new AbortController();
     pendingWork.current = job;
@@ -221,7 +257,7 @@ export default function CleanerPage() {
       if (reset) setSteps([]);
     });
   }
-  function updateOperation(next: Operation) { cancelWork(); setOperation(next); setPreview(undefined); setNotice(""); }
+  function updateOperation(next: Operation) { cancelWork(); setOperation(next); setPreview(undefined); setRecipe(undefined); setNotice(""); }
   async function prepare() {
     if (!data || busy) return;
     output.clear(); setBusy(true); setNotice("");
@@ -302,11 +338,33 @@ export default function CleanerPage() {
             changed(preview.data); setCursor(cursor + 1); setNotice("Changes applied.");
           }}>Apply previewed changes</button>
         </>}
+        <Recipes data={data} busy={workBusy} disabled={cursor >= 20} onPreview={(name, queue, recipeRules) => {
+          setPreview(undefined);
+          if (cursor + queue.length > 20) { setNotice("This recipe needs more history steps than remain. Export and reopen the worksheet first."); return; }
+          void runWork(data, queue, (result) => setRecipe({ name, queue, rules: recipeRules, result }));
+        }} />
+        {recipe && <div className="grid gap-3 rounded-xl border border-border p-3">
+          <p role="status" className={hintClass}>{recipe.name}: {recipe.queue.length} operations · {data.rows.length} → {recipe.result.data.rows.length} rows · {data.headers.length} → {recipe.result.data.headers.length} columns · {resolveRecipeRules(recipe.rules, recipe.result.data.headers).length} validation rules</p>
+          <ol className="list-inside list-decimal text-sm">{recipe.queue.map((entry, index) => <li key={index}>{operations[entry.kind]}{entry.cols.length ? ` · ${entry.cols.length === data.headers.length ? "all columns" : entry.cols.map((col) => data.headers[col]).join(", ")}` : ""} · {recipe.result.steps[index]?.changed ?? 0} affected</li>)}</ol>
+          <DataTable label="Before recipe" headers={data.headers} rows={data.rows.slice(0, 5)} />
+          <DataTable label="After recipe" headers={recipe.result.data.headers} rows={recipe.result.data.rows.slice(0, 5)} />
+          <div className="flex flex-wrap gap-2">
+            <button className={primaryClass} type="button" onClick={() => {
+              const applied = recipe.queue.map((entry, index) => ({ operation: entry, changed: recipe.result.steps[index]?.changed ?? 0, failed: recipe.result.steps[index]?.failed ?? 0 }));
+              const nextRules = resolveRecipeRules(recipe.rules, recipe.result.data.headers);
+              setSteps([...steps.slice(0, cursor), ...applied]);
+              setOverrides({}); setFilterColumn(""); setSort(undefined); setOperation(blankOperation);
+              changed(recipe.result.data); setCursor(cursor + applied.length); setRuleset(nextRules);
+              setNotice(`Recipe applied. ${nextRules.length} validation rules were added. Run them on the Validation tab.`);
+            }}>Apply recipe</button>
+            <button className={buttonClass} type="button" onClick={() => setRecipe(undefined)}>Discard preview</button>
+          </div>
+        </div>}
         <LocalPresets title="Cleaning preset" storageKey="iusedaily.cleaner-presets.v1" schema={presetSchema}
           value={{ operation: { ...operation, ids: [] }, rules: ruleset }} onLoad={(value) => { updateOperation({ ...value.operation, ids: [] }); setRuleset(value.rules); setFailures([]); }}
           note="Save operation settings and rules here by choice. Imported records and selected row IDs stay out of presets." />
       </div>}
-      {tab === "validate" && <Validation key={`${input?.name}-${selection.sheet}-${selection.header}-${cursor}`} data={data} ruleset={ruleset} onRules={setRuleset} onResults={(value) => { setFailures(value); output.clear(); }} />}
+      {tab === "validate" && <Validation key={`${input?.name}-${selection.sheet}-${selection.header}-${cursor}`} data={data} ruleset={ruleset} failures={failures} onRules={setRuleset} onResults={(value) => { setFailures(value); output.clear(); }} />}
       {tab === "compare" && <Compare data={data} />}
       {tab === "history" && <section className={cardClass} aria-label="Operation history">
         <div className="flex flex-wrap gap-2">

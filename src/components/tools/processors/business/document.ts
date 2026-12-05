@@ -125,14 +125,14 @@ export function calculateDocument(doc: BusinessDocument) {
   const documentDiscount = initial.length ? discountAmount(discounted, config.discountMode, config.discount, precision) : zero;
   let cumulative = zero;
   let allocated = zero;
-  const lines = initial.map(({ base, rate }) => {
+  const lines = initial.map(({ base, rate, discount }) => {
     cumulative += base;
     const next = discounted ? divide(cumulative * documentDiscount, discounted) : zero;
     const adjusted = base - (next - allocated);
     allocated = next;
     const inclusive = config.pricing === "Inclusive";
     const tax = divide(adjusted * rate, proportional + (inclusive ? rate : zero));
-    return { rate, net: inclusive ? adjusted - tax : adjusted, tax, total: inclusive ? adjusted : adjusted + tax };
+    return { rate, discount, net: inclusive ? adjusted - tax : adjusted, tax, total: inclusive ? adjusted : adjusted + tax };
   });
   const shipping = initial.length ? units(config.shipping, precision) : zero;
   const rounding = initial.length ? units(config.rounding, precision) : zero;
@@ -144,7 +144,10 @@ export function calculateDocument(doc: BusinessDocument) {
   const taxTotals: [string, bigint][] = config.taxMode === "CGST + SGST"
     ? [["CGST", divide(tax, two)], ["SGST", tax - divide(tax, two)]]
     : [[taxLabel, tax]];
-  return { subtotal, lineDiscount, documentDiscount, lines, tax, taxTotals, shipping, rounding, total, payment, balance, format, unitPrice: (price: string) => price ? `${price} ${config.currency}` : format(zero) };
+  return { subtotal, lineDiscount, documentDiscount, lines, tax, taxTotals, shipping, rounding, total, payment, balance, format,
+    // Unit prices may carry more decimals than the currency. Those are shown exactly rather than rounded.
+    unitPrice: (price: string) => !price ? format(zero) : (price.split(".")[1]?.length ?? 0) <= precision ? format(units(price, precision)) : `${config.currency} ${price}`,
+  };
 }
 
 export function documentIssue(doc: BusinessDocument) {

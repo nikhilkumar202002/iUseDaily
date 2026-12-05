@@ -57,8 +57,6 @@ export async function renderDocument(
     image(doc.company.logo),
     image(doc.company.signature),
   ]);
-  const widthAmounts = delivery ? 67 : 105;
-  const columns = [body - widthAmounts - 90, 90, widthAmounts];
   let page = pdf.addPage([width, height]),
     y = margin;
 
@@ -192,18 +190,28 @@ export async function renderDocument(
   ]);
   address("Ship to", [fields.delivery && doc.customer.shipping]);
 
+  // Wide pages (A4, US Letter) get separate numeric columns. A5 keeps a compact three-column table.
+  const wide = body >= 480;
+  type Column = { title: string; width: number; right?: boolean };
+  const table: Column[] = delivery
+    ? [{ title: "Item", width: body - 157 }, { title: "Quantity", width: 90, right: true }, { title: "Unit", width: 67 }]
+    : wide
+      ? [
+          { title: "Item", width: body - 82 - 92 - 58 - (doc.style.showTax ? 48 : 0) },
+          { title: "Qty", width: 58, right: true },
+          { title: "Unit price", width: 82, right: true },
+          ...(doc.style.showTax ? [{ title: "Tax", width: 48, right: true }] : []),
+          { title: "Amount", width: 92, right: true },
+        ]
+      : [{ title: "Item", width: body - 195 }, { title: "Quantity", width: 90, right: true }, { title: "Line total", width: 105, right: true }];
+  function cellX(col: number, value: string, size: number) {
+    const left = margin + table.slice(0, col).reduce((sum, column) => sum + column.width, 0);
+    return table[col].right ? left + table[col].width - 5 - text.measure(value, size) : left + 5;
+  }
   function tableHead() {
     rect(y, 21, doc.style.template === "Corporate" ? accent : pale);
     const ink = doc.style.template === "Corporate" ? headingInk : black;
-    write("Item", margin + 5, y + 5, 9, ink);
-    write("Quantity", margin + columns[0] + 5, y + 5, 9, ink);
-    write(
-      delivery ? "Unit" : "Line total",
-      width - margin - columns[2] + 5,
-      y + 5,
-      9,
-      ink,
-    );
+    table.forEach((column, col) => write(column.title, cellX(col, column.title, 9), y + 5, 9, ink));
     y += 22;
   }
   if (!isReceipt && doc.items.length) {
@@ -211,24 +219,26 @@ export async function renderDocument(
     tableHead();
     doc.items.forEach((item, index) => {
       const rate = totals.lines[index];
+      const discount = !delivery && item.discountMode !== "None" && rate?.discount
+        ? `Discount ${item.discountMode === "Percent" ? `${item.discount}%` : totals.format(rate.discount)}` : "";
+      const quantity = [item.quantity, item.unit].filter(Boolean).join(" ");
       const details = [
         item.name,
         doc.style.showCodes && item.sku && `Code ${item.sku}`,
         item.description,
-        !delivery && `Unit price ${totals.unitPrice(item.price)}`,
-        !delivery && doc.style.showTax && item.tax && `Tax ${item.tax}%`,
+        !delivery && !wide && `Unit price ${totals.unitPrice(item.price)}`,
+        !delivery && !wide && doc.style.showTax && item.tax && `Tax ${item.tax}%`,
+        discount,
       ]
         .filter(Boolean)
         .join("\n");
-      const values = [
-        details,
-        delivery
-          ? item.quantity
-          : [item.quantity, item.unit].filter(Boolean).join(" "),
-        delivery ? item.unit : totals.format(rate.total),
-      ];
+      const values = delivery
+        ? [details, item.quantity, item.unit]
+        : wide
+          ? [details, quantity, totals.unitPrice(item.price), ...(doc.style.showTax ? [item.tax ? `${item.tax}%` : "—"] : []), totals.format(rate.total)]
+          : [details, quantity, totals.format(rate.total)];
       const lines = values.map((value, col) =>
-        wrapLines(value, columns[col] - 11, (part) => text.measure(part, 9)),
+        wrapLines(value, table[col].width - 11, (part) => text.measure(part, 9)),
       );
       let offset = 0;
       const count = Math.max(...lines.map((parts) => parts.length));
@@ -240,13 +250,11 @@ export async function renderDocument(
         const available = Math.max(1, Math.floor((bottom - y - 5) / 12));
         const take = Math.min(available, count - offset);
         if (index % 2) rect(y, take * 12 + 5, rgb(0.975, 0.98, 0.99));
-        let x = margin + 5;
         lines.forEach((parts, col) => {
           for (const [lineIndex, part] of parts
             .slice(offset, offset + take)
             .entries())
-            write(part, x, y + 2 + lineIndex * 12, 9);
-          x += columns[col];
+            write(part, cellX(col, part, 9), y + 2 + lineIndex * 12, 9);
         });
         y += take * 12 + 5;
         offset += take;

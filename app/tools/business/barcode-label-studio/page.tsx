@@ -23,6 +23,12 @@ const columnsToFields = {
 } satisfies Record<typeof productColumns[number], keyof Product>;
 type Mapping = Partial<Record<typeof productColumns[number], string>>;
 type Entry = { row: number; product: Product };
+const sampleRows = [
+  [...productColumns],
+  ["Sample tea 250 g", "SKU-001", "SKU-001", "Code 128", "4.99", "5.99", "USD", "B01", "2026-01-15", "2027-01-15", "2"],
+  ["Sample coffee 500 g", "SKU-002", "4006381333931", "EAN-13", "9.50", "", "USD", "B02", "", "", "1"],
+  ["Shelf A1 asset", "ASSET-0007", "ASSET-0007", "QR Code", "", "", "", "", "", "", "1"],
+];
 const formats = [["pdf", "Printable PDF"], ["svg", "Individual SVG"], ["png", "Individual PNG"], ["svg-zip", "Bulk SVG ZIP"], ["png-zip", "Bulk PNG ZIP"], ["report", "Generation report (CSV)"]] as const;
 
 function Numeric({ label, value, onChange, min = 0, max = 1500, step = .1 }: { label: string; value: number; onChange: (value: number) => void; min?: number; max?: number; step?: number }) {
@@ -92,7 +98,7 @@ function PrintOptions({ value, onChange, plan }: { value: SheetConfig; onChange:
         {numeric("columns", "Columns (0 for automatic)", 1)}{numeric("rows", "Rows (0 for automatic)", 1)}{numeric("start", "Starting position", 1)}
       </>}
     </div>
-    {plan && <p role="status" className={hintClass}>{plan.columns} columns × {plan.rows} rows · {plan.capacity} labels per sheet · {plan.pages} pages</p>}
+    {plan && <p role="status" className={hintClass}>{plan.columns} columns × {plan.rows} rows · {plan.capacity} labels per sheet · {plan.labels} labels on {plan.pages} {plan.pages === 1 ? "page" : "pages"}{plan.skipped ? ` · ${plan.skipped} used positions skipped` : ""} · {plan.unused} empty positions left on the last page</p>}
     <p className={hintClass}>Print at Actual size or 100%. Select matching media in the printer settings. Single and continuous roll output uses one label-sized PDF page per copy. Scan a printed proof before using a batch.</p>
   </Section>;
 }
@@ -214,6 +220,15 @@ export default function BarcodePage() {
         }
       }
       job.signal.throwIfAborted();
+      // Duplicate SKUs or barcode values are allowed but flagged, because they usually indicate a catalogue error.
+      for (const [key, pick] of [["SKU", (row: LabelOutcome) => row.sku.trim()], ["barcode value", (row: LabelOutcome) => row.label?.value ?? ""]] as const) {
+        const seen = new Map<string, number[]>();
+        for (const row of results) { const value = pick(row); if (value && row.label) seen.set(value, [...(seen.get(value) ?? []), row.row]); }
+        for (const row of results) {
+          const others = (seen.get(pick(row)) ?? []).filter((other) => other !== row.row);
+          if (row.label && others.length) row.label = { ...row.label, warnings: [...row.label.warnings, `Duplicate ${key} also on row ${others.slice(0, 5).join(", ")}${others.length > 5 ? "…" : ""}.`] };
+        }
+      }
       setBatch(results);
       setProgress(`${results.filter((row) => row.label).length} labels ready from ${results.length} records.`);
     } catch (cause) { if (!job.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not validate the products."); }
@@ -266,8 +281,11 @@ export default function BarcodePage() {
         {mode === "single" ? <section className={cardClass} aria-label="Product details"><ProductFields config={config} product={product} onChange={(value) => { setProduct(value); clearLabels(); }} /></section> :
           <section className={cardClass} aria-label="Bulk product import">
             <TableImporter label="Choose catalogue file" onImport={(source) => updateFrom(source, 0, 0)} />
-            <button className={buttonClass} type="button" onClick={() => sample.ready(new Blob([encodeDelimited([productColumns, ["Sample item", "001", "SKU-001", "Code 128", "4.99", "5.99", "USD", "B01", "", "", 1]])], { type: "text/csv;charset=utf-8" }), "barcode-import-template.csv")}>Prepare sample CSV</button>
-            <DownloadLink result={sample.result} label="Download sample CSV" />
+            <div className="flex flex-wrap gap-2">
+              <button className={buttonClass} type="button" onClick={() => sample.ready(new Blob([encodeDelimited(sampleRows)], { type: "text/csv;charset=utf-8" }), "barcode-import-template.csv")}>Prepare sample CSV</button>
+              <button className={buttonClass} type="button" onClick={() => void import("@/src/components/tools/processors/tabular/xlsx").then(({ writeXlsx }) => writeXlsx(sampleRows)).then((blob) => sample.ready(blob, "barcode-import-template.xlsx")).catch((cause: Error) => setError(cause.message))}>Prepare sample XLSX</button>
+              <DownloadLink result={sample.result} label={`Download ${sample.result?.name.endsWith(".xlsx") ? "sample XLSX" : "sample CSV"}`} />
+            </div>
             {input && data && <>
               <div className="grid gap-3 sm:grid-cols-2">
                 <SelectField label="Catalogue worksheet" value={String(sheetIndex)} choices={input.sheets.map(({ name }, i) => [String(i), name])} onChange={(value) => updateFrom(input, Number(value), 0)} />

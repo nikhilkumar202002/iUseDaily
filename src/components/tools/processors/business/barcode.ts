@@ -682,13 +682,18 @@ export function planSheet(
   const start = single ? 1 : options.start;
   if (!Number.isInteger(start) || start < 1 || start > capacity)
     throw new Error(`Start at a position from 1 through ${capacity}.`);
+  const pages = Math.ceil((copies + start - 1) / capacity);
   return {
     width,
     height,
     columns,
     rows,
     capacity,
-    pages: Math.ceil((copies + start - 1) / capacity),
+    pages,
+    labels: copies,
+    // Positions skipped before the start position plus empty positions after the final label.
+    skipped: start - 1,
+    unused: pages * capacity - copies - (start - 1),
     place: (index: number) => {
       const n = index + start - 1,
         slot = n % capacity;

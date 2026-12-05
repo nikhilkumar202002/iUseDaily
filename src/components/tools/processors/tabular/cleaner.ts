@@ -237,9 +237,75 @@ export function applyOperation(data: Dataset, operation: Operation): { data: Dat
 }
 
 export function runOperations(table: Dataset, queue: Operation[]) {
-  let result = { data: table, changed: 0, failed: 0 };
-  for (const operation of queue) result = applyOperation(result.data, operation);
-  return result;
+  let data = table;
+  const steps: { changed: number; failed: number }[] = [];
+  for (const operation of queue) {
+    const result = applyOperation(data, operation);
+    data = result.data;
+    steps.push({ changed: result.changed, failed: result.failed });
+  }
+  // A single queued operation reports its own counts. Longer queues report per-step counts and their sums.
+  return {
+    data, steps,
+    changed: steps.reduce((sum, step) => sum + step.changed, 0),
+    failed: steps.reduce((sum, step) => sum + step.failed, 0),
+  };
+}
+
+export const recipes = {
+  "Customer contact cleanup": "Trims and collapses spaces, removes blank and exact duplicate rows, lowercases email columns, then checks email syntax and required names.",
+  "Employee data validation": "Trims text and removes blank rows, then checks required and duplicate identifiers, email syntax and ISO dates.",
+  "Product catalogue cleanup": "Trims text, removes line breaks and blank rows, removes duplicate SKUs keeping the first, then checks required SKUs and numeric prices.",
+  "Sales report cleanup": "Trims text, removes blank rows, exact duplicates and empty columns, then checks numeric amounts and ISO dates.",
+  "Email list formatting": "Trims and lowercases email columns, removes blank rows and duplicate addresses, then checks email syntax.",
+} as const;
+export type RecipeName = keyof typeof recipes;
+export type RecipeRule = Omit<Rule, "col"> & { header: string };
+
+/**
+ * Builds a recipe from the current headers and inferred column types. Rules refer to
+ * header names so they can be resolved after operations that remove columns.
+ */
+export function buildRecipe(name: RecipeName, data: Dataset): { operations: Operation[]; rules: RecipeRule[] } {
+  const { summaries } = profile(data);
+  const all = data.headers.map((_, index) => index);
+  const pick = (test: (header: string, type: ColumnType) => boolean) => all.filter((index) => test(data.headers[index], summaries[index].type as ColumnType));
+  const emails = pick((header, type) => type === "Email" || /e-?mail/i.test(header));
+  const ids = pick((header) => /(^|[\s_-])(id|sku|code|emp(loyee)?\s*(no|number|id))([\s_-]|$)|^(sku|id)$/i.test(header));
+  const skus = pick((header) => /sku|item\s*code|product\s*code/i.test(header));
+  const amounts = pick((header, type) => type === "Number" || /price|mrp|cost|amount|total|revenue|qty|quantity/i.test(header));
+  const dates = pick((header, type) => type === "Date");
+  const names = pick((header) => /name/i.test(header));
+  const op = (kind: OperationKind, cols: number[] = [], input = "", output = ""): Operation => ({ kind, cols, input, output, ids: [] });
+  const rule = (cols: number[], kind: Rule["kind"], input = "", output = "") => cols.map((col) => ({ header: data.headers[col], kind, input, output }));
+  const text = op("trim", all);
+  const operations: Operation[] = [];
+  const rules: RecipeRule[] = [];
+  if (name === "Customer contact cleanup") {
+    operations.push(text, op("spaces", all), op("blank"), ...(emails.length ? [op("lowercase", emails)] : []), op("dedupe"));
+    rules.push(...rule(emails, "Email syntax"), ...rule(names.slice(0, 2), "Required"));
+  } else if (name === "Employee data validation") {
+    operations.push(text, op("spaces", all), op("blank"));
+    rules.push(...rule(ids.slice(0, 2), "Required"), ...rule(ids.slice(0, 2), "Duplicate identifiers"), ...rule(emails, "Email syntax"), ...rule(dates, "Date format", dateFormats[0]));
+  } else if (name === "Product catalogue cleanup") {
+    operations.push(text, op("breaks", all), op("spaces", all), op("blank"), skus.length ? op("dedupe", [skus[0]], "first") : op("dedupe"));
+    rules.push(...rule(skus.slice(0, 1), "Required"), ...rule(skus.slice(0, 1), "Duplicate identifiers"), ...rule(amounts.filter((col) => /price|mrp|cost/i.test(data.headers[col])), "Number"));
+  } else if (name === "Sales report cleanup") {
+    operations.push(text, op("blank"), op("dedupe"), op("emptyColumns"));
+    rules.push(...rule(amounts, "Number"), ...rule(dates, "Date format", dateFormats[0]));
+  } else {
+    if (!emails.length) throw new Error("No email column was detected. Rename the column to include “email” or use individual operations.");
+    operations.push(op("trim", emails), op("lowercase", emails), op("blank"), op("dedupe", [emails[0]], "first"));
+    rules.push(...rule(emails, "Email syntax"), ...rule(emails.slice(0, 1), "Required"));
+  }
+  return { operations, rules: rules.slice(0, 12) };
+}
+
+export function resolveRecipeRules(rules: RecipeRule[], headers: string[]): Rule[] {
+  return rules.flatMap(({ header, ...rest }) => {
+    const col = headers.indexOf(header);
+    return col < 0 ? [] : [{ ...rest, col }];
+  });
 }
 
 export const rules = ["Required", "Email syntax", "Phone format", "Number", "Number range", "Date format", "Allowed values", "Text length", "Duplicate identifiers", "Custom expression"] as const;

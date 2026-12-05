@@ -55,7 +55,7 @@ function DocumentEditor({ doc, onChange }: { doc: BusinessDocument; onChange: (d
         ...(fields.delivery ? [["deliveryTerms", "Delivery terms", "area"] as ["deliveryTerms", string, "area"]] : []),
         ["notes", "Notes", "area"], ["terms", "Terms and conditions", "area"],
       ]} />
-      <p className={hintClass}>Use the numbering sequence you maintain for your business.</p>
+      <p className={hintClass}>Enter the number from the sequence you maintain for your business. Numbers entered here are not checked for uniqueness and are not issued from a legally sequential register.</p>
     </Section>
     <Section title={doc.type === "Purchase order" ? "Buyer" : "Company information"} open>
       <EditableFields value={doc.company} onChange={(key, value) => update("company", { [key]: value })} fields={[
