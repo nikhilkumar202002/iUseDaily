@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { loadBrowserPdf } from "@/src/components/tools/processors/pdf/pdfjs-browser";
-import { buttonClass, hintClass, SelectField } from "./controls";
+import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus } from "lucide-react";
+import { buttonClass } from "./controls";
+import { IconButton } from "./studio-ui";
 
 export function PdfPreview({ file }: { file: File }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState("100");
+  const [full, setFull] = useState(false);
   const [error, setError] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,24 +50,33 @@ export function PdfPreview({ file }: { file: File }) {
     return () => { stopped = true; task?.cancel(); };
   }, [pdf, visible, zoom]);
 
-  return <>
-    <div className="flex flex-wrap items-end gap-2">
-      <button className={buttonClass} type="button" disabled={!pdf || visible <= 1} onClick={() => setPage(visible - 1)}>Previous</button>
-      <button className={buttonClass} type="button" disabled={!pdf || visible >= pdf.numPages} onClick={() => setPage(visible + 1)}>Next</button>
-      <SelectField label="Zoom" value={zoom} choices={[["75", "75%"], ["100", "100%"], ["125", "125%"], ["150", "150%"]]} onChange={setZoom} />
-      <button className={buttonClass} type="button" onClick={() => dialog.current?.showModal()}>Full screen</button>
+  const zooms = ["75", "100", "125", "150"];
+  const level = zooms.indexOf(zoom);
+  return <div className="grid min-w-0 gap-2">
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-1.5 py-1">
+      <div className="flex items-center gap-0.5">
+        <IconButton label="Previous page" icon={ChevronLeft} disabled={!pdf || visible <= 1} onClick={() => setPage(visible - 1)} />
+        <span className="min-w-20 text-center text-xs font-medium tabular-nums text-muted-foreground" role="status">{error ? "Preview unavailable" : pdf ? `Page ${visible} of ${pdf.numPages}` : "Opening…"}</span>
+        <IconButton label="Next page" icon={ChevronRight} disabled={!pdf || visible >= pdf.numPages} onClick={() => setPage(visible + 1)} />
+      </div>
+      <div className="flex items-center gap-0.5">
+        <IconButton label="Zoom out" icon={Minus} disabled={level <= 0} onClick={() => setZoom(zooms[level - 1])} />
+        <span className="w-11 text-center text-xs tabular-nums text-muted-foreground" aria-label={`Zoom ${zoom}%`}>{zoom}%</span>
+        <IconButton label="Zoom in" icon={Plus} disabled={level >= zooms.length - 1} onClick={() => setZoom(zooms[level + 1])} />
+        <IconButton label="Open full-screen preview" icon={Maximize2} onClick={() => { setFull(true); dialog.current?.showModal(); }} />
+      </div>
     </div>
-    <p className={hintClass} role="status">{error || (pdf ? `Page ${visible} of ${pdf.numPages}` : "Opening PDF preview…")}</p>
-    <div className="max-h-[75vh] overflow-auto rounded-xl bg-muted p-2">
-      <canvas aria-label={`Preview of PDF page ${visible}`} role="img" ref={canvas} className="h-auto bg-white shadow-sm" />
+    {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+    <div className="max-h-[70vh] overflow-auto rounded-xl bg-muted/70 p-3">
+      <canvas aria-label={`Preview of PDF page ${visible}`} role="img" ref={canvas} className="mx-auto h-auto bg-white shadow-md ring-1 ring-black/5" />
     </div>
-    <dialog ref={dialog} className="fixed inset-0 m-auto h-[94dvh] w-[96vw] max-w-5xl rounded-2xl border bg-card p-3 text-foreground backdrop:bg-black/70">
+    <dialog ref={dialog} onClose={() => setFull(false)} className="fixed inset-0 m-auto h-[94dvh] w-[96vw] max-w-5xl rounded-2xl border bg-card p-3 text-foreground backdrop:bg-black/70">
       <div className="flex h-full flex-col gap-2">
         <button className={`self-end ${buttonClass}`} onClick={() => dialog.current?.close()} type="button">Close full-screen preview</button>
-        <PdfFrame file={file} />
+        {full && <PdfFrame file={file} />}
       </div>
     </dialog>
-  </>;
+  </div>;
 }
 
 function PdfFrame({ file }: { file: File }) {

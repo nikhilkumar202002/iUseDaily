@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { readImageHeader, withDecodedImage } from "@/src/components/tools/processors/image/raster-input";
-import { buttonClass, fieldClass, hintClass } from "./controls";
+import { ImageUp, Trash2 } from "lucide-react";
 
-export function ArtField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+export function ArtField({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
+  const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const request = useRef(0);
@@ -38,11 +39,26 @@ export function ArtField({ label, value, onChange }: { label: string; value: str
     } catch (error) { if (request.current === id) setStatus((error as Error).message); }
     finally { if (request.current === id) setBusy(false); }
   }
-  return <div className="grid gap-2">
-    <label className="grid gap-1 text-sm font-medium">{label}
-      <input className={fieldClass} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => { void load(event.target.files?.[0]); event.target.value = ""; }} />
-    </label>
-    {value && <button className={buttonClass} type="button" onClick={() => { request.current++; setBusy(false); onChange(""); }}>Remove {label.toLowerCase()}</button>}
-    <span role="status" className={hintClass}>{busy ? "Preparing image…" : status}</span>
+  return <div className="grid min-w-0 gap-1.5">
+    <span className="text-sm font-medium">{label}</span>
+    <input ref={input} className="sr-only" tabIndex={-1} aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
+      onChange={(event) => { void load(event.target.files?.[0]); event.target.value = ""; }} />
+    {value ? <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-background p-2">
+      {/* Data URL produced locally from a decoded, size-checked image. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={value} alt={`${label} preview`} className="h-12 w-20 shrink-0 rounded-md bg-white object-contain p-1 ring-1 ring-border" />
+      <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-1">
+        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+          <ImageUp aria-hidden="true" className="size-4" />Replace
+        </button>
+        <button type="button" onClick={() => { request.current++; setBusy(false); onChange(""); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary">
+          <Trash2 aria-hidden="true" className="size-4" />Remove<span className="sr-only"> {label.toLowerCase()}</span>
+        </button>
+      </div>
+    </div> : <button type="button" disabled={busy} onClick={() => input.current?.click()}
+      className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background px-3 text-sm font-medium text-muted-foreground hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+      <ImageUp aria-hidden="true" className="size-4" />{busy ? "Preparing image…" : `Upload ${label.toLowerCase()}`}
+    </button>}
+    {(status || hint) && <span role="status" className={`text-xs ${status ? "text-destructive" : "text-muted-foreground"}`}>{status || hint}</span>}
   </div>;
 }
