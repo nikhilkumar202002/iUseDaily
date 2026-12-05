@@ -41,9 +41,12 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
 
   return <div className="grid gap-3 md:grid-cols-2">
     <div className="min-w-0 space-y-2">
-      <FileUpload accept={allowXlsx ? ".xlsx,.csv,.tsv" : ".csv,.tsv"} multiple={false} maxSizeMB={tableLimits.bytes / 1024 ** 2} compact
-        isReading={busy} browseLabel={label} title="Drop a table file here"
-        acceptedTypesLabel={allowXlsx ? "XLSX, CSV or TSV" : "CSV or TSV"} onFilesSelected={([file]) => void read(file)} />
+      {/* An auto-height wrapper keeps FileUpload's h-full from filling the stretched grid column and overlapping the hint. */}
+      <div>
+        <FileUpload accept={allowXlsx ? ".xlsx,.csv,.tsv" : ".csv,.tsv"} multiple={false} maxSizeMB={tableLimits.bytes / 1024 ** 2} compact
+          isReading={busy} browseLabel={label} title="Drop a table file here"
+          acceptedTypesLabel={allowXlsx ? "XLSX, CSV or TSV" : "CSV or TSV"} onFilesSelected={([file]) => void read(file)} />
+      </div>
       <p className={hintClass}>Up to 5 MiB, 10,000 data rows, 80 columns and 240,000 cells. XLSX files can contain up to 16 worksheets and expand to 24 MiB.</p>
     </div>
     <div className="min-w-0 space-y-2">

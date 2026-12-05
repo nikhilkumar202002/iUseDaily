@@ -73,7 +73,7 @@ export async function businessPdf(text = "", fontSource: FontSource = browserFon
   const [{ PDFDocument, rgb }, kit, primary, secondary] = await Promise.all([
     import("pdf-lib"),
     // fontkit's Indic (Devanagari) shaper calls a global regeneratorRuntime that bundlers do not provide.
-    import("regenerator-runtime/runtime").then(() => import("@pdf-lib/fontkit")),
+    import("regenerator-runtime/runtime.js").then(() => import("@pdf-lib/fontkit")),
     fontSource("NotoSans"),
     /[\u0900-\u097f]/.test(text) ? fontSource("NotoSansDevanagari") : undefined,
   ]);

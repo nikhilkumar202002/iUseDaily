@@ -242,6 +242,11 @@ export async function renderDocument(
       );
       let offset = 0;
       const count = Math.max(...lines.map((parts) => parts.length));
+      // Keep rows of up to eight lines together; only longer rows continue across a page break.
+      if (count <= 8 && y + count * 12 + 5 > bottom) {
+        nextPage();
+        tableHead();
+      }
       while (offset < count) {
         if (y + 17 > bottom) {
           nextPage();
