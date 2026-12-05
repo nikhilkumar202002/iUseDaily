@@ -275,7 +275,7 @@ export default function CaseConverterPage() {
                   <span className="font-semibold">{opt.name}</span>
                   <span
                     className={`text-[10px] font-mono ${
-                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground"
+                      isSelected ? "text-primary-foreground" : "text-muted-foreground"
                     }`}
                   >
                     {opt.badge}
@@ -328,7 +328,7 @@ export default function CaseConverterPage() {
                   <span className="font-semibold">{opt.name}</span>
                   <span
                     className={`text-[10px] font-mono ${
-                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground"
+                      isSelected ? "text-primary-foreground" : "text-muted-foreground"
                     }`}
                   >
                     {opt.badge}
@@ -361,7 +361,7 @@ export default function CaseConverterPage() {
                   <span className="font-semibold">{opt.name}</span>
                   <span
                     className={`text-[10px] font-mono ${
-                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground"
+                      isSelected ? "text-primary-foreground" : "text-muted-foreground"
                     }`}
                   >
                     {opt.badge}
@@ -495,7 +495,7 @@ export default function CaseConverterPage() {
               <span className="text-xs font-semibold text-foreground">
                 Converted Output
               </span>
-              <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+              <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-text">
                 {activeOption.name}
               </span>
             </div>
@@ -523,7 +523,7 @@ export default function CaseConverterPage() {
               disabled={!convertedText}
               className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
                 copied
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                   : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >

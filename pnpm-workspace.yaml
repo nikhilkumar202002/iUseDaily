@@ -6,4 +6,6 @@ allowBuilds:
 
 overrides:
   cross-spawn@<7.1.1: 7.1.1
-  "@ts-morph/common>minimatch": 11.0.9
+  "@ts-morph/common>minimatch": 11.0.10
+  "minimatch@>=11.0.0 <11.0.10": 11.0.10
+  "miniflare>ws": 8.23.0

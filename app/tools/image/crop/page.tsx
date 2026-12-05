@@ -573,7 +573,7 @@ export default function ImageCropPage() {
                       onClick={() => setSelectedRatioId(ratio.id)}
                       className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition-all ${
                         isSelected
-                          ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/20"
+                          ? "border-primary bg-primary/10 text-primary-text font-bold ring-1 ring-primary/20"
                           : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
                     >
@@ -706,7 +706,7 @@ export default function ImageCropPage() {
                 disabled={status === "processing"}
                 className={`flex items-center justify-between rounded-xl border p-2.5 text-xs font-semibold transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/5 text-primary-text ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -770,7 +770,7 @@ export default function ImageCropPage() {
                   onClick={() => setBackgroundColor(bg.value)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-medium transition-colors ${
                     isSelected
-                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      ? "border-primary bg-primary/10 text-primary-text font-bold"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"
                   }`}
                 >
@@ -785,7 +785,7 @@ export default function ImageCropPage() {
 
           {inspection?.hasTransparency && (
             <div className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 p-2 text-[10px] text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <span>
                 Transparent areas will be rendered against the selected solid background color.
               </span>

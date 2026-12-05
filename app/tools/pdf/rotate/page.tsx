@@ -491,7 +491,7 @@ export default function RotatePdfPage() {
                         title={`Page ${pageNum} - Click to toggle in custom mode`}
                         className={`group relative flex flex-col items-center justify-between rounded-xl border p-2 text-center transition-all ${
                           isTargeted
-                            ? "border-primary bg-primary/5 text-primary shadow-xs ring-1 ring-primary/20"
+                            ? "border-primary bg-primary/5 text-primary-text shadow-xs ring-1 ring-primary/20"
                             : "border-border bg-muted/30 text-muted-foreground opacity-60 hover:opacity-100"
                         }`}
                       >

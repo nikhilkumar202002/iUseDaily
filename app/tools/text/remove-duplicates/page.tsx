@@ -563,7 +563,7 @@ export default function RemoveDuplicatesPage() {
                 Deduplicated Output
               </span>
               {stats.removedLineCount > 0 && (
-                <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                   -{stats.removedLineCount} lines
                 </span>
               )}
@@ -593,7 +593,7 @@ export default function RemoveDuplicatesPage() {
               disabled={!outputText}
               className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
                 copied
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                   : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >

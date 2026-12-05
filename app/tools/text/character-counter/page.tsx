@@ -185,7 +185,7 @@ export default function CharacterCounterPage() {
                       p.isExceeded
                         ? "text-rose-600 dark:text-rose-400"
                         : p.remaining < 20
-                        ? "text-amber-600 dark:text-amber-400"
+                        ? "text-amber-700 dark:text-amber-400"
                         : "text-muted-foreground"
                     }`}
                   >

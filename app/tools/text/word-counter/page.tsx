@@ -361,7 +361,7 @@ export default function WordCounterPage() {
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
               Reading
-              <span className="text-[10px] opacity-60">200 wpm</span>
+              <span className="text-[10px]">200 wpm</span>
             </span>
             <span className="text-xs font-bold text-foreground">
               {isEmpty ? "—" : formatDuration(stats.readingTimeSeconds)}
@@ -371,7 +371,7 @@ export default function WordCounterPage() {
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Mic className="h-3.5 w-3.5 shrink-0" />
               Speaking
-              <span className="text-[10px] opacity-60">130 wpm</span>
+              <span className="text-[10px]">130 wpm</span>
             </span>
             <span className="text-xs font-bold text-foreground">
               {isEmpty ? "—" : formatDuration(stats.speakingTimeSeconds)}
@@ -422,7 +422,7 @@ export default function WordCounterPage() {
           disabled={isEmpty}
           className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
             copiedText
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
               : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
@@ -513,7 +513,7 @@ export default function WordCounterPage() {
               Text Analysis
             </span>
             {!isEmpty && topWords.length > 0 && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary-text">
                 {topWords.length} words
               </span>
             )}
@@ -604,7 +604,7 @@ export default function WordCounterPage() {
                         onClick={() => setIgnoreStopWords((prev) => !prev)}
                         className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-medium transition-colors ${
                           ignoreStopWords
-                            ? "border-primary/30 bg-primary/10 text-primary"
+                            ? "border-primary/30 bg-primary/10 text-primary-text"
                             : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                         }`}
                       >

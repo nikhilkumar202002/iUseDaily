@@ -363,7 +363,7 @@ export default function PdfToTextPage() {
           {/* OCR Limitation Warning if pages with 0 text detected */}
           {result.scannedPagesCount > 0 && (
             <div className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
-              <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <div>
                 <p className="font-bold">
                   {result.scannedPagesCount} {result.scannedPagesCount === 1 ? "page contains" : "pages contain"} no readable digital text

@@ -235,7 +235,7 @@ export default function PasswordCheckerPage() {
               placeholder="Type or paste a password to check..."
               autoComplete="off"
               spellCheck={false}
-              className="h-12 w-full rounded-xl border border-border bg-background pl-4 pr-24 font-mono text-sm font-medium text-foreground focus:border-primary focus:outline-none placeholder:font-sans placeholder:text-muted-foreground/60"
+              className="h-12 w-full rounded-xl border border-border bg-background pl-4 pr-24 font-mono text-sm font-medium text-foreground focus:border-primary focus:outline-none placeholder:font-sans placeholder:text-muted-foreground"
             />
             <div className="absolute right-2 top-2 flex items-center gap-1">
               {password && (
@@ -301,7 +301,7 @@ export default function PasswordCheckerPage() {
               )}
               <div>
                 <span className="font-semibold block text-[11px]">Lowercase</span>
-                <span className="text-[10px] font-mono opacity-80">a–z</span>
+                <span className="text-[10px] font-mono">a–z</span>
               </div>
             </div>
 
@@ -320,7 +320,7 @@ export default function PasswordCheckerPage() {
               )}
               <div>
                 <span className="font-semibold block text-[11px]">Uppercase</span>
-                <span className="text-[10px] font-mono opacity-80">A–Z</span>
+                <span className="text-[10px] font-mono">A–Z</span>
               </div>
             </div>
 
@@ -339,7 +339,7 @@ export default function PasswordCheckerPage() {
               )}
               <div>
                 <span className="font-semibold block text-[11px]">Numbers</span>
-                <span className="text-[10px] font-mono opacity-80">0–9</span>
+                <span className="text-[10px] font-mono">0–9</span>
               </div>
             </div>
 
@@ -358,7 +358,7 @@ export default function PasswordCheckerPage() {
               )}
               <div>
                 <span className="font-semibold block text-[11px]">Symbols</span>
-                <span className="text-[10px] font-mono opacity-80">!@#$%^</span>
+                <span className="text-[10px] font-mono">!@#$%^</span>
               </div>
             </div>
           </div>

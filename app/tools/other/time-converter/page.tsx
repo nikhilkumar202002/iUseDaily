@@ -329,7 +329,7 @@ export default function TimeConverterPage() {
                 }}
                 className={`rounded-xl border p-2 text-left transition-all ${
                   targetZone === loc.iana
-                    ? "border-primary bg-primary/5 text-primary dark:bg-primary/10"
+                    ? "border-primary bg-primary/5 text-primary-text dark:bg-primary/10"
                     : "border-border bg-card text-foreground hover:bg-muted/60"
                 }`}
               >
@@ -356,6 +356,7 @@ export default function TimeConverterPage() {
             <div className="space-y-1">
               <label className="text-[10px] text-muted-foreground">Start Time</label>
               <select
+                aria-label="Working hours start"
                 value={workingHours.startHour}
                 onChange={(e) =>
                   setWorkingHours({ ...workingHours, startHour: parseInt(e.target.value, 10) })
@@ -373,6 +374,7 @@ export default function TimeConverterPage() {
             <div className="space-y-1">
               <label className="text-[10px] text-muted-foreground">End Time</label>
               <select
+                aria-label="Working hours end"
                 value={workingHours.endHour}
                 onChange={(e) =>
                   setWorkingHours({ ...workingHours, endHour: parseInt(e.target.value, 10) })
@@ -464,7 +466,7 @@ export default function TimeConverterPage() {
           <button
             type="button"
             onClick={handleSetCurrentTime}
-            className="flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+            className="flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-primary/20 transition-colors"
           >
             <Clock className="h-3.5 w-3.5" />
             <span>Current Time</span>
@@ -493,6 +495,7 @@ export default function TimeConverterPage() {
               <span>Source Location / Time Zone</span>
             </label>
             <select
+              aria-label="Source time zone"
               value={sourceZone}
               onChange={(e) => setSourceZone(e.target.value)}
               className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
@@ -513,6 +516,7 @@ export default function TimeConverterPage() {
             </label>
             <input
               type="date"
+              aria-label="Source date"
               value={dateInput}
               onChange={(e) => setDateInput(e.target.value)}
               className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono font-medium text-foreground focus:border-primary focus:outline-none"
@@ -527,6 +531,7 @@ export default function TimeConverterPage() {
             </label>
             <input
               type="time"
+              aria-label="Source time"
               value={timeInput}
               onChange={(e) => setTimeInput(e.target.value)}
               className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-mono font-bold text-foreground focus:border-primary focus:outline-none"
@@ -582,6 +587,7 @@ export default function TimeConverterPage() {
             {/* Target Select Dropdown */}
             <div className="space-y-2">
               <select
+                aria-label="Destination time zone"
                 value={targetZone}
                 onChange={(e) => setTargetZone(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
@@ -804,7 +810,7 @@ export default function TimeConverterPage() {
                       </span>
                     </div>
                     {isBaseLocation ? (
-                      <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary-text">
                         Source
                       </span>
                     ) : (

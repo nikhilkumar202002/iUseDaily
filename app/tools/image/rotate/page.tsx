@@ -608,7 +608,7 @@ export default function ImageRotatePage() {
                           {item.rotatedName}
                         </h5>
                         <div className="flex flex-wrap items-center gap-1 font-mono text-[10px]">
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary font-bold">
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary-text font-bold">
                             {item.rotation}°
                           </span>
                           {item.flipHorizontal && (
@@ -819,7 +819,7 @@ export default function ImageRotatePage() {
                 onClick={handleToggleFlipH}
                 className={`flex items-center justify-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition-all active:scale-95 ${
                   activeTransforms.flipHorizontal
-                    ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/10 text-primary-text font-bold ring-1 ring-primary/20"
                     : "border-border bg-background text-foreground hover:bg-muted"
                 }`}
               >
@@ -833,7 +833,7 @@ export default function ImageRotatePage() {
                 onClick={handleToggleFlipV}
                 className={`flex items-center justify-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition-all active:scale-95 ${
                   activeTransforms.flipVertical
-                    ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/10 text-primary-text font-bold ring-1 ring-primary/20"
                     : "border-border bg-background text-foreground hover:bg-muted"
                 }`}
               >
@@ -859,7 +859,7 @@ export default function ImageRotatePage() {
                 <button
                   type="button"
                   onClick={handleApplyToAll}
-                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-primary/10 transition-colors"
                   title="Copy active orientation to all images"
                 >
                   <Copy className="h-3.5 w-3.5" />
@@ -1033,7 +1033,7 @@ export default function ImageRotatePage() {
                 disabled={status === "processing"}
                 className={`flex items-center justify-between rounded-xl border p-2.5 text-xs font-semibold transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/5 text-primary-text ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -1054,6 +1054,7 @@ export default function ImageRotatePage() {
           </div>
 
           <input
+            aria-label="Image quality"
             type="range"
             min="20"
             max="100"
@@ -1089,7 +1090,7 @@ export default function ImageRotatePage() {
                   onClick={() => setBackgroundColor(bg.value)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-medium transition-colors ${
                     isSelected
-                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      ? "border-primary bg-primary/10 text-primary-text font-bold"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"
                   }`}
                 >
@@ -1104,7 +1105,7 @@ export default function ImageRotatePage() {
 
           {isConvertingTransparentToJpeg && (
             <div className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 p-2 text-[10px] text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <span>
                 Transparent areas will be filled with the selected background color.
               </span>

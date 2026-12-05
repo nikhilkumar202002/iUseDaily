@@ -363,7 +363,7 @@ export default function LoremIpsumPage() {
                 onClick={() => handleUseCasePreset(uc.id as UseCasePreset)}
                 className={`flex flex-col text-left rounded-xl border p-2 transition-all ${
                   activeUseCase === uc.id
-                    ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
+                    ? "border-primary/40 bg-primary/10 text-primary-text shadow-xs"
                     : "border-border bg-card text-foreground hover:bg-muted"
                 }`}
               >
@@ -410,6 +410,7 @@ export default function LoremIpsumPage() {
             </button>
             <input
               type="number"
+              aria-label="Quantity to generate"
               value={quantity}
               min={1}
               max={unit === "words" ? 1000 : unit === "sentences" ? 100 : 50}
@@ -616,7 +617,7 @@ export default function LoremIpsumPage() {
             disabled={!outputText}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors disabled:opacity-40 ${
               copied
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold"
                 : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -642,7 +643,7 @@ export default function LoremIpsumPage() {
             <span className="text-xs font-semibold text-foreground">
               Generated Placeholder Text
             </span>
-            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary capitalize">
+            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-text capitalize">
               {unit} mode
             </span>
           </div>

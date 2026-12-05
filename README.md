@@ -42,7 +42,7 @@ For Apache with a Node.js backend, run `pnpm build:apache` to generate `build/iu
 
 Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The export includes the public Organizer preview and excludes its development workspace. The Cloudflare build uses the production origin `https://iusedaily.app`. Run `pnpm build:cloudflare && pnpm exec wrangler deploy` to deploy after review. See [AdSense readiness and launch checks](ADSENSE_READINESS_REPORT.md).
 
-- **Workers** — Run `pnpm dlx wrangler deploy` after building. Wrangler uses the Worker name and asset settings in `wrangler.jsonc`. For Workers Builds, use `pnpm build:cloudflare` as the build command and `pnpm dlx wrangler deploy` as the deploy command.
+- **Workers** — Run `pnpm exec wrangler deploy` after building. Wrangler uses the Worker name and asset settings in `wrangler.jsonc`. For Workers Builds, use `pnpm build:cloudflare` as the build command and `pnpm exec wrangler deploy` as the deploy command.
 - **Pages** — Upload `out/` through Direct Upload, or use `pnpm build:cloudflare` as the build command and `out` as the output directory for a Git-connected project. Set `NODE_VERSION=24` and `PNPM_VERSION=12.15.0` in the Pages build environment.
 
 ## Organizer tasks

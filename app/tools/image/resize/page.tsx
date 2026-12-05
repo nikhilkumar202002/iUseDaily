@@ -645,7 +645,7 @@ export default function ImageResizePage() {
             {/* Transparent to JPEG Warning Banner */}
             {isConvertingTransparentToJpeg && (
               <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in duration-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                 <div className="space-y-1">
                   <span className="font-bold">Transparency Loss Warning</span>
                   <p className="text-[11px] leading-relaxed opacity-90">
@@ -785,7 +785,7 @@ export default function ImageResizePage() {
                 title={maintainAspectRatio ? "Aspect ratio locked" : "Aspect ratio unlocked"}
                 className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                   maintainAspectRatio
-                    ? "border-primary/40 bg-primary/10 text-primary"
+                    ? "border-primary/40 bg-primary/10 text-primary-text"
                     : "border-border bg-background text-muted-foreground"
                 }`}
               >
@@ -859,7 +859,7 @@ export default function ImageResizePage() {
                     disabled={status === "processing"}
                     className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
                       fitStrategy === strat.id
-                        ? "border-primary bg-primary/10 text-primary font-bold"
+                        ? "border-primary bg-primary/10 text-primary-text font-bold"
                         : "border-border bg-background text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -889,7 +889,7 @@ export default function ImageResizePage() {
                 disabled={status === "processing"}
                 className={`rounded-xl border py-1.5 text-xs font-semibold transition-colors ${
                   percentage === pct
-                    ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/10 text-primary-text font-bold ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -901,6 +901,7 @@ export default function ImageResizePage() {
           {/* Custom Percentage Input & Slider */}
           <div className="space-y-2 pt-1">
             <input
+              aria-label="Resize percentage"
               type="range"
               min="10"
               max="300"
@@ -946,7 +947,7 @@ export default function ImageResizePage() {
                     disabled={status === "processing"}
                     className={`flex w-full items-center justify-between rounded-xl border p-2.5 text-left transition-all ${
                       isSelected
-                        ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20"
+                        ? "border-primary bg-primary/5 text-primary-text ring-1 ring-primary/20"
                         : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
@@ -985,7 +986,7 @@ export default function ImageResizePage() {
                   disabled={status === "processing"}
                   className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium transition-colors ${
                     fitStrategy === strat.id
-                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      ? "border-primary bg-primary/10 text-primary-text font-bold"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"
                   }`}
                 >
@@ -1024,7 +1025,7 @@ export default function ImageResizePage() {
                 disabled={status === "processing"}
                 className={`flex items-center justify-between rounded-xl border p-2 text-xs font-semibold transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/5 text-primary-text ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -1044,6 +1045,7 @@ export default function ImageResizePage() {
             <span className="font-mono font-bold text-primary">{quality}%</span>
           </div>
           <input
+            aria-label="Image quality"
             type="range"
             min="20"
             max="100"

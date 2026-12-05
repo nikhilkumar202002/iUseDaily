@@ -412,7 +412,7 @@ export default function DiscountCalculatorPage() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Tag className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -696,7 +696,7 @@ export default function DiscountCalculatorPage() {
                       : activeResult.formattedFinalPrice}
                   </span>
                   {!activeResult.isPriceIncrease && (
-                    <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-xs">
+                    <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white shadow-xs">
                       Save {activeResult.formattedDiscountAmount} ({activeResult.formattedDiscountPercentage})
                     </span>
                   )}
@@ -748,7 +748,7 @@ export default function DiscountCalculatorPage() {
             {/* Warning or Price Increase Notification */}
             {activeResult.warning && (
               <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                 <span>{activeResult.warning}</span>
               </div>
             )}
@@ -768,7 +768,7 @@ export default function DiscountCalculatorPage() {
                 <span className="text-[11px] font-medium text-muted-foreground uppercase">
                   You Save
                 </span>
-                <span className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">
                   {activeResult.formattedDiscountAmount}
                 </span>
               </div>
@@ -817,7 +817,7 @@ export default function DiscountCalculatorPage() {
                         <td className="py-2.5 font-sans font-bold text-primary">
                           {s.discountPercent}% off
                         </td>
-                        <td className="py-2.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                        <td className="py-2.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                           -{formatCurrency(s.savings, currency)}
                         </td>
                         <td className="py-2.5 font-bold text-foreground">
@@ -863,7 +863,7 @@ export default function DiscountCalculatorPage() {
                     key={i}
                     className="flex items-start gap-2.5 rounded-xl bg-muted/40 p-2.5 text-xs text-foreground/90 font-mono"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary font-sans">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary-text font-sans">
                       {i + 1}
                     </span>
                     <span className="leading-relaxed pt-0.5">{st}</span>

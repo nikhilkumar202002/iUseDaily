@@ -397,7 +397,7 @@ export default function CompressPdfPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                 {currentProfile.features.map((feat, idx) => (
                   <div key={idx} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3 w-3 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>{feat}</span>
                   </div>
                 ))}

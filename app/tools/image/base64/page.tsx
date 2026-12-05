@@ -342,7 +342,7 @@ function Base64Card({
             )}
             <span>{file.formattedSize}</span>
             {result && (
-              <span className="text-amber-600 dark:text-amber-400">
+              <span className="text-amber-700 dark:text-amber-400">
                 → {result.encodedFormattedSize} encoded
               </span>
             )}
@@ -355,7 +355,7 @@ function Base64Card({
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
           )}
           {convState.status === "done" && !convState.error && (
-            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-3 w-3" />
               Done
             </span>
@@ -718,7 +718,7 @@ export default function ImageBase64Page() {
             <>
               <div className="flex justify-between text-muted-foreground">
                 <span>Converted</span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="font-medium text-emerald-700 dark:text-emerald-400">
                   {successCount} / {batchResult!.items.length}
                 </span>
               </div>
@@ -770,7 +770,7 @@ export default function ImageBase64Page() {
           onClick={handleCopyAll}
           className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors ${
             copiedAll
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
               : "border-border text-muted-foreground hover:bg-muted"
           }`}
         >

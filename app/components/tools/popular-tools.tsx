@@ -16,7 +16,7 @@ export function PopularTools() {
             Featured tools
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-            Handpicked essentials used by thousands of people every day.
+            Tools for common PDF and text tasks.
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export function PopularTools() {
                     <Icon className="h-6 w-6" />
                   </div>
 
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary-text">
                     Featured
                   </span>
                 </div>

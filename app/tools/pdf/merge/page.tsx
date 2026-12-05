@@ -338,7 +338,7 @@ export default function MergePdfPage() {
 
           {/* Informational notice when only 1 valid file is uploaded */}
           {!hasErrorFiles && files.length === 1 && (
-            <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-700 dark:text-amber-400">
               <FileText className="h-4 w-4 shrink-0" />
               <span>Please upload at least one more PDF file to combine them together.</span>
             </div>

@@ -507,7 +507,7 @@ Changed Lines: ${stats.changedLines}`;
             disabled={!hasContent}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
               copiedSummary
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                 : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -572,6 +572,7 @@ Changed Lines: ${stats.changedLines}`;
               </button>
               <button
                 type="button"
+                aria-label="Clear original text"
                 onClick={() => setOriginalText("")}
                 disabled={!originalText}
                 className="inline-flex h-6 items-center rounded border border-border bg-card px-1.5 text-[10px] font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
@@ -622,6 +623,7 @@ Changed Lines: ${stats.changedLines}`;
               </button>
               <button
                 type="button"
+                aria-label="Clear modified text"
                 onClick={() => setModifiedText("")}
                 disabled={!modifiedText}
                 className="inline-flex h-6 items-center rounded border border-border bg-card px-1.5 text-[10px] font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
@@ -660,7 +662,7 @@ Changed Lines: ${stats.changedLines}`;
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
               +{stats.addedCount} {mode === "lines" ? "added lines" : "additions"}
             </span>
             <span className="text-muted-foreground">&middot;</span>
@@ -670,7 +672,7 @@ Changed Lines: ${stats.changedLines}`;
             {mode === "lines" && (
               <>
                 <span className="text-muted-foreground">&middot;</span>
-                <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
                   {stats.changedLines} changed lines
                 </span>
               </>
@@ -694,7 +696,7 @@ Changed Lines: ${stats.changedLines}`;
             <span className="text-xs font-semibold text-foreground">
               Visual Difference
             </span>
-            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary uppercase">
+            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-text uppercase">
               {mode} mode
             </span>
           </div>
@@ -785,7 +787,7 @@ Changed Lines: ${stats.changedLines}`;
                           {row.modContent !== undefined ? (
                             <span className="flex items-start gap-1.5">
                               {isModAdded && (
-                                <span className="select-none font-bold text-emerald-600 dark:text-emerald-400">
+                                <span className="select-none font-bold text-emerald-700 dark:text-emerald-400">
                                   +
                                 </span>
                               )}

@@ -13,10 +13,7 @@ const categoryCounts = Object.fromEntries(categories.map(({ id }) => [
   id, id === "all" ? tools.length : tools.filter(({ category }) => category === id).length,
 ]));
 
-function ToolsDirectoryContent() {
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("q")?.slice(0, 120) ?? "";
-  const selectedCategory = readToolCategory(searchParams.get("category"));
+function ToolsDirectoryContent({ urlQuery, selectedCategory }: { urlQuery: string; selectedCategory: CategoryFilter }) {
   const [searchQuery, setSearchQuery] = useState(urlQuery);
   const [previousUrlQuery, setPreviousUrlQuery] = useState(urlQuery);
   if (previousUrlQuery !== urlQuery) {
@@ -75,17 +72,18 @@ function ToolsDirectoryContent() {
   );
 }
 
+function DirectoryWithSearchParams() {
+  const searchParams = useSearchParams();
+  return <ToolsDirectoryContent
+    urlQuery={searchParams.get("q")?.slice(0, 120) ?? ""}
+    selectedCategory={readToolCategory(searchParams.get("category"))}
+  />;
+}
+
 export default function ToolsDirectoryPage() {
   return (
-    <Suspense
-      fallback={
-        <div role="status" className="flex min-h-[50vh] items-center justify-center gap-3 text-muted-foreground">
-          <div aria-hidden="true" className="size-6 rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin" />
-          Loading tools…
-        </div>
-      }
-    >
-      <ToolsDirectoryContent />
+    <Suspense fallback={<ToolsDirectoryContent urlQuery="" selectedCategory="all" />}>
+      <DirectoryWithSearchParams />
     </Suspense>
   );
 }

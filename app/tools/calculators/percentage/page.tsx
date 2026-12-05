@@ -529,7 +529,7 @@ export default function PercentageCalculatorPage() {
         {/* Active Question Badge */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-text">
               Calculation Mode
             </span>
             <span className="text-sm font-medium text-foreground">
@@ -897,7 +897,7 @@ export default function PercentageCalculatorPage() {
             {/* Contradictory Warning Notice */}
             {result.warning && (
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                 <span>{result.warning}</span>
               </div>
             )}
@@ -919,7 +919,7 @@ export default function PercentageCalculatorPage() {
                     key={idx}
                     className="flex items-start gap-2.5 rounded-xl bg-muted/40 p-2.5 text-xs text-foreground/90 font-mono"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary font-sans">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary-text font-sans">
                       {idx + 1}
                     </span>
                     <span className="leading-relaxed pt-0.5">{step}</span>

@@ -14,9 +14,10 @@ body {
   --foreground: #0f172a;
   --card: #ffffff;
   --muted: #f8fafc;
-  --muted-foreground: #64748b;
+  --muted-foreground: #52627a;
   --border: #e2e8f0;
   --primary: #2563eb;
+  --primary-text: #1d4ed8;
   --primary-foreground: #ffffff;
   --surface-blue: #eff6ff;
 }
@@ -26,9 +27,10 @@ body {
   --foreground: #f8fafc;
   --card: #111827;
   --muted: #111827;
-  --muted-foreground: #94a3b8;
+  --muted-foreground: #a1afc4;
   --border: #263247;
   --primary: #3b82f6;
+  --primary-text: #93c5fd;
   --primary-foreground: #ffffff;
   --surface-blue: #172554;
 }
@@ -41,6 +43,7 @@ body {
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-surface-blue: var(--surface-blue);
   --font-sans: var(--font-geist-sans);

@@ -354,19 +354,19 @@ export default function BMICalculatorPage() {
             WHO Classification Scale
           </span>
           <div className="space-y-1.5 text-[11px]">
-            <div className="flex items-center justify-between text-sky-600 dark:text-sky-400">
+            <div className="flex items-center justify-between text-sky-700 dark:text-sky-400">
               <span>Underweight</span>
               <span className="font-mono font-medium">&lt; 18.5</span>
             </div>
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
               <span>Healthy Weight</span>
               <span className="font-mono">18.5 – 24.9</span>
             </div>
-            <div className="flex items-center justify-between text-amber-600 dark:text-amber-400">
+            <div className="flex items-center justify-between text-amber-700 dark:text-amber-400">
               <span>Overweight</span>
               <span className="font-mono font-medium">25.0 – 29.9</span>
             </div>
-            <div className="flex items-center justify-between text-rose-600 dark:text-rose-400">
+            <div className="flex items-center justify-between text-rose-700 dark:text-rose-400">
               <span>Obesity</span>
               <span className="font-mono font-medium">&ge; 30.0</span>
             </div>
@@ -403,7 +403,7 @@ export default function BMICalculatorPage() {
         {/* Header: Unit Toggle & Reset */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-4">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Scale className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -639,8 +639,8 @@ export default function BMICalculatorPage() {
                     {bmiResult.formattedBmi}
                   </span>
                   <span
-                    className="rounded-full px-3 py-1 text-xs font-bold text-white shadow-xs"
-                    style={{ backgroundColor: bmiResult.categoryColor }}
+                    className="rounded-full border bg-card px-3 py-1 text-xs font-bold text-foreground shadow-xs"
+                    style={{ borderColor: bmiResult.categoryColor }}
                   >
                     {bmiResult.categoryLabel}
                   </span>
@@ -706,8 +706,8 @@ export default function BMICalculatorPage() {
                   style={{ left: `${bmiResult.markerPercentage}%` }}
                 >
                   <span
-                    className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs font-mono"
-                    style={{ backgroundColor: bmiResult.categoryColor }}
+                    className="rounded-md border bg-card px-1.5 py-0.5 text-[10px] font-bold text-foreground shadow-xs font-mono"
+                    style={{ borderColor: bmiResult.categoryColor }}
                   >
                     {bmiResult.formattedBmi}
                   </span>
@@ -748,9 +748,9 @@ export default function BMICalculatorPage() {
                 {/* Threshold Labels Below Bar */}
                 <div className="flex justify-between text-[10px] font-mono text-muted-foreground pt-1.5">
                   <span>12.0</span>
-                  <span className="text-sky-600 dark:text-sky-400 font-semibold">18.5</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">25.0</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-semibold">30.0</span>
+                  <span className="text-sky-700 dark:text-sky-400 font-semibold">18.5</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">25.0</span>
+                  <span className="text-amber-700 dark:text-amber-400 font-semibold">30.0</span>
                   <span>42.0+</span>
                 </div>
               </div>
@@ -785,7 +785,7 @@ export default function BMICalculatorPage() {
               className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-muted/30"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                   <Scale className="h-4 w-4" />
                 </div>
                 <div>
@@ -825,7 +825,7 @@ export default function BMICalculatorPage() {
                     </span>
                     <div className="text-xl font-bold text-foreground">
                       {bmiResult.weightDifference.direction === "within" ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                        <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                           <CheckCircle2 className="h-5 w-5" />
                           Within Range
                         </span>

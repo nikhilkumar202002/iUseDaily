@@ -401,7 +401,7 @@ export default function ProtectPdfPage() {
                   Set Document Password
                 </h4>
               </div>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary-text">
                 AES-256
               </span>
             </div>
@@ -447,9 +447,9 @@ export default function ProtectPdfPage() {
                       <span
                         className={`font-semibold ${
                           passwordStrength.score >= 3
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-emerald-700 dark:text-emerald-400"
                             : passwordStrength.score === 2
-                            ? "text-amber-600 dark:text-amber-400"
+                            ? "text-amber-700 dark:text-amber-400"
                             : "text-red-500"
                         }`}
                       >
@@ -507,7 +507,7 @@ export default function ProtectPdfPage() {
                 {/* Match indicator */}
                 <div className="min-h-[18px] pt-1 text-[11px]">
                   {passwordsMatch && (
-                    <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="h-3 w-3" /> Passwords match
                     </span>
                   )}
@@ -673,7 +673,7 @@ export default function ProtectPdfPage() {
 
           {/* Privacy & Password Retention Notice */}
           <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-900 dark:text-amber-200">
-            <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+            <ShieldAlert className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
             <div className="space-y-1">
               <span className="font-bold text-amber-800 dark:text-amber-300">
                 Important: Retain your password securely
@@ -778,7 +778,7 @@ export default function ProtectPdfPage() {
           <span
             className={`font-semibold ${
               passwordsMatch
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-emerald-700 dark:text-emerald-400"
                 : userPassword.length > 0
                 ? "text-amber-500"
                 : "text-muted-foreground"

@@ -398,7 +398,7 @@ export default function LoanEMICalculatorPage() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Wallet className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -523,6 +523,7 @@ export default function LoanEMICalculatorPage() {
             </span>
             <input
               type="month"
+              aria-label="First payment month"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
@@ -615,7 +616,7 @@ export default function LoanEMICalculatorPage() {
                 <span className="text-[11px] font-medium text-muted-foreground uppercase">
                   Total Interest Payable
                 </span>
-                <span className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">
+                <span className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-400">
                   {result.formattedTotalInterest}
                 </span>
                 <span className="text-[10px] text-muted-foreground">
@@ -642,7 +643,7 @@ export default function LoanEMICalculatorPage() {
                 <span className="text-primary">
                   Principal: {result.formattedPrincipal} ({result.principalSharePercent.toFixed(1)}%)
                 </span>
-                <span className="text-amber-600 dark:text-amber-400">
+                <span className="text-amber-700 dark:text-amber-400">
                   Interest: {result.formattedTotalInterest} ({result.interestSharePercent.toFixed(1)}%)
                 </span>
               </div>
@@ -665,7 +666,7 @@ export default function LoanEMICalculatorPage() {
           <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
             <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between border-b border-border/80">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                   <Calendar className="h-4 w-4" />
                 </div>
                 <div>
@@ -716,6 +717,8 @@ export default function LoanEMICalculatorPage() {
 
                 <button
                   type="button"
+                  aria-label="Amortization schedule"
+                  aria-expanded={showSchedule}
                   onClick={() => setShowSchedule((prev) => !prev)}
                   className="p-1.5 text-muted-foreground hover:text-foreground"
                 >
@@ -759,7 +762,7 @@ export default function LoanEMICalculatorPage() {
                             <td className="py-2.5 text-primary font-semibold">
                               {formatLoanCurrency(yr.totalPrincipalPaid, currency)}
                             </td>
-                            <td className="py-2.5 text-amber-600 dark:text-amber-400 font-semibold">
+                            <td className="py-2.5 text-amber-700 dark:text-amber-400 font-semibold">
                               {formatLoanCurrency(yr.totalInterestPaid, currency)}
                             </td>
                             <td className="py-2.5 text-foreground font-semibold">
@@ -804,7 +807,7 @@ export default function LoanEMICalculatorPage() {
                               <td className="py-2 text-primary">
                                 {formatLoanCurrency(pmt.principalComponent, currency)}
                               </td>
-                              <td className="py-2 text-amber-600 dark:text-amber-400">
+                              <td className="py-2 text-amber-700 dark:text-amber-400">
                                 {formatLoanCurrency(pmt.interestComponent, currency)}
                               </td>
                               <td className="py-2 text-foreground font-semibold">
@@ -842,7 +845,7 @@ export default function LoanEMICalculatorPage() {
               className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-muted/30"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                   <ArrowRightLeft className="h-4 w-4" />
                 </div>
                 <div>
@@ -866,7 +869,7 @@ export default function LoanEMICalculatorPage() {
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {/* Scenario A Card */}
                   <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary-text">
                       Scenario A (Current Loan)
                     </span>
                     <div className="space-y-1 text-xs">
@@ -888,7 +891,7 @@ export default function LoanEMICalculatorPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="font-semibold text-foreground">Total Interest:</span>
-                        <span className="font-bold text-amber-600 dark:text-amber-400">
+                        <span className="font-bold text-amber-700 dark:text-amber-400">
                           {result.formattedTotalInterest}
                         </span>
                       </div>
@@ -906,6 +909,7 @@ export default function LoanEMICalculatorPage() {
                           <label className="text-[10px] text-muted-foreground">Amount</label>
                           <input
                             type="number"
+                            aria-label="Comparison loan amount"
                             value={compPrincipal}
                             onChange={(e) => setCompPrincipal(e.target.value)}
                             className="h-8 w-full rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground"
@@ -915,6 +919,7 @@ export default function LoanEMICalculatorPage() {
                           <label className="text-[10px] text-muted-foreground">Rate (%)</label>
                           <input
                             type="number"
+                            aria-label="Comparison annual interest rate"
                             value={compAnnualRate}
                             onChange={(e) => setCompAnnualRate(e.target.value)}
                             className="h-8 w-full rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground"
@@ -924,6 +929,7 @@ export default function LoanEMICalculatorPage() {
                           <label className="text-[10px] text-muted-foreground">Tenure (Yrs)</label>
                           <input
                             type="number"
+                            aria-label="Comparison term in years"
                             value={compTenureValue}
                             onChange={(e) => setCompTenureValue(e.target.value)}
                             className="h-8 w-full rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground"
@@ -941,7 +947,7 @@ export default function LoanEMICalculatorPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="font-semibold text-foreground">Total Interest:</span>
-                            <span className="font-bold text-amber-600 dark:text-amber-400">
+                            <span className="font-bold text-amber-700 dark:text-amber-400">
                               {comparisonResult.scenarioB.formattedTotalInterest}
                             </span>
                           </div>
@@ -970,7 +976,7 @@ export default function LoanEMICalculatorPage() {
                       </div>
                       <div>
                         <span className="text-[10px] text-muted-foreground block">Interest Savings:</span>
-                        <span className="font-bold font-mono text-amber-600 dark:text-amber-400">
+                        <span className="font-bold font-mono text-amber-700 dark:text-amber-400">
                           {comparisonResult.formattedInterestDiff}
                         </span>
                       </div>

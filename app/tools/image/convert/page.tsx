@@ -481,7 +481,7 @@ export default function ImageConvertPage() {
                             {item.originalFormat}
                           </span>
                           <span className="text-primary">→</span>
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary">
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary-text">
                             {item.convertedFormat}
                           </span>
                         </div>
@@ -516,7 +516,7 @@ export default function ImageConvertPage() {
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
                     <div>
                       {item.isSmaller ? (
-                        <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                           -{item.reductionPercentage}%
                         </span>
                       ) : (
@@ -582,7 +582,7 @@ export default function ImageConvertPage() {
             {/* Transparent to JPEG Warning Banner */}
             {isConvertingTransparentToJpeg && (
               <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in duration-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                 <div className="space-y-1">
                   <span className="font-bold">Transparency Notice</span>
                   <p className="text-[11px] leading-relaxed opacity-90">
@@ -700,7 +700,7 @@ export default function ImageConvertPage() {
                 disabled={status === "processing"}
                 className={`flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/10 text-primary-text font-bold ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -708,7 +708,7 @@ export default function ImageConvertPage() {
                   <span className="text-xs font-bold">{fmt.label}</span>
                   {isSelected && <Check className="h-3 w-3 text-primary" />}
                 </div>
-                <span className="text-[10px] opacity-75">{fmt.desc}</span>
+                <span className="text-[10px]">{fmt.desc}</span>
               </button>
             );
           })}
@@ -733,6 +733,7 @@ export default function ImageConvertPage() {
           </div>
 
           <input
+            aria-label="Image quality"
             type="range"
             min="20"
             max="100"
@@ -756,7 +757,7 @@ export default function ImageConvertPage() {
                 disabled={status === "processing"}
                 className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium transition-colors ${
                   quality === preset.val
-                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    ? "border-primary bg-primary/10 text-primary-text font-bold"
                     : "border-border bg-background text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -790,7 +791,7 @@ export default function ImageConvertPage() {
                   onClick={() => setBackgroundColor(bg.value)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-medium transition-colors ${
                     isSelected
-                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      ? "border-primary bg-primary/10 text-primary-text font-bold"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"
                   }`}
                 >

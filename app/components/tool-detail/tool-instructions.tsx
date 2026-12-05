@@ -38,7 +38,7 @@ export function ToolInstructions({
                 className="relative flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary-text">
                     {step.step}
                   </span>
                   <h3 className="mt-4 text-base font-semibold text-foreground">
@@ -74,7 +74,7 @@ export function ToolInstructions({
                   key={idx}
                   className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>

@@ -92,6 +92,11 @@ for (const path of ["/favicon.png", "/main-logo.png", "/main-logo-dark.png"]) {
   assert.match(response.headers.get("content-type") ?? "", /^image\/png\b/, path);
   await response.body?.cancel();
 }
+for (const path of ["/main-logo.webp", "/main-logo-dark.webp"]) {
+  const response = await request(path);
+  assert.match(response.headers.get("content-type") ?? "", /^image\/webp\b/, path);
+  await response.body?.cancel();
+}
 const worker = await (await request("/pdf.worker.min.mjs")).text();
 assert.ok(worker.includes(`pdfjsVersion = ${pdfjsVersion}`), "PDF.js worker version differs from the installed library");
 

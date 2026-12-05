@@ -364,7 +364,7 @@ function DateDifferenceContent() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Calendar className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -418,6 +418,7 @@ function DateDifferenceContent() {
                 <div className="relative">
                   <input
                     type="date"
+                    aria-label="Start date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -445,6 +446,7 @@ function DateDifferenceContent() {
                 <div className="relative">
                   <input
                     type="date"
+                    aria-label="End date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
                     className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -495,6 +497,7 @@ function DateDifferenceContent() {
               </div>
               <input
                 type="date"
+                aria-label="Base date"
                 value={baseDate}
                 onChange={(e) => setBaseDate(e.target.value)}
                 className="h-11 w-full max-w-sm rounded-xl border border-border bg-background px-3.5 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -513,6 +516,7 @@ function DateDifferenceContent() {
                     type="number"
                     min="0"
                     step="1"
+                    aria-label="Years to adjust"
                     value={years}
                     onChange={(e) => setYears(e.target.value)}
                     placeholder="0"
@@ -526,6 +530,7 @@ function DateDifferenceContent() {
                     type="number"
                     min="0"
                     step="1"
+                    aria-label="Months to adjust"
                     value={months}
                     onChange={(e) => setMonths(e.target.value)}
                     placeholder="0"
@@ -539,6 +544,7 @@ function DateDifferenceContent() {
                     type="number"
                     min="0"
                     step="1"
+                    aria-label="Weeks to adjust"
                     value={weeks}
                     onChange={(e) => setWeeks(e.target.value)}
                     placeholder="0"
@@ -552,6 +558,7 @@ function DateDifferenceContent() {
                     type="number"
                     min="0"
                     step="1"
+                    aria-label="Days to adjust"
                     value={days}
                     onChange={(e) => setDays(e.target.value)}
                     placeholder="0"
@@ -653,7 +660,7 @@ function DateDifferenceContent() {
               {/* Reverse Range Warning */}
               {differenceResult.isReversed && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                   <span>
                     Note: The end date is earlier than the start date. The difference represents the elapsed interval between them.
                   </span>
@@ -762,7 +769,7 @@ function DateDifferenceContent() {
                     <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
                       {operationResult.formattedResultingDate}
                     </span>
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary-text">
                       {operationResult.resultingDayOfWeek}
                     </span>
                   </div>

@@ -419,6 +419,7 @@ export default function QRCodeGeneratorPage() {
               <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
                 <input
                   type="color"
+                  aria-label="QR foreground color"
                   value={fgColor}
                   onChange={(e) => setFgColor(e.target.value)}
                   className="h-7 w-7 cursor-pointer rounded-lg border-0 bg-transparent p-0"
@@ -432,6 +433,7 @@ export default function QRCodeGeneratorPage() {
               <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
                 <input
                   type="color"
+                  aria-label="QR background color"
                   value={bgColor}
                   onChange={(e) => setBgColor(e.target.value)}
                   className="h-7 w-7 cursor-pointer rounded-lg border-0 bg-transparent p-0"
@@ -464,7 +466,7 @@ export default function QRCodeGeneratorPage() {
 
           {contrastRatio < 3.0 && (
             <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <span>
                 Low contrast ({contrastRatio.toFixed(1)}:1). Smartphone cameras may fail to read this QR code reliably.
               </span>
@@ -482,6 +484,7 @@ export default function QRCodeGeneratorPage() {
             min="0"
             max="10"
             step="1"
+            aria-label="QR margin"
             value={margin}
             onChange={(e) => setMargin(parseInt(e.target.value, 10))}
             className="w-full accent-primary"
@@ -839,7 +842,7 @@ export default function QRCodeGeneratorPage() {
             Live QR Preview
           </h2>
           {activePayloadInfo.isValid && activeQrPng && (
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>Ready to scan</span>
             </span>

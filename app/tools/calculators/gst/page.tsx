@@ -97,7 +97,7 @@ const gstCalculatorMetadata: ToolMetadata = {
     {
       question: "What is the difference between CGST, SGST, and IGST?",
       answer:
-        "CGST (Central Goods and Services Tax) and SGST (State Goods and Services Tax) are levied equally on intra-state transactions (where buyer and seller are in the same state). IGST (Integrated Goods and Services Tax) is levied on inter-state transactions (where buyer and seller are in different states). For example, an 18% GST rate on an intra-state sale is split into 9% CGST and 9% SGST, whereas an inter-state sale is charged as 18% IGST.",
+        "Intra-state supplies generally use CGST plus SGST or UTGST, while inter-state supplies generally use IGST. Determine the treatment using the applicable place-of-supply rules. For an illustrative 18% rate, an equal intra-state split is 9% plus 9%.",
     },
     {
       question: "How do I calculate GST to add to a price?",
@@ -110,9 +110,9 @@ const gstCalculatorMetadata: ToolMetadata = {
         "Divide the total inclusive price by (1 + GST rate / 100). For example, if an item costs ₹1,180 with 18% GST included: Taxable Base = 1,180 / (1 + 0.18) = ₹1,000. The GST amount is 1,180 - 1,000 = ₹180.",
     },
     {
-      question: "What are the standard GST rate slabs in India?",
+      question: "How do I choose a GST rate?",
       answer:
-        "The standard GST rate slabs are 0% (essential food and grains), 5% (mass consumption household items), 12% (processed foods and business travel), 18% (most manufactured goods, restaurants, and IT/software services), and 28% (luxury items, automobiles, and aerated beverages).",
+        "Check the current CBIC guidance for the classification and rate applicable to your supply. The preset buttons are shortcuts for calculation. Choose Custom if the applicable rate is not listed.",
     },
     {
       question: "Does this calculator provide official tax advice?",
@@ -361,7 +361,7 @@ export default function GSTCalculatorPage() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Receipt className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -548,7 +548,7 @@ export default function GSTCalculatorPage() {
                       ? result.formattedFinalGrossAmount
                       : result.formattedTaxableAmount}
                   </span>
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary-text">
                     Tax: {result.formattedTotalGSTAmount} ({result.formattedGSTRate})
                   </span>
                 </div>
@@ -664,7 +664,7 @@ export default function GSTCalculatorPage() {
                     key={i}
                     className="flex items-start gap-2.5 rounded-xl bg-muted/40 p-2.5 text-xs text-foreground/90 font-mono"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary font-sans">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary-text font-sans">
                       {i + 1}
                     </span>
                     <span className="leading-relaxed pt-0.5">{st}</span>

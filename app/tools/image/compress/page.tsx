@@ -407,11 +407,11 @@ export default function ImageCompressPage() {
                 <span className="text-[11px] text-muted-foreground">Reduction</span>
                 <div className="flex items-center gap-1">
                   {batchResult.isOverallSmaller ? (
-                    <span className="inline-flex items-center rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                       -{batchResult.totalReductionPercentage}%
                     </span>
                   ) : (
-                    <span className="inline-flex items-center rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <span className="inline-flex items-center rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                       Already optimized
                     </span>
                   )}
@@ -504,11 +504,11 @@ export default function ImageCompressPage() {
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
                     <div>
                       {item.isSmaller ? (
-                        <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                           -{item.reductionPercentage}%
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                        <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400">
                           {item.reductionPercentage < 0
                             ? `+${Math.abs(item.reductionPercentage)}%`
                             : "0% (Optimal)"}
@@ -570,7 +570,7 @@ export default function ImageCompressPage() {
             {/* Transparent to JPEG Warning Banner */}
             {isConvertingTransparentToJpeg && (
               <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in duration-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                 <div className="space-y-1">
                   <span className="font-bold">Transparency Loss Notice</span>
                   <p className="text-[11px] leading-relaxed opacity-90">
@@ -663,6 +663,7 @@ export default function ImageCompressPage() {
         </div>
 
         <input
+          aria-label="Image quality"
           type="range"
           min="10"
           max="100"
@@ -688,7 +689,7 @@ export default function ImageCompressPage() {
               disabled={status === "processing"}
               className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium transition-colors ${
                 quality === preset.val
-                  ? "border-primary bg-primary/10 text-primary font-bold"
+                  ? "border-primary bg-primary/10 text-primary-text font-bold"
                   : "border-border bg-background text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -728,7 +729,7 @@ export default function ImageCompressPage() {
                 disabled={status === "processing"}
                 className={`flex items-center justify-between rounded-xl border p-2.5 text-xs font-semibold transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/5 text-primary ring-1 ring-primary/20"
+                    ? "border-primary bg-primary/5 text-primary-text ring-1 ring-primary/20"
                     : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >

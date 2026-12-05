@@ -333,7 +333,7 @@ function AgeCalculatorContent() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <span className="rounded-lg bg-primary/10 p-1.5 text-primary-text">
               <Cake className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -360,6 +360,7 @@ function AgeCalculatorContent() {
             <div className="relative">
               <input
                 type="date"
+                aria-label="Date of birth"
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
                 max={asOfDate || undefined}
@@ -388,6 +389,7 @@ function AgeCalculatorContent() {
             <div className="relative">
               <input
                 type="date"
+                aria-label="Reference date"
                 value={asOfDate}
                 onChange={(e) => setAsOfDate(e.target.value)}
                 min={dob || undefined}
@@ -504,7 +506,7 @@ function AgeCalculatorContent() {
             ) : (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                     <Gift className="h-5 w-5" />
                   </div>
                   <div>
@@ -668,6 +670,7 @@ function AgeCalculatorContent() {
                 <label className="text-xs font-semibold text-foreground">Start Date</label>
                 <input
                   type="date"
+                  aria-label="Start date"
                   value={diffDate1}
                   onChange={(e) => setDiffDate1(e.target.value)}
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -677,6 +680,7 @@ function AgeCalculatorContent() {
                 <label className="text-xs font-semibold text-foreground">End Date</label>
                 <input
                   type="date"
+                  aria-label="End date"
                   value={diffDate2}
                   onChange={(e) => setDiffDate2(e.target.value)}
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -727,7 +731,7 @@ function AgeCalculatorContent() {
                     <span>Weeks</span>
                   </div>
                   {diffResult.isReversed && (
-                    <div className="col-span-2 sm:col-span-1 text-amber-600 dark:text-amber-400">
+                    <div className="col-span-2 sm:col-span-1 text-amber-700 dark:text-amber-400">
                       <span>(Start date was after end date; interval reversed)</span>
                     </div>
                   )}

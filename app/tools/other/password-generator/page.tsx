@@ -141,10 +141,10 @@ function renderHighlightedPassword(password: string) {
 
     if (/[0-9]/.test(char)) {
       // Numbers in bright cyan/sky
-      colorClass = "text-sky-600 dark:text-sky-400 font-bold";
+      colorClass = "text-sky-700 dark:text-sky-400 font-bold";
     } else if (/[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(char)) {
       // Symbols in amber/orange
-      colorClass = "text-amber-600 dark:text-amber-400 font-bold";
+      colorClass = "text-amber-700 dark:text-amber-400 font-bold";
     } else if (/[A-Z]/.test(char)) {
       // Uppercase in primary foreground bold
       colorClass = "text-foreground font-semibold";
@@ -540,7 +540,7 @@ export default function PasswordGeneratorPage() {
               {copiedId === "hero" ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-500" />
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied!</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Copied!</span>
                 </>
               ) : (
                 <>
@@ -596,7 +596,7 @@ export default function PasswordGeneratorPage() {
 
         {/* Floating Copy Feedback Banner */}
         {copyFeedback && (
-          <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 animate-in fade-in duration-200">
+          <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 animate-in fade-in duration-200">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{copyFeedback}</span>
           </div>
@@ -619,12 +619,12 @@ export default function PasswordGeneratorPage() {
                 </span>
               )}
               {charStats.num > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 dark:text-sky-400">
                   {charStats.num} Numbers
                 </span>
               )}
               {charStats.sym > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                   {charStats.sym} Symbols
                 </span>
               )}
@@ -713,7 +713,7 @@ export default function PasswordGeneratorPage() {
                 onClick={() => handleApplyPreset(key)}
                 className={`flex flex-col items-start justify-between rounded-xl border p-3 text-left transition-all ${
                   isActive
-                    ? "border-primary bg-primary/10 text-primary shadow-xs font-semibold"
+                    ? "border-primary bg-primary/10 text-primary-text shadow-xs font-semibold"
                     : "border-border bg-background text-foreground hover:bg-muted/60"
                 }`}
               >
@@ -744,6 +744,7 @@ export default function PasswordGeneratorPage() {
             <div className="flex items-center gap-2">
               <input
                 id="length-number"
+                aria-label="Password length in characters"
                 type="number"
                 min={8}
                 max={128}
@@ -864,12 +865,12 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Numbers (0–9)</span>
-                  <span className="text-[11px] font-mono text-sky-600 dark:text-sky-400 block font-semibold">
+                  <span className="text-[11px] font-mono text-sky-700 dark:text-sky-400 block font-semibold">
                     0123456789
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-mono rounded bg-sky-500/10 px-2 py-0.5 text-sky-600 dark:text-sky-400 font-semibold">
+              <span className="text-[10px] font-mono rounded bg-sky-500/10 px-2 py-0.5 text-sky-700 dark:text-sky-400 font-semibold">
                 10 chars
               </span>
             </label>
@@ -891,12 +892,12 @@ export default function PasswordGeneratorPage() {
                 />
                 <div>
                   <span className="text-xs font-semibold text-foreground block">Symbols (!@#$%)</span>
-                  <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400 block font-semibold">
+                  <span className="text-[11px] font-mono text-amber-700 dark:text-amber-400 block font-semibold">
                     !@#$%^&*()_+
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-mono rounded bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+              <span className="text-[10px] font-mono rounded bg-amber-500/10 px-2 py-0.5 text-amber-800 dark:text-amber-400 font-semibold">
                 26 chars
               </span>
             </label>
@@ -1026,7 +1027,7 @@ export default function PasswordGeneratorPage() {
                 {copiedId === "all" ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    <span className="text-emerald-600 dark:text-emerald-400">All Copied</span>
+                    <span className="text-emerald-700 dark:text-emerald-400">All Copied</span>
                   </>
                 ) : (
                   <>
@@ -1107,7 +1108,7 @@ export default function PasswordGeneratorPage() {
             <strong>Browser-based generation:</strong> The generator uses Web Crypto. Copies and downloads are managed by your device.
           </span>
         </div>
-        <div className="hidden sm:flex items-center gap-2 text-[10px] text-muted-foreground/80 font-mono">
+        <div className="hidden sm:flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
           <span>Shortcuts:</span>
           <kbd className="rounded bg-muted px-1.5 py-0.5">Space</kbd>
           <kbd className="rounded bg-muted px-1.5 py-0.5">C</kbd>
