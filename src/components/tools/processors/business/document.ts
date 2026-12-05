@@ -79,7 +79,7 @@ function units(value: string, precision: number) {
   const rounded = raw + (Number(fraction[precision] ?? 0) >= 5 ? one : zero);
   return negative ? -rounded : rounded;
 }
-function divide(amount: bigint, denominator: bigint) {
+function divide(amount: bigint, denominator: bigint): bigint {
   if (amount < zero) return -divide(-amount, denominator);
   return (amount * two + denominator) / (denominator * two);
 }
@@ -139,7 +139,7 @@ export function calculateDocument(doc: BusinessDocument) {
   const taxTotals: [string, bigint][] = config.taxMode === "CGST + SGST"
     ? [["CGST", divide(tax, two)], ["SGST", tax - divide(tax, two)]]
     : [[taxLabel, tax]];
-  return { subtotal, lineDiscount, documentDiscount, lines, tax, taxTotals, shipping, rounding, total, payment, balance, format };
+  return { subtotal, lineDiscount, documentDiscount, lines, tax, taxTotals, shipping, rounding, total, payment, balance, format, unitPrice: (price: string) => price ? `${price} ${config.currency}` : format(zero) };
 }
 
 export function documentIssue(doc: BusinessDocument) {

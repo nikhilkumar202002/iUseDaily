@@ -4,6 +4,10 @@ type ToolEditorial = {
 };
 
 export const toolEditorial: Record<string, ToolEditorial> = {
+  "/tools/business/document-generator": {
+    example: "Create a quotation with a validity date, three items and a percentage discount. Review the individual amounts and total, then download the PDF and store a local editable copy.",
+    limitation: "Confirm document numbering, tax rates, shipping treatment and required fields for your jurisdiction. Currency selection does not convert amounts. PDF font coverage focuses on Latin and Devanagari.",
+  },
   "/tools/data/excel-csv-cleaner": {
     example: "Import a product list, select the SKU column and preview duplicate removal. Export XLSX to preserve identifiers such as 00123 as text.",
     limitation: "Select one worksheet to clean and export. CSV and TSV contain plain text. Check date formats and ambiguous comparison keys before using the result.",

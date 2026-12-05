@@ -100,6 +100,11 @@ export const categories = [
 
 export const tools: Tool[] = [
   {
+    id: "document-generator", name: "Instant Business Document Generator", category: "Business", icon: Receipt,
+    href: "/tools/business/document-generator",
+    description: "Create professional invoices, quotations, estimates, receipts and other business documents with instant PDF export.",
+  },
+  {
     id: "excel-csv-cleaner", name: "Excel & CSV Data Cleaner", category: "Data", icon: Table2,
     href: "/tools/data/excel-csv-cleaner",
     description: "Clean spreadsheets, remove duplicates, validate records and transform Excel or CSV data directly in your browser.",
