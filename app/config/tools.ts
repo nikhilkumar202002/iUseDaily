@@ -10,6 +10,7 @@ import {
   Image,
   Scissors,
   Eraser,
+  PackageOpen,
   RefreshCw,
   RotateCw,
   FileOutput,
@@ -49,7 +50,7 @@ export interface Tool {
   icon: LucideIcon;
   popular?: boolean;
   featured?: boolean;
-  seo?: { title: string; locale?: "en-IN" };
+  seo?: { title: string; description?: string; locale?: "en-IN" };
 }
 
 export const categories = [
@@ -222,6 +223,19 @@ export const tools: Tool[] = [
     href: "/tools/image/background-remover",
     icon: Eraser,
     seo: { title: "Free AI Background Remover – Transparent PNG" },
+  },
+
+  {
+    id: "product-image-studio",
+    name: "Bulk Product Image Studio",
+    description: "Remove backgrounds, resize, compress, watermark and rename multiple product images in one workspace.",
+    category: "Image",
+    href: "/tools/image/product-image-studio",
+    icon: PackageOpen,
+    seo: {
+      title: "Free Bulk Product Image Editor & Studio",
+      description: "Prepare multiple product images at once. Remove backgrounds, resize, compress, watermark and rename e-commerce photos in one free browser-based workspace.",
+    },
   },
 
   // TEXT TOOLS

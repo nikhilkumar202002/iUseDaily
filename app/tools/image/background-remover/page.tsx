@@ -11,7 +11,7 @@ import {
   backgroundFilename, backgroundImageAccept, backgroundImageLimits, defaultBackgroundFilename,
   type RemovalMessage, type RemovalRequest,
 } from "@/src/components/tools/processors/image/background-remover/settings";
-import { Comparison } from "./comparison";
+import { Comparison } from "@/src/components/tools/shared/image-comparison";
 import { backgroundRemoverMetadata } from "./content";
 
 type SelectedImage = BackgroundInput & { url: string };

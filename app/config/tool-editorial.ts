@@ -36,6 +36,10 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     example: "Set an opening password on an authorized unencrypted copy and choose AES-256 when the destination reader supports it. Open the downloaded PDF to verify the password prompt and keep the original separately.",
     limitation: "Legacy RC4 is for compatibility and is weaker than AES-256. PDF reader support for permissions varies. Share opening passwords through a separate approved channel.",
   },
+  "/tools/image/product-image-studio": {
+    example: "Prepare four photos for one shoe listing. Set a 1,200 px square canvas, choose common padding and name each angle in the CSV. Process one photo to check the crop, then process your selection and download the ZIP.",
+    limitation: "Review every export for edge detail, measured size and the rules for its destination. Large batches use more browser memory, especially when they contain high-resolution PNGs or use AI.",
+  },
   "/tools/image/background-remover": {
     example: "For a product listing, photograph a shoe against a plain background with room around the edges. Remove the background, zoom in around the laces and download the transparent PNG to place it over the listing design. Choose white if the marketplace requires an opaque background.",
     limitation: "The first run downloads model and runtime assets. Compatible browsers preserve image dimensions within the displayed upload limits. The model can miss or soften fine details in hair, fur and transparent materials.",

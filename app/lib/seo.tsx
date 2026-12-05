@@ -38,7 +38,7 @@ function toolRegion(tool: Tool) {
 export function catalogMetadata(path: string) {
   const tool = tools.find((entry) => entry.href === path);
   if (!tool) throw new Error(`No catalog entry for ${path}`);
-  return pageMetadata(tool.href, tool.seo?.title ?? `${tool.name} – Free Online Tool`, tool.description, toolRegion(tool));
+  return pageMetadata(tool.href, tool.seo?.title ?? `${tool.name} – Free Online Tool`, tool.seo?.description ?? tool.description, toolRegion(tool));
 }
 
 export function StructuredData({ data }: { data: object }) {

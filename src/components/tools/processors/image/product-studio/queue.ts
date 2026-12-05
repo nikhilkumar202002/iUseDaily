@@ -33,7 +33,7 @@ export function createStudioProcessor() {
           }
           function crashed() {
             cleanup();
-            useWorker = false;
+            if (!request.config.ai) useWorker = false;
             close();
             reject(new Error("The processing worker stopped. Try again with a smaller image."));
           }
@@ -58,7 +58,8 @@ export function createStudioProcessor() {
           }
         });
       } catch (error) {
-        if (useWorker || request.config.ai || signal.aborted) throw error;
+        if (worker || request.config.ai || signal.aborted) throw error;
+        useWorker = false;
       }
     }
     fallback ??= await import("./pipeline");

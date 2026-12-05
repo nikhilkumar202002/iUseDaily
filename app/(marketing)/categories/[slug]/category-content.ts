@@ -69,6 +69,7 @@ export const categoryContent = {
       "Choose the output for the destination. JPEG can suit photographs but cannot retain transparency. PNG is useful for screenshots and transparent graphics. A large source image can take more browser memory than its file size suggests.",
     ],
     uses: [
+      { title: "Product photo batches", description: "Apply shared dimensions and filenames to a catalogue, then export the batch as a ZIP.", tool: "/tools/image/product-image-studio", icon: Camera },
       { title: "Website images", description: "Compare compressed versions before replacing a heavy image on a page.", tool: "/tools/image/compress", icon: CodeXml },
       { title: "Social media", description: "Crop a photo around the subject to fit your intended post or profile frame.", tool: "/tools/image/crop", icon: LayoutGrid },
       { title: "Application photos", description: "Set the pixel dimensions requested by the form and check the exported size.", tool: "/tools/image/resize", icon: ScanLine },

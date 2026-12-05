@@ -93,7 +93,7 @@ export const studioPresets: StudioPreset[] = [
     guidance: "eBay bars added borders, text and watermarks. Its seller guide recommends about 1,600 × 1,600 px. Check the finished crop for added borders.",
   } },
   { id: "amazon", label: "Amazon white product photo", width: 2000, height: 2000, marketplace: {
-    url: "https://sell.amazon.com/blog/product-photos",
+    url: "https://sellercentral.amazon.com/help/hub/reference/external/G1881?locale=en_us",
     verified, noWatermark: true, white: true, jpeg: true,
     guidance: "Pure white is the starting background, and 2,000 px is a studio preset. Review the current main-image requirements for your category.",
   } },

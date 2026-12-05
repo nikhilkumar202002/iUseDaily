@@ -11,22 +11,24 @@ const checkerboard: CSSProperties = {
   backgroundSize: "18px 18px",
 };
 
-export function Comparison({ original, cutout, width, height, color, background }: {
+export function Comparison({ original, cutout, width, height, color, background, outputWidth = width, outputHeight = height, outputLabel = "Background removed", allowSlider = true }: {
   original: string;
   cutout?: string;
   width: number;
   height: number;
   color?: string;
   background?: string;
+  outputWidth?: number;
+  outputHeight?: number;
+  outputLabel?: string;
+  allowSlider?: boolean;
 }) {
   const [zoom, setZoom] = useState(100);
   const [slider, setSlider] = useState(false);
   const [split, setSplit] = useState(50);
-  const ratio = width / height;
-  const dimensions = {
-    width: `min(${zoom}%, ${16 * ratio * zoom / 100}rem)`,
-    aspectRatio: ratio,
-  };
+  function dimensions(ratio: number) {
+    return { width: `min(${zoom}%, ${16 * ratio * zoom / 100}rem)`, aspectRatio: ratio };
+  }
   const resultBackground = background
     ? { background: `#fff url("${background}") center / cover` }
     : color ? { backgroundColor: color } : checkerboard;
@@ -35,7 +37,7 @@ export function Comparison({ original, cutout, width, height, color, background 
     return <Image src={src} alt={alt} fill unoptimized draggable={false} sizes="(min-width: 768px) 520px, 90vw" />;
   }
 
-  function preview(label: string, src: string, appearance: CSSProperties) {
+  function preview(label: string, src: string, appearance: CSSProperties, ratio: number) {
     return (
       <figure className="min-w-0">
         <figcaption className="mb-2 text-sm font-medium">{label}</figcaption>
@@ -44,7 +46,7 @@ export function Comparison({ original, cutout, width, height, color, background 
           tabIndex={zoom > 100 ? 0 : undefined}
           aria-label={zoom > 100 ? `Scroll ${label.toLowerCase()} preview` : undefined}
         >
-          <div className="relative mx-auto overflow-hidden rounded-sm" style={{ ...dimensions, ...appearance }}>
+          <div className="relative mx-auto overflow-hidden rounded-sm" style={{ ...dimensions(ratio), ...appearance }}>
             {picture(src, label)}
           </div>
         </div>
@@ -55,7 +57,7 @@ export function Comparison({ original, cutout, width, height, color, background 
   return (
     <section aria-label="Image comparison" className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {cutout && (
+        {cutout && allowSlider && (
           <div className="flex flex-wrap gap-2" aria-label="Comparison mode" role="group">
             <button type="button" className={control} aria-pressed={!slider} onClick={() => setSlider(false)}>Side by side</button>
             <button type="button" className={control} aria-pressed={slider} onClick={() => setSlider(true)}>Slider</button>
@@ -68,10 +70,10 @@ export function Comparison({ original, cutout, width, height, color, background 
           <button type="button" className={control} onClick={() => setZoom(100)}>Reset zoom</button>
         </div>
       </div>
-      {cutout && slider ? (
+      {cutout && allowSlider && slider ? (
         <div>
           <div className="max-h-72 overflow-auto rounded-xl border border-border bg-muted/60 p-2" tabIndex={zoom > 100 ? 0 : undefined} aria-label="Before and after preview">
-            <div className="relative mx-auto overflow-hidden rounded-sm" style={{ ...dimensions, ...resultBackground }}>
+            <div className="relative mx-auto overflow-hidden rounded-sm" style={{ ...dimensions(width / height), ...resultBackground }}>
               {picture(cutout, "Background removed")}
               <div className="absolute inset-0" style={{ ...checkerboard, clipPath: `inset(0 ${100 - split}% 0 0)` }}>
                 {picture(original, "Original image")}
@@ -91,8 +93,8 @@ export function Comparison({ original, cutout, width, height, color, background 
         </div>
       ) : (
         <div className={`grid gap-4 ${cutout ? "sm:grid-cols-2" : ""}`}>
-          {preview("Original image", original, checkerboard)}
-          {cutout && preview("Background removed", cutout, resultBackground)}
+          {preview("Original image", original, checkerboard, width / height)}
+          {cutout && preview(outputLabel, cutout, resultBackground, outputWidth / outputHeight)}
         </div>
       )}
     </section>

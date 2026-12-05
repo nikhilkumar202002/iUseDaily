@@ -3,6 +3,7 @@ import { categories, tools, type ToolCategory } from "../config/tools";
 export type CategoryFilter = ToolCategory | "all";
 
 const keywords: Record<string, string> = {
+  "product-image-studio": "bulk batch ecommerce product photo resizer editor optimizer SKU rename watermark shopify amazon woocommerce",
   "image-background-remover": "remove white background cutout transparent png maker foreground photo product portrait",
   "image-compress": "compress images shrink photo reduce file size jpg jpeg png webp",
   "image-resize": "resize images photo dimensions jpg jpeg png webp",

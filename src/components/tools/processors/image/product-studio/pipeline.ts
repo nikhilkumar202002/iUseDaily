@@ -220,7 +220,8 @@ export async function processStudioImage(request: StudioRequest, report: (progre
     && (config.background === "transparent" || request.format === "jpeg") && !config.targetKiB;
 
   report({ text: copyOriginal ? "Keeping the original image bytes…" : "Decoding and orienting image…" });
-  if (copyOriginal) return { blob: request.source, thumbnail: request.thumbnail, width: request.width, height: request.height, format: config.format, aiApplied: false };
+  if (copyOriginal && Math.max(request.width, request.height) <= studioLimits.outputEdge
+    && request.width * request.height <= studioLimits.outputPixels) return { blob: request.source, thumbnail: request.thumbnail, width: request.width, height: request.height, format: config.format, aiApplied: false };
 
   return decode(request.source, async (decoded, sourceWidth, sourceHeight) => {
     if (sourceWidth !== request.width || sourceHeight !== request.height) throw new Error("The browser decoded inconsistent image dimensions.");
