@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getContactEmail, indiaLocale, site } from "../config/site";
+import { indiaLocale, site } from "../config/site";
 import { tools, type Tool } from "../config/tools";
 
 type Region = typeof indiaLocale;
@@ -46,7 +46,6 @@ export function StructuredData({ data }: { data: object }) {
 }
 
 export function SiteStructuredData() {
-  const email = getContactEmail();
   return <StructuredData data={{
     "@context": "https://schema.org",
     "@graph": [
@@ -56,7 +55,7 @@ export function SiteStructuredData() {
         name: site.name,
         url: absoluteUrl("/"),
         logo: absoluteUrl("/favicon.png"),
-        ...(email && { email }),
+        email: site.contactEmail,
       },
       {
         "@type": "WebSite",

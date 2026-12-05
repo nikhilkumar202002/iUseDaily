@@ -1,4 +1,5 @@
 const defaultOrigin = "https://iusedaily.app";
+const contactEmail = getContactEmail() ?? "app.iusedaily@gmail.com";
 
 function siteOrigin(value?: string) {
   const url = new URL(value || defaultOrigin);
@@ -13,6 +14,8 @@ export const site = {
   name: "iUseDaily",
   language: "en",
   origin: siteOrigin(process.env.IUSEDAILY_SITE_URL),
+  contactEmail,
+  contactEmailHref: `mailto:${encodeURIComponent(contactEmail).replace("%40", "@")}`,
   description: "Free online tools for PDFs, images, text, calculations, and everyday tasks. Open a tool and get to work in your browser.",
 };
 
