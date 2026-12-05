@@ -1,283 +1,176 @@
+import type { PDFDocument } from "pdf-lib";
 import type { ProcessingResult } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
+import { encodeCanvas, withDecodedImage, type InspectedImage } from "./image-input";
 
-export type PageSizeOption = "a4" | "letter" | "fit";
-export type PageOrientationOption = "portrait" | "landscape" | "auto";
-export type ImageFitOption = "contain" | "cover";
-export type MarginOption = "none" | "small" | "custom";
-
-export interface ImageToPdfOptions {
-  pageSize: PageSizeOption;
-  orientation: PageOrientationOption;
-  fit: ImageFitOption;
-  margin: MarginOption;
-  customMarginPt?: number;
-  outputFilename?: string;
-  onProgress?: (percent: number, stepMessage: string) => void;
-}
-
-// Standard dimensions in points (72 DPI)
-const PAGE_DIMENSIONS = {
-  a4: { width: 595.28, height: 841.89 },
-  letter: { width: 612.0, height: 792.0 },
+const mmToPoints = (mm: number) => mm * 72 / 25.4;
+const pageDimensions = {
+  a4: [mmToPoints(210), mmToPoints(297)],
+  a3: [mmToPoints(297), mmToPoints(420)],
+  a5: [mmToPoints(148), mmToPoints(210)],
+  letter: [612, 792],
+  legal: [612, 1008],
 };
 
-/**
- * Decode and convert an image file to a PNG buffer using browser HTMLCanvasElement.
- * Used for WebP or non-standard JPEG/PNG streams.
- */
-async function decodeAndConvertToPng(
-  file: File
-): Promise<{ bytes: Uint8Array; width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
+export const imagePdfMargins = { none: 0, small: 5, medium: 10, large: 20 };
+export const imagePdfQuality = {
+  high: { edge: 3200, jpeg: 0.9 },
+  medium: { edge: 2200, jpeg: 0.78 },
+  low: { edge: 1400, jpeg: 0.6 },
+};
+export const defaultImagePdfFilename = "iusedaily-images.pdf";
 
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext("2d");
+export type ImageToPdfOptions = {
+  pageSize: keyof typeof pageDimensions | "original";
+  orientation: "portrait" | "landscape" | "auto";
+  fit: "contain" | "cover" | "original";
+  margin: keyof typeof imagePdfMargins;
+  quality: keyof typeof imagePdfQuality | "original";
+  outputFilename: string;
+  onProgress?: (percent: number, message: string) => void;
+};
 
-      if (!ctx) {
-        reject(new Error("Failed to initialize canvas context for image decoding."));
-        return;
-      }
+export type ImagePdfPage = Pick<InspectedImage, "file" | "format" | "width" | "height" | "normalize"> & {
+  rotation: number;
+};
 
-      // Fill white background for transparent images
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
+export function sanitizePdfFilename(value: string) {
+  const safe = value.normalize("NFC").replace(/[<>:"/\\|?*\p{Cc}\p{Cf}]/gu, "-").trim();
+  let base = safe.replace(/[. ]+$/g, "").replace(/(?:\s*\.pdf)+$/i, "").replace(/^[. ]+|[. ]+$/g, "");
+  if (!base) return defaultImagePdfFilename;
+  base = Array.from(base).slice(0, 60).join("").replace(/[. ]+$/g, "");
+  if (/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(base)) base = `_${base}`;
+  return `${base}.pdf`;
+}
 
-      canvas.toBlob(
-        async (blob) => {
-          if (!blob) {
-            reject(new Error(`Failed to encode image "${file.name}" to PNG.`));
-            return;
+export function getPageLayout(image: Pick<ImagePdfPage, "width" | "height" | "rotation">, options: ImageToPdfOptions) {
+  const { rotation } = image;
+  const sideways = rotation % 180 !== 0;
+  const imageWidth = sideways ? image.height : image.width;
+  const imageHeight = sideways ? image.width : image.height;
+  const margin = mmToPoints(imagePdfMargins[options.margin]);
+  const original = options.pageSize === "original";
+  const [baseWidth, baseHeight] = options.pageSize === "original"
+    ? [imageWidth + margin * 2, imageHeight + margin * 2]
+    : pageDimensions[options.pageSize];
+  const landscape = options.orientation === "auto" ? imageWidth > imageHeight : options.orientation === "landscape";
+  const shortEdge = Math.min(baseWidth, baseHeight);
+  const longEdge = Math.max(baseWidth, baseHeight);
+  const width = (original && options.orientation === "auto") ? baseWidth : landscape ? longEdge : shortEdge;
+  const height = (original && options.orientation === "auto") ? baseHeight : landscape ? shortEdge : longEdge;
+
+  const availableWidth = width - margin * 2;
+  const availableHeight = height - margin * 2;
+  const scales = [availableWidth / imageWidth, availableHeight / imageHeight];
+  const scale = options.fit === "cover"
+    ? Math.max(...scales)
+    : Math.min(...scales, options.fit === "original" ? 1 : Infinity);
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+  const left = (width - imageWidth * scale) / 2;
+  const bottom = (height - imageHeight * scale) / 2;
+
+  // PDF rotates around the image's lower-left corner, counterclockwise.
+  const x = left + (rotation === 180 ? drawWidth : rotation === 270 ? drawHeight : 0);
+  const y = bottom + (rotation === 90 ? drawWidth : rotation === 180 ? drawHeight : 0);
+  return { width, height, margin, availableWidth, availableHeight, drawWidth, drawHeight, x, y };
+}
+
+async function encodeForPdf(image: ImagePdfPage, quality: ImageToPdfOptions["quality"]) {
+  return withDecodedImage(image.file, image.format, async (decoded) => {
+    const preset = quality === "original" ? undefined : imagePdfQuality[quality];
+    const scale = preset ? Math.min(1, preset.edge / Math.max(image.width, image.height)) : 1;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    try {
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("The browser could not prepare the image.");
+      context.imageSmoothingQuality = "high";
+      context.drawImage(decoded, 0, 0, canvas.width, canvas.height);
+
+      // Preserve alpha. Opaque images can use JPEG in the smaller quality modes.
+      let jpeg = Boolean(preset && image.format === "jpeg");
+      if (preset && !jpeg) {
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        jpeg = true;
+        for (let alpha = 3; alpha < data.length; alpha += 4) {
+          if (data[alpha] !== 255) {
+            jpeg = false;
+            break;
           }
-          const arrayBuffer = await blob.arrayBuffer();
-          // Clear canvas memory
-          canvas.width = 0;
-          canvas.height = 0;
-          resolve({
-            bytes: new Uint8Array(arrayBuffer),
-            width: img.naturalWidth,
-            height: img.naturalHeight,
-          });
-        },
-        "image/png"
-      );
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error(`Failed to decode image file "${file.name}". It may be corrupted or unsupported.`));
-    };
-
-    img.src = url;
+        }
+      }
+      return await encodeCanvas(canvas, jpeg ? "image/jpeg" : "image/png", preset?.jpeg);
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
   });
 }
 
-/**
- * Extract image dimensions and preview URL in browser
- */
-export async function inspectImageFile(
-  file: File
-): Promise<{ width: number; height: number; previewUrl: string }> {
-  return new Promise((resolve, reject) => {
-    const previewUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      resolve({
-        width: img.naturalWidth,
-        height: img.naturalHeight,
-        previewUrl,
-      });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(previewUrl);
-      reject(new Error(`Unable to load image "${file.name}".`));
-    };
-    img.src = previewUrl;
-  });
+async function embedImage(doc: PDFDocument, image: ImagePdfPage, quality: ImageToPdfOptions["quality"]) {
+  if (quality === "original" && !image.normalize && image.format !== "webp") {
+    const bytes = await image.file.arrayBuffer();
+    try {
+      return image.format === "jpeg" ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
+    } catch {
+      // A browser-decodable image can still be incompatible with the PDF embedder.
+    }
+  }
+
+  const encoded = await encodeForPdf(image, quality);
+  const bytes = await encoded.arrayBuffer();
+  return encoded.type === "image/jpeg" ? doc.embedJpg(bytes) : doc.embedPng(bytes);
 }
 
-/**
- * Converts multiple image files into a single unified PDF document.
- */
 export async function convertImagesToPdf(
-  files: File[],
-  options: ImageToPdfOptions
+  images: ImagePdfPage[],
+  options: ImageToPdfOptions,
 ): Promise<ProcessingResult> {
-  if (files.length === 0) {
-    throw new Error("Please upload at least one image file.");
+  if (images.length === 0) throw new Error("Add at least one image.");
+  const { onProgress } = options;
+  onProgress?.(0, "Loading the PDF converter…");
+  const { PDFDocument, rgb, degrees, pushGraphicsState, rectangle, clip, endPath, popGraphicsState } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  onProgress?.(5, "PDF converter ready.");
+
+  for (const [index, image] of images.entries()) {
+    // Yield so completed-page progress can paint between CPU-heavy embeds.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    try {
+      const embedded = await embedImage(doc, image, options.quality);
+      await embedded.embed();
+      const layout = getPageLayout(image, options);
+      const page = doc.addPage([layout.width, layout.height]);
+      page.drawRectangle({ x: 0, y: 0, width: layout.width, height: layout.height, color: rgb(1, 1, 1) });
+      if (options.fit === "cover") {
+        page.pushOperators(pushGraphicsState(), rectangle(layout.margin, layout.margin, layout.availableWidth, layout.availableHeight), clip(), endPath());
+      }
+      page.drawImage(embedded, {
+        x: layout.x,
+        y: layout.y,
+        width: layout.drawWidth,
+        height: layout.drawHeight,
+        rotate: degrees(-image.rotation),
+      });
+      if (options.fit === "cover") page.pushOperators(popGraphicsState());
+    } catch {
+      throw new Error(`Could not add “${image.file.name}” to the PDF. Try a lower quality setting or remove the image and try again.`);
+    }
+    onProgress?.(5 + Math.round((index + 1) / images.length * 85), `Added ${index + 1} of ${images.length} images.`);
   }
 
-  const {
-    pageSize,
-    orientation,
-    fit,
-    margin,
-    customMarginPt = 36,
-    outputFilename,
-    onProgress,
-  } = options;
-
-  onProgress?.(5, "Initializing PDF document...");
-  const { PDFDocument, rgb } = await import("pdf-lib");
-  const pdfDoc = await PDFDocument.create();
-
-  // Determine margin in points
-  const marginPt =
-    margin === "none" ? 0 : margin === "small" ? 18 : Math.max(0, customMarginPt);
-
-  const total = files.length;
-
-  for (let i = 0; i < total; i++) {
-    const file = files[i];
-    const percent = Math.round(10 + ((i + 1) / total) * 75);
-    onProgress?.(percent, `Embedding image ${i + 1} of ${total}: ${file.name}...`);
-
-    let embeddedImage;
-    let imgWidth = 0;
-    let imgHeight = 0;
-
-    const fileExt = file.name.split(".").pop()?.toLowerCase();
-    const isJpg = fileExt === "jpg" || fileExt === "jpeg" || file.type === "image/jpeg";
-    const isPng = fileExt === "png" || file.type === "image/png";
-
-    if (isJpg) {
-      try {
-        const bytes = await file.arrayBuffer();
-        embeddedImage = await pdfDoc.embedJpg(bytes);
-        imgWidth = embeddedImage.width;
-        imgHeight = embeddedImage.height;
-      } catch {
-        // Fall back to canvas conversion if JPEG contains unsupported color profiles (e.g. CMYK)
-        const converted = await decodeAndConvertToPng(file);
-        embeddedImage = await pdfDoc.embedPng(converted.bytes);
-        imgWidth = converted.width;
-        imgHeight = converted.height;
-      }
-    } else if (isPng) {
-      try {
-        const bytes = await file.arrayBuffer();
-        embeddedImage = await pdfDoc.embedPng(bytes);
-        imgWidth = embeddedImage.width;
-        imgHeight = embeddedImage.height;
-      } catch {
-        const converted = await decodeAndConvertToPng(file);
-        embeddedImage = await pdfDoc.embedPng(converted.bytes);
-        imgWidth = converted.width;
-        imgHeight = converted.height;
-      }
-    } else {
-      // WebP or any other browser-decodable format
-      const converted = await decodeAndConvertToPng(file);
-      embeddedImage = await pdfDoc.embedPng(converted.bytes);
-      imgWidth = converted.width;
-      imgHeight = converted.height;
-    }
-
-    // Determine target page width and height
-    let targetPageWidth = 0;
-    let targetPageHeight = 0;
-
-    if (pageSize === "fit") {
-      targetPageWidth = imgWidth + marginPt * 2;
-      targetPageHeight = imgHeight + marginPt * 2;
-    } else {
-      const baseDim = PAGE_DIMENSIONS[pageSize];
-      const isImageLandscape = imgWidth > imgHeight;
-
-      let isLandscape = false;
-      if (orientation === "landscape") {
-        isLandscape = true;
-      } else if (orientation === "portrait") {
-        isLandscape = false;
-      } else {
-        // Auto
-        isLandscape = isImageLandscape;
-      }
-
-      targetPageWidth = isLandscape
-        ? Math.max(baseDim.width, baseDim.height)
-        : Math.min(baseDim.width, baseDim.height);
-      targetPageHeight = isLandscape
-        ? Math.min(baseDim.width, baseDim.height)
-        : Math.max(baseDim.width, baseDim.height);
-    }
-
-    const page = pdfDoc.addPage([targetPageWidth, targetPageHeight]);
-
-    // Draw white background
-    page.drawRectangle({
-      x: 0,
-      y: 0,
-      width: targetPageWidth,
-      height: targetPageHeight,
-      color: rgb(1, 1, 1),
-    });
-
-    // Compute drawing dimensions and position
-    const availWidth = Math.max(1, targetPageWidth - marginPt * 2);
-    const availHeight = Math.max(1, targetPageHeight - marginPt * 2);
-
-    let drawWidth = 0;
-    let drawHeight = 0;
-
-    if (pageSize === "fit" || (imgWidth <= availWidth && imgHeight <= availHeight && fit === "contain")) {
-      // Direct fit without stretching
-      const scale = Math.min(availWidth / imgWidth, availHeight / imgHeight);
-      drawWidth = imgWidth * scale;
-      drawHeight = imgHeight * scale;
-    } else if (fit === "contain") {
-      const scale = Math.min(availWidth / imgWidth, availHeight / imgHeight);
-      drawWidth = imgWidth * scale;
-      drawHeight = imgHeight * scale;
-    } else {
-      // cover
-      const scale = Math.max(availWidth / imgWidth, availHeight / imgHeight);
-      drawWidth = imgWidth * scale;
-      drawHeight = imgHeight * scale;
-    }
-
-    const x = marginPt + (availWidth - drawWidth) / 2;
-    const y = marginPt + (availHeight - drawHeight) / 2;
-
-    page.drawImage(embeddedImage, {
-      x,
-      y,
-      width: drawWidth,
-      height: drawHeight,
-    });
-  }
-
-  onProgress?.(90, "Finalizing and encoding PDF document...");
-  const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([pdfBytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
-  const downloadUrl = URL.createObjectURL(blob);
-
-  const rawBase = outputFilename?.trim() || "images-converted";
-  const baseName = rawBase.replace(/\.pdf$/i, "");
-  const finalName = `${baseName}.pdf`;
-
-  onProgress?.(100, "Done!");
-
+  onProgress?.(95, "Saving the PDF…");
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const bytes = await doc.save();
+  const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
+  onProgress?.(100, "PDF ready.");
   return {
-    fileName: finalName,
+    fileName: sanitizePdfFilename(options.outputFilename),
     fileSize: blob.size,
     formattedSize: formatBytes(blob.size),
-    downloadUrl,
-    itemCount: files.length,
-    pageCount: total,
-    meta: {
-      pageSize,
-      orientation,
-      fit,
-      margin,
-      totalPages: total,
-    },
+    downloadUrl: URL.createObjectURL(blob),
+    itemCount: images.length,
+    pageCount: doc.getPageCount(),
   };
 }

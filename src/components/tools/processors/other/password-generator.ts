@@ -1,9 +1,4 @@
-/**
- * Password Generator Processor Module
- *
- * Implements cryptographically secure, unbiased random password generation,
- * character exclusion rules, Fisher-Yates secure shuffle, and entropy calculation.
- */
+
 
 export interface PasswordOptions {
   length: number;

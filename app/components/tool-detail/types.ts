@@ -47,6 +47,7 @@ export type ProcessingStatus = "idle" | "uploading" | "processing" | "success" |
 export interface ToolMetadata {
   id: string;
   name: string;
+  heading?: string;
   description: string;
   category: ToolCategory;
   categoryHref: string;

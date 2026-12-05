@@ -14,12 +14,14 @@ interface ToolPageLayoutProps {
   tool: ToolMetadata;
   workspaceContent: React.ReactNode;
   sidebarContent?: React.ReactNode;
+  resultContent?: React.ReactNode;
 }
 
 export function ToolPageLayout({
   tool,
   workspaceContent,
   sidebarContent,
+  resultContent,
 }: ToolPageLayoutProps) {
   const category = categories.find(({ id }) => id === tool.category);
 
@@ -38,7 +40,7 @@ export function ToolPageLayout({
         {/* Tool Header */}
         <ToolPageHeader
           icon={tool.icon}
-          name={tool.name}
+          name={tool.heading ?? tool.name}
           description={tool.description}
           badge={tool.badge}
         />
@@ -47,6 +49,7 @@ export function ToolPageLayout({
         <ToolWorkspace sidebar={sidebarContent}>
           {workspaceContent}
         </ToolWorkspace>
+        {resultContent && <div className="mt-6" data-clarity-mask="True">{resultContent}</div>}
 
         {/* Tool Information & Instructions */}
         <ToolInstructions

@@ -16,6 +16,9 @@ export interface FileUploadProps {
   supportingText?: string;
   acceptedTypesLabel?: string;
   className?: string;
+  compact?: boolean;
+  validateSelection?: boolean;
+  browseLabel?: string;
 }
 
 export function FileUpload({
@@ -31,6 +34,9 @@ export function FileUpload({
   supportingText = "or browse files from your device",
   acceptedTypesLabel,
   className = "",
+  compact = false,
+  validateSelection = true,
+  browseLabel,
 }: FileUploadProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -42,6 +48,7 @@ export function FileUpload({
     setErrorMessage(null);
     const valid: File[] = [];
     const incoming = Array.from(incomingList);
+    if (!validateSelection) return incoming;
     const maxBytes = maxSizeMB * 1024 * 1024;
 
     // Check maximum files limit
@@ -163,10 +170,10 @@ export function FileUpload({
           type="button"
           disabled={blocked}
           onClick={() => fileInputRef.current?.click()}
-          aria-label={multiple ? "Browse files" : "Browse for a file"}
+          aria-label={browseLabel ?? (multiple ? "Browse files" : "Browse for a file")}
           aria-describedby={detailsId}
           aria-busy={isReading}
-          className={`group relative flex min-h-[300px] w-full flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-12 ${
+          className={`group relative flex w-full flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${compact ? "min-h-40 p-4" : "min-h-[300px] p-8 sm:p-12"} ${
             disabled
               ? "cursor-not-allowed bg-muted/20 opacity-50"
               : isReading
@@ -176,7 +183,7 @@ export function FileUpload({
               : "cursor-pointer bg-card/50 hover:bg-muted/30"
           }`}
         >
-          <span className="grid size-14 place-items-center rounded-2xl bg-surface-blue text-primary shadow-sm dark:text-blue-300">
+          <span className={`grid place-items-center rounded-2xl bg-surface-blue text-primary shadow-sm dark:text-blue-300 ${compact ? "size-10" : "size-14"}`}>
             {isReading ? <Loader2 aria-hidden="true" className="size-7 motion-safe:animate-spin" /> :
               <UploadCloud aria-hidden="true" className="size-7" />}
           </span>
@@ -189,7 +196,7 @@ export function FileUpload({
           {!isReading && (
             <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-xs font-semibold text-white">
               <FolderOpen aria-hidden="true" className="size-4" />
-              Browse Files
+              {browseLabel ?? "Browse Files"}
             </span>
           )}
           <span id={detailsId} className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] text-muted-foreground">

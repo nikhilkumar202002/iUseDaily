@@ -21,6 +21,7 @@ export interface ResultPanelProps {
   subtitle?: string;
   downloadLabel?: string;
   resetLabel?: string;
+  previewLabel?: string;
 }
 
 export function ResultPanel({
@@ -30,6 +31,7 @@ export function ResultPanel({
   subtitle = "Your file has been successfully processed.",
   downloadLabel = "Download File",
   resetLabel = "Start over",
+  previewLabel,
 }: ResultPanelProps) {
   const [copied, setCopied] = useState(false);
 
@@ -134,10 +136,10 @@ export function ResultPanel({
               </div>
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
+                <p className="wrap-anywhere text-sm font-semibold text-foreground">
                   {result.fileName}
                 </p>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span>{result.formattedSize}</span>
                   {result.pageCount !== undefined && (
                     <>
@@ -214,6 +216,18 @@ export function ResultPanel({
             <Download className="h-4 w-4" />
             <span>{downloadLabel}</span>
           </button>
+        )}
+
+        {previewLabel && result.downloadUrl && (
+          <a
+            href={result.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-semibold text-foreground hover:bg-muted sm:w-auto"
+          >
+            <FileText aria-hidden="true" className="size-4" />
+            {previewLabel}
+          </a>
         )}
 
         {result.textOutput && (
