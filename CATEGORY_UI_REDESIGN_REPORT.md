@@ -33,6 +33,18 @@ The five redesigned pages load no AdSense script, ad containers or placeholders.
 - Verified all 31 directory tool links and all displayed guide links returned HTTP 200. Confirmed each category had one H1, five FAQ disclosures in the prerendered HTML, one canonical URL, an Open Graph URL, one breadcrumb schema and no noindex directive.
 - `pnpm lint`, `pnpm test` and `pnpm build:cloudflare` passed. The test command executed 40 processor assertions and 33 Node tests. Local Wrangler smoke verified 59 public routes and discovery metadata.
 
+## Mobile performance
+
+One cold Lighthouse 13.7.0 mobile run per route against the Cloudflare export served by local Wrangler. These are local lab measurements.
+
+| Category | Performance | Accessibility | Best Practices | SEO | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PDF | 100 | 100 | 100 | 100 | 0.91 s | 4.0 ms | 0 |
+| Image | 100 | 100 | 100 | 100 | 0.91 s | 4.0 ms | 0 |
+| Text | 100 | 100 | 100 | 100 | 0.91 s | 3.5 ms | 0 |
+| Calculators | 100 | 100 | 100 | 100 | 0.91 s | 4.5 ms | 0 |
+| Everyday | 100 | 100 | 100 | 100 | 0.91 s | 2.5 ms | 0 |
+
 ## Files changed
 
 - `app/(marketing)/categories/[slug]/page.tsx` resolves the five routes and supplies static metadata.
