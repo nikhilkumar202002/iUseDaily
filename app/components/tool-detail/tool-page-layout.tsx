@@ -65,6 +65,7 @@ export function ToolPageLayout({
         {/* Related Tools */}
         <RelatedTools
           currentToolId={tool.id}
+          selectedTools={tool.relatedTools}
           category={tool.category}
           limit={4}
         />

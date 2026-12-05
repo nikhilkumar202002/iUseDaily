@@ -7,12 +7,14 @@ import { tools, type Tool, type ToolCategory } from "@/app/config/tools";
 
 interface RelatedToolsProps {
   currentToolId: string;
+  selectedTools?: Tool[];
   category: ToolCategory;
   limit?: number;
 }
 
 export function RelatedTools({
   currentToolId,
+  selectedTools,
   category,
   limit = 4,
 }: RelatedToolsProps) {
@@ -22,7 +24,7 @@ export function RelatedTools({
     .slice(0, limit);
 
   // Fallback to other popular tools if category has fewer than limit
-  const finalTools: Tool[] =
+  const finalTools: Tool[] = selectedTools ?? (
     relatedList.length >= limit
       ? relatedList
       : [
@@ -32,7 +34,7 @@ export function RelatedTools({
               t.id !== currentToolId &&
               !relatedList.some((r) => r.id === t.id)
           ),
-        ].slice(0, limit);
+        ].slice(0, limit));
 
   if (finalTools.length === 0) return null;
 

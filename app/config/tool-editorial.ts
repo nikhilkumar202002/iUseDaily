@@ -36,6 +36,10 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     example: "Set an opening password on an authorized unencrypted copy and choose AES-256 when the destination reader supports it. Open the downloaded PDF to verify the password prompt and keep the original separately.",
     limitation: "Legacy RC4 is for compatibility and is weaker than AES-256. PDF reader support for permissions varies. Share opening passwords through a separate approved channel.",
   },
+  "/tools/image/background-remover": {
+    example: "For a product listing, photograph a shoe against a plain background with room around the edges. Remove the background, zoom in around the laces and download the transparent PNG to place it over the listing design. Choose white if the marketplace requires an opaque background.",
+    limitation: "The first run downloads model and runtime assets. Compatible browsers preserve image dimensions within the displayed upload limits. The model can miss or soften fine details in hair, fur and transparent materials.",
+  },
   "/tools/image/compress": {
     example: "For a photo, start with a modest JPEG or WebP quality setting and compare the result at full size. Increase quality if faces or letters look smeared. If the destination accepts transparent images, choose PNG or WebP where appropriate.",
     limitation: "Quality controls affect lossy encoders, while PNG uses lossless encoding. Output size depends on image content, dimensions and browser support.",
