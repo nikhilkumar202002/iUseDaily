@@ -50,32 +50,32 @@ Findings at the start of this pass (working tree clean, branch `main`, HEAD `44b
 
 ### Phase 3 — Excel & CSV Data Cleaner
 - [x] Import, profiling, cleaning, transforms, compare, history, presets, export — pre-existing, reviewed
-- [ ] Row-level validation summary
-- [ ] Built-in cleaning recipes
-- [ ] Tests for new behaviour
+- [x] Row-level validation summary
+- [x] Built-in cleaning recipes
+- [x] Tests for new behaviour
 
 ### Phase 4 — Business Document Generator
 - [x] Schemas, BigInt calculation engine, templates, multipage PDF, drafts, JSON — pre-existing, reviewed
-- [ ] Multi-column item table on wide pages
-- [ ] Numbering disclaimer
-- [ ] Tests updated
+- [x] Multi-column item table on wide pages
+- [x] Numbering disclaimer
+- [x] Tests updated
 
 ### Phase 5 — Barcode & Label Studio
 - [x] Encoders, validation, label layout, sheets, PDF/PNG/SVG/ZIP — pre-existing, reviewed
-- [ ] Unused-position summary
-- [ ] Duplicate SKU/value warnings
-- [ ] XLSX sample template
-- [ ] Independent decoder tests
+- [x] Unused-position summary
+- [x] Duplicate SKU/value warnings
+- [x] XLSX sample template
+- [x] Independent decoder tests
 
 ### Phase 6 — Platform integration
 - [x] Registry, routes, search keywords, sitemap, structured data — pre-existing, reviewed
-- [ ] Expanded category content
-- [ ] Privacy, cookie and disclaimer factual updates
+- [x] Expanded category content
+- [x] Privacy, cookie and disclaimer factual updates
 
 ### Phase 7 — QA
-- [ ] Lint, typecheck, tests
-- [ ] `pnpm build:cloudflare`
-- [ ] Static export route checks, sitemap, AdSense/ads.txt checks
-- [ ] Bundle isolation check
-- [ ] Browser checks against static export
-- [ ] Reports
+- [x] Lint, typecheck, tests
+- [x] `pnpm build:cloudflare`
+- [x] Static export route checks, sitemap, AdSense/ads.txt checks
+- [x] Bundle isolation check
+- [x] Browser checks against static export (Chrome; physical printing, Safari/Firefox and real devices outstanding)
+- [x] Reports
