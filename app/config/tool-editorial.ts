@@ -4,6 +4,10 @@ type ToolEditorial = {
 };
 
 export const toolEditorial: Record<string, ToolEditorial> = {
+  "/tools/data/excel-csv-cleaner": {
+    example: "Import a product list, select the SKU column and preview duplicate removal. Export XLSX to preserve identifiers such as 00123 as text.",
+    limitation: "Select one worksheet to clean and export. CSV and TSV contain plain text. Check date formats and ambiguous comparison keys before using the result.",
+  },
   "/tools/pdf/merge": {
     example: "For a submission with a one-page cover, eight-page report and two-page appendix, arrange the three files in that order. The combined PDF should contain 11 pages, with the appendix starting on page 10. Optional bookmarks point to the first page of each source.",
     limitation: "Supply readable, unencrypted PDFs. The tool copies pages. Open the download and verify any links, forms and accessibility features that you need.",

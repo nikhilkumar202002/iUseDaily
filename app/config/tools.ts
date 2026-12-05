@@ -1,6 +1,8 @@
 
 import {
   FileText,
+  Table2,
+  BriefcaseBusiness,
   FileImage,
   Type,
   Calculator,
@@ -39,7 +41,9 @@ export type ToolCategory =
   | "Image"
   | "Text"
   | "Calculators"
-  | "Other";
+  | "Other"
+  | "Data"
+  | "Business";
 
 export interface Tool {
   id: string;
@@ -90,9 +94,16 @@ export const categories = [
     name: "Everyday Utilities",
     icon: QrCode,
   },
+  { id: "Data", href: "/categories/data", name: "Data Tools", icon: Table2 },
+  { id: "Business", href: "/categories/business", name: "Business Tools", icon: BriefcaseBusiness },
 ] as const;
 
 export const tools: Tool[] = [
+  {
+    id: "excel-csv-cleaner", name: "Excel & CSV Data Cleaner", category: "Data", icon: Table2,
+    href: "/tools/data/excel-csv-cleaner",
+    description: "Clean spreadsheets, remove duplicates, validate records and transform Excel or CSV data directly in your browser.",
+  },
   // PDF TOOLS
   {
     id: "pdf-merge",

@@ -1,3 +1,4 @@
+import { expansionContent, expansionThemes } from "@/app/config/expansion-categories";
 import {
   BookOpen, BriefcaseBusiness, Camera, CodeXml, FileCheck, FileText, GraduationCap,
   Image, LayoutGrid, PencilLine, ScanLine, ShoppingBag, Wallet, Wrench, Calculator,
@@ -6,6 +7,7 @@ import {
 import type { ToolCategory } from "./tools";
 
 const categoryThemes = {
+  ...expansionThemes,
   PDF: { accent: "#DC2626", tint: "#FEF2F2", ink: "#B91C1C", line: "#FECACA", darkTint: "#29181E", darkInk: "#FCA5A5", darkLine: "#5D3039", icon: FileText },
   Image: { accent: "#2563EB", tint: "#EFF6FF", ink: "#1D4ED8", line: "#BFDBFE", darkTint: "#152339", darkInk: "#93C5FD", darkLine: "#344D74", icon: Image },
   Text: { accent: "#7C3AED", tint: "#F5F3FF", ink: "#6D28D9", line: "#DDD6FE", darkTint: "#241D39", darkInk: "#C4B5FD", darkLine: "#4C3A70", icon: Type },
@@ -28,6 +30,7 @@ type CategoryContent = {
 };
 
 export const categoryContent = {
+  ...expansionContent,
   PDF: {
     title: "Free Online PDF Tools",
     eyebrow: "Your digital PDF toolkit",

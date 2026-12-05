@@ -14,6 +14,8 @@ const categoryStyles = {
   Text: { summary: "Count, clean up, compare", color: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300" },
   Calculators: { summary: "Percentages, dates, more", color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300" },
   Other: { summary: "QR codes, passwords, time", color: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300" },
+  Data: { summary: "Clean and compare spreadsheets", color: "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300" },
+  Business: { summary: "Documents and product labels", color: "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300" },
   all: { summary: `Browse all ${tools.length} tools`, color: "bg-muted text-foreground" },
 } satisfies Record<ToolCategory | "all", { summary: string; color: string }>;
 

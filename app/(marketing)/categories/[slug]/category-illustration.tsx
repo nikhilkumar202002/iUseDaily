@@ -2,6 +2,20 @@ import type { ToolCategory } from "@/app/config/tools";
 
 export function CategoryIllustration({ category }: { category: ToolCategory }) {
   const art = {
+    Data: <>
+      <rect x="90" y="49" width="142" height="126" rx="14" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <rect x="105" y="65" width="112" height="20" rx="5" fill="var(--category-accent)" />
+      <path d="M105 106h112m-112 22h112m-112 22h112m-77-56v67m38-67v67" stroke="var(--category-line)" strokeWidth="2" />
+      <circle cx="222" cy="151" r="23" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <path d="m212 151 6 6 14-13" fill="none" stroke="var(--category-ink)" strokeWidth="3" strokeLinecap="round" />
+    </>,
+    Business: <>
+      <rect x="85" y="73" width="149" height="97" rx="15" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <path d="M135 73V58a8 8 0 0 1 8-8h33a8 8 0 0 1 8 8v15M85 114h149" fill="none" stroke="var(--category-accent)" strokeWidth="3" />
+      <rect x="144" y="104" width="31" height="22" rx="5" fill="var(--category-accent)" />
+      <rect x="196" y="133" width="56" height="44" rx="7" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <path d="M208 145v20m6-20v20m6-20v20m8-20v20m5-20v20m7-20v20" stroke="var(--category-ink)" strokeWidth="2" />
+    </>,
     PDF: (
       <>
         <rect x="132" y="52" width="104" height="126" rx="13" transform="rotate(12 184 115)" fill="var(--category-line)" />

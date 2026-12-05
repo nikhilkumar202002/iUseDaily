@@ -3,6 +3,9 @@ import { categories, tools, type ToolCategory } from "../config/tools";
 export type CategoryFilter = ToolCategory | "all";
 
 const keywords: Record<string, string> = {
+  "excel-csv-cleaner": "xlsx tsv spreadsheet remove duplicates compare worksheet validate records data import",
+  "document-generator": "invoice quotation estimate purchase order delivery note receipt proforma gst pdf",
+  "barcode-label-studio": "EAN UPC GS1 Code 128 Code 39 ITF QR stickers SKU gtin thermal bulk labels",
   "product-image-studio": "bulk batch ecommerce product photo resizer editor optimizer SKU rename watermark shopify amazon woocommerce",
   "image-background-remover": "remove white background cutout transparent png maker foreground photo product portrait",
   "image-compress": "compress images shrink photo reduce file size jpg jpeg png webp",
