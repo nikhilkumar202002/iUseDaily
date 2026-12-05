@@ -1,4 +1,5 @@
 import type { PDFFont, PDFPage } from "pdf-lib";
+import { readImageHeader } from "../image/raster-input";
 
 export const pointsPerMm = 72 / 25.4;
 export const paperSizes = { A4: [210, 297], A5: [148, 210], "US Letter": [215.9, 279.4] } as const;
@@ -82,5 +83,10 @@ export async function businessPdf(text = "", fontSource: FontSource = browserFon
 
 export function pdfBlob(bytes: Uint8Array) { return new Blob([Uint8Array.from(bytes)], { type: "application/pdf" }); }
 export function rasterBytes(data: string) {
-  return Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), (char) => char.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), (char) => char.charCodeAt(0));
+  const { width, height, format } = readImageHeader(bytes.buffer);
+  if (width > 560 || height > 280 || (format !== "png" && format !== "jpeg") || !data.startsWith(`data:image/${format};base64,`)) {
+    throw new Error("The saved image does not match supported branding dimensions or format.");
+  }
+  return bytes;
 }

@@ -4,6 +4,10 @@ type ToolEditorial = {
 };
 
 export const toolEditorial: Record<string, ToolEditorial> = {
+  "/tools/business/barcode-label-studio": {
+    example: "Map the SKU and barcode columns from an inventory sheet. Use Code 128 for a sample internal code, choose A4 and set the first available label slot. Print one sheet at actual size and scan a proof.",
+    limitation: "A valid check digit does not assign or confirm GTIN ownership. Scan results depend on the printer, media, dimensions and scanner. A shipping reference label serves internal workflows.",
+  },
   "/tools/business/document-generator": {
     example: "Create a quotation with a validity date, three items and a percentage discount. Review the individual amounts and total, then download the PDF and store a local editable copy.",
     limitation: "Confirm document numbering, tax rates, shipping treatment and required fields for your jurisdiction. Currency selection does not convert amounts. PDF font coverage focuses on Latin and Devanagari.",

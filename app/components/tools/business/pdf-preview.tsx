@@ -68,11 +68,11 @@ export function PdfPreview({ file }: { file: File }) {
 }
 
 function PdfFrame({ file }: { file: File }) {
-  const [url, setUrl] = useState("");
+  const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const next = URL.createObjectURL(file);
-    setUrl(next);
+    if (frame.current) frame.current.src = next;
     return () => URL.revokeObjectURL(next);
   }, [file]);
-  return url ? <iframe title="Full-screen PDF preview" className="min-h-0 w-full flex-1 rounded border" src={url} /> : null;
+  return <iframe ref={frame} title="Full-screen PDF preview" className="min-h-0 w-full flex-1 rounded border" />;
 }

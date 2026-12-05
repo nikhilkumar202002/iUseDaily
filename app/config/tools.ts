@@ -2,6 +2,7 @@
 import {
   FileText,
   Table2,
+  Barcode,
   BriefcaseBusiness,
   FileImage,
   Type,
@@ -100,14 +101,31 @@ export const categories = [
 
 export const tools: Tool[] = [
   {
+    id: "barcode-label-studio", name: "Smart Barcode & Label Studio", category: "Business", icon: Barcode,
+    href: "/tools/business/barcode-label-studio",
+    description: "Generate product barcodes, QR codes, price tags and printable labels individually or in bulk.",
+    seo: {
+      title: "Free Barcode Generator & Bulk Label Maker",
+      description: "Generate product barcodes, QR codes, SKU labels and price tags online. Import Excel data and create printable barcode label sheets in bulk.",
+    },
+  },
+  {
     id: "document-generator", name: "Instant Business Document Generator", category: "Business", icon: Receipt,
     href: "/tools/business/document-generator",
     description: "Create professional invoices, quotations, estimates, receipts and other business documents with instant PDF export.",
+    seo: {
+      title: "Free Invoice, Quotation & Business Document Generator",
+      description: "Create professional invoices, quotations, estimates, purchase orders and receipts online. Customize your branding and download ready-to-use PDFs.",
+    },
   },
   {
     id: "excel-csv-cleaner", name: "Excel & CSV Data Cleaner", category: "Data", icon: Table2,
     href: "/tools/data/excel-csv-cleaner",
     description: "Clean spreadsheets, remove duplicates, validate records and transform Excel or CSV data directly in your browser.",
+    seo: {
+      title: "Free Excel & CSV Data Cleaner Online",
+      description: "Remove duplicate records, clean spreadsheet data, validate emails and transform Excel or CSV files securely in your browser.",
+    },
   },
   // PDF TOOLS
   {

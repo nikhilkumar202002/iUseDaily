@@ -7,7 +7,12 @@ const text = z.string().max(160);
 const area = z.string().max(1600);
 const amount = z.string().regex(/^(?:\d{0,9}(?:\.\d{0,4})?)$/);
 const signedAmount = z.string().regex(/^-?(?:\d{0,6}(?:\.\d{0,4})?)$/);
-const iso = z.string().regex(/^(?:\d{4}-\d{2}-\d{2})?$/);
+const iso = z.string().refine((value) => {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+});
 const art = z.string().max(350_000).regex(/^(?:data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2})?$/);
 const discount = z.enum(["None", "Fixed", "Percent"]);
 export const companySchema = z.object({
