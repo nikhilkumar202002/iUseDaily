@@ -92,7 +92,7 @@ const removeDuplicatesMetadata: ToolMetadata = {
       icon: ArrowDownAZ,
     },
     {
-      title: "100% Private & In-Browser",
+      title: "Browser-Based Processing",
       description:
         "Deduplication executes entirely on your device with high-speed Set/Map indexing. Your text is never transmitted to any server.",
       icon: ShieldCheck,

@@ -91,7 +91,7 @@ const imageResizeMetadata: ToolMetadata = {
       icon: Maximize2,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "All resampling and scaling operations execute strictly inside your local browser memory. No photos are ever uploaded to cloud servers.",
       icon: ShieldCheck,

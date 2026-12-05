@@ -1,5 +1,9 @@
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: false
   sharp: false
   unrs-resolver: false
-  workerd: set this to true or false
+  workerd: false
+
+overrides:
+  cross-spawn@<7.1.1: 7.1.1
+  "@ts-morph/common>minimatch": 11.0.9

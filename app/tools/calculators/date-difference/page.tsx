@@ -89,7 +89,7 @@ const dateDifferenceMetadata: ToolMetadata = {
       icon: CheckCircle2,
     },
     {
-      title: "100% In-Browser & Private",
+      title: "Browser-Based Processing",
       description:
         "Computations execute entirely within your browser memory. No calendar events, dates, or personal data are ever uploaded.",
       icon: ShieldCheck,

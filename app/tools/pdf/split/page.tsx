@@ -76,7 +76,7 @@ const splitPdfMetadata: ToolMetadata = {
       icon: Layers,
     },
     {
-      title: "100% Client-Side Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your documents are parsed and divided entirely in your local browser sandbox via pdf-lib. No files ever leave your machine.",
       icon: CheckCircle2,

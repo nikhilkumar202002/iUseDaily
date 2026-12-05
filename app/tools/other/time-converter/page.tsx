@@ -91,7 +91,7 @@ const timeConverterMetadata: ToolMetadata = {
       icon: Briefcase,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "All timezone calculations run directly in your browser. No dates, schedules, or locations are ever sent to servers.",
       icon: CheckCircle2,

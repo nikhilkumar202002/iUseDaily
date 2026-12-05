@@ -96,7 +96,7 @@ const loremIpsumMetadata: ToolMetadata = {
       icon: Code2,
     },
     {
-      title: "100% In-Browser & Private",
+      title: "Browser-Based Processing",
       description:
         "Generates placeholder content locally using fast deterministic and pseudo-random algorithms. Zero external network calls.",
       icon: ShieldCheck,

@@ -91,7 +91,7 @@ const textCompareMetadata: ToolMetadata = {
       icon: FileCode,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "All text comparison executes locally inside your browser memory using Myers' algorithm. Zero data leaves your device.",
       icon: ShieldCheck,

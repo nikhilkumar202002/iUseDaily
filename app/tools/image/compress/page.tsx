@@ -73,7 +73,7 @@ const imageCompressMetadata: ToolMetadata = {
   ],
   features: [
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your photos and graphics are processed locally within your device browser memory. Nothing is ever sent to a remote server.",
       icon: ShieldCheck,

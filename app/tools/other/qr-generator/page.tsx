@@ -95,7 +95,7 @@ const qrGeneratorMetadata: ToolMetadata = {
       icon: Palette,
     },
     {
-      title: "100% In-Browser & Private",
+      title: "Browser-Based Processing",
       description:
         "All QR codes are synthesized locally inside your browser tab. Your passwords, Wi-Fi credentials, and contact details are never transmitted.",
       icon: ShieldCheck,

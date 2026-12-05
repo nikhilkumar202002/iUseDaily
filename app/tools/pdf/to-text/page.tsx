@@ -80,7 +80,7 @@ const pdfToTextMetadata: ToolMetadata = {
       icon: Type,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Text extraction executes locally inside your browser memory using pdfjs-dist. No files are uploaded to cloud servers.",
       icon: ShieldCheck,

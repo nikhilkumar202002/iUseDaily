@@ -66,7 +66,7 @@ const passwordCheckerMetadata: ToolMetadata = {
   ],
   features: [
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Password evaluation runs entirely in your browser's local memory. Zero network calls, zero logs, and zero telemetry.",
       icon: Lock,

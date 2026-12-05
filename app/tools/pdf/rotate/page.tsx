@@ -79,7 +79,7 @@ const rotatePdfMetadata: ToolMetadata = {
       icon: Layers,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "All page rotation runs client-side inside your local browser memory via pdf-lib. No documents are uploaded to cloud servers.",
       icon: ShieldCheck,

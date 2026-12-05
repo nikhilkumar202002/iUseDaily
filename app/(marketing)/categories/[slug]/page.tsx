@@ -7,7 +7,7 @@ import { categories, tools } from "@/app/config/tools";
 import { BreadcrumbStructuredData, pageMetadata, ToolCollectionStructuredData } from "@/app/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
-const toolCategories = categories.filter(({ id }) => id !== "all");
+const toolCategories = categories.filter((category) => category.id !== "all");
 
 export function generateStaticParams() {
   return toolCategories.map(({ href }) => ({ slug: href.split("/").at(-1)! }));

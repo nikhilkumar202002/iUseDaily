@@ -87,7 +87,7 @@ const imageCropMetadata: ToolMetadata = {
       icon: Crop,
     },
     {
-      title: "100% Client-Side Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your image is cropped strictly within your browser using the HTML5 Canvas API. No photos are ever uploaded or stored externally.",
       icon: ShieldCheck,

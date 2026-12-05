@@ -89,7 +89,7 @@ const discountCalculatorMetadata: ToolMetadata = {
       icon: DollarSign,
     },
     {
-      title: "100% In-Browser & Private",
+      title: "Browser-Based Processing",
       description:
         "All calculations execute locally in your browser. No financial data or prices are ever uploaded to any server.",
       icon: ShieldCheck,

@@ -42,7 +42,7 @@ try {
 
   const result = spawnSync(process.execPath, [require.resolve("next/dist/bin/next"), "build", "--webpack"], {
     cwd: staging,
-    env: { ...process.env, IUSEDAILY_STATIC_EXPORT: "true" },
+    env: { ...process.env, IUSEDAILY_STATIC_EXPORT: "true", IUSEDAILY_STATIC_TARGET: target },
     stdio: "inherit",
   });
   if (result.error) throw result.error;

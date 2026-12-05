@@ -90,7 +90,7 @@ const percentageCalculatorMetadata: ToolMetadata = {
       icon: Sliders,
     },
     {
-      title: "100% Private & Browser-Based",
+      title: "Browser-Based Processing",
       description:
         "All calculations execute instantly in your browser. No data is ever transmitted or stored on external servers.",
       icon: ShieldCheck,

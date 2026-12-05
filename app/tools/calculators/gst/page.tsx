@@ -87,7 +87,7 @@ const gstCalculatorMetadata: ToolMetadata = {
       icon: Percent,
     },
     {
-      title: "100% Private & In-Browser",
+      title: "Browser-Based Processing",
       description:
         "Calculations execute entirely inside your local browser tab. No prices, invoices, or financial data are ever stored or sent to a server.",
       icon: ShieldCheck,

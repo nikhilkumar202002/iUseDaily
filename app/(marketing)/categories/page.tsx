@@ -14,7 +14,7 @@ export default function CategoriesPage() {
       <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Tool categories</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{description}</p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {categories.filter(({ id }) => id !== "all").map(({ id, name, href, icon: Icon }) => (
+        {categories.filter((category) => category.id !== "all").map(({ id, name, href, icon: Icon }) => (
           <li key={id}>
             <Link href={href} className="block h-full rounded-2xl border bg-card p-5 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
               <Icon aria-hidden="true" className="size-6 text-primary dark:text-blue-300" />

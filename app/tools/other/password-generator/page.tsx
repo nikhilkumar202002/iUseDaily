@@ -96,7 +96,7 @@ const passwordGeneratorMetadata: ToolMetadata = {
       icon: Sliders,
     },
     {
-      title: "100% Client-Side Privacy",
+      title: "Browser-Based Processing",
       description:
         "All calculations occur entirely inside your browser memory. No data is ever sent across the network or stored in cookies.",
       icon: Lock,

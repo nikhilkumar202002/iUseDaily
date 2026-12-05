@@ -91,7 +91,7 @@ const ageCalculatorMetadata: ToolMetadata = {
       icon: Hourglass,
     },
     {
-      title: "100% Private & Browser-Based",
+      title: "Browser-Based Processing",
       description:
         "All date operations are computed locally in your browser. No birth dates or personal data are ever uploaded or saved.",
       icon: ShieldCheck,

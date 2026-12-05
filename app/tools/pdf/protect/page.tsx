@@ -49,7 +49,7 @@ const protectPdfMetadata: ToolMetadata = {
   id: "pdf-protect",
   name: "Protect PDF",
   description:
-    "Secure your PDF document with military-grade 256-bit AES encryption and custom document permission controls.",
+    "Secure your PDF document with AES-256 encryption and custom document permission controls.",
   category: "PDF",
   categoryHref: "/tools?category=PDF",
   icon: FileLock,
@@ -91,7 +91,7 @@ const protectPdfMetadata: ToolMetadata = {
       icon: Sliders,
     },
     {
-      title: "100% Client-Side Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your passwords and documents never touch external servers. Encryption runs entirely inside your browser memory using the Web Crypto API.",
       icon: Lock,

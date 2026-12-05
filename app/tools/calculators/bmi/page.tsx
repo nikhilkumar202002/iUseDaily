@@ -89,7 +89,7 @@ const bmiCalculatorMetadata: ToolMetadata = {
       icon: BookOpen,
     },
     {
-      title: "100% In-Browser & Private",
+      title: "Browser-Based Processing",
       description:
         "Calculations execute entirely inside your browser memory. No height, weight, or personal measurements are ever transmitted.",
       icon: ShieldCheck,

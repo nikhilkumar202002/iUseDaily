@@ -78,7 +78,7 @@ const imageToPdfMetadata: ToolMetadata = {
       icon: Layout,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your photos and sensitive documents are processed locally inside your browser memory. Nothing is uploaded to cloud servers.",
       icon: ShieldCheck,

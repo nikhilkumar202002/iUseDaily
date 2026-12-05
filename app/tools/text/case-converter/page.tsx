@@ -88,7 +88,7 @@ const caseConverterMetadata: ToolMetadata = {
       icon: Code2,
     },
     {
-      title: "100% Private & In-Browser",
+      title: "Browser-Based Processing",
       description:
         "All transformations execute entirely in JavaScript on your device. Text is never sent to any server.",
       icon: ShieldCheck,

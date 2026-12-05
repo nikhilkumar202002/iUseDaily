@@ -80,7 +80,7 @@ const pdfToImageMetadata: ToolMetadata = {
       icon: Sparkles,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Pages are drawn onto temporary browser canvases locally. No documents or images are ever uploaded to cloud servers.",
       icon: ShieldCheck,

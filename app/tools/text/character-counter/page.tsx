@@ -80,7 +80,7 @@ const characterCounterMetadata: ToolMetadata = {
       icon: BarChart2,
     },
     {
-      title: "100% In-Browser Privacy",
+      title: "Browser-Based Processing",
       description:
         "Your text remains entirely in local browser memory. Nothing is sent to any server.",
       icon: ShieldCheck,
