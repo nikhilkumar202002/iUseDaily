@@ -62,7 +62,8 @@ export function profile(data: Dataset) {
         column.missing++;
         return;
       }
-      if (!decimal(value) || leadingZeros(value)) column.candidates.delete("Number");
+      // Leading zeros and "+country code" digit strings are identifiers, not quantities.
+      if (!decimal(value) || leadingZeros(value) || /^\+\d{7,}$/.test(value.trim())) column.candidates.delete("Number");
       if (!isoDate(value, dateFormats[0])) column.candidates.delete("Date");
       if (!bool(value)) column.candidates.delete("Boolean");
       if (!email(value)) column.candidates.delete("Email");
@@ -273,7 +274,7 @@ export function buildRecipe(name: RecipeName, data: Dataset): { operations: Oper
   const emails = pick((header, type) => type === "Email" || /e-?mail/i.test(header));
   const ids = pick((header) => /(^|[\s_-])(id|sku|code|emp(loyee)?\s*(no|number|id))([\s_-]|$)|^(sku|id)$/i.test(header));
   const skus = pick((header) => /sku|item\s*code|product\s*code/i.test(header));
-  const amounts = pick((header, type) => type === "Number" || /price|mrp|cost|amount|total|revenue|qty|quantity/i.test(header));
+  const amounts = pick((header, type) => type !== "Phone number" && (type === "Number" || /price|mrp|cost|amount|total|revenue|qty|quantity/i.test(header)));
   const dates = pick((header, type) => type === "Date");
   const names = pick((header) => /name/i.test(header));
   const op = (kind: OperationKind, cols: number[] = [], input = "", output = ""): Operation => ({ kind, cols, input, output, ids: [] });

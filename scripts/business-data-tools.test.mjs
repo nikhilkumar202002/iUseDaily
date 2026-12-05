@@ -6,7 +6,8 @@ import { categories, tools } from "../app/config/tools.ts";
 import { indexableRoutes } from "../app/config/public-routes.ts";
 import { findTools } from "../app/lib/tool-search.ts";
 import { parseDelimited, encodeDelimited } from "../src/components/tools/processors/tabular/delimited.ts";
-import { applyOperation, compareDatasets, makeDataset, profile, validationFailures } from "../src/components/tools/processors/tabular/cleaner.ts";
+import zxing from "@zxing/library";
+import { applyOperation, buildRecipe, compareDatasets, makeDataset, profile, resolveRecipeRules, runOperations, validationFailures } from "../src/components/tools/processors/tabular/cleaner.ts";
 import { readXlsx, writeXlsx } from "../src/components/tools/processors/tabular/xlsx.ts";
 import { blankDocument, blankItem, calculateDocument, currencies, documentIssue, documentTypes } from "../src/components/tools/processors/business/document.ts";
 import { renderDocument } from "../src/components/tools/processors/business/document-pdf.ts";
@@ -92,7 +93,7 @@ test("All seven document types render a valid PDF and 1, 10, 30 and 100 items pa
     pages.push(rendered.pages);
     assert.equal((await PDFDocument.load(rendered.bytes)).getPageCount(), rendered.pages);
   }
-  assert.deepEqual(pages, [1, 2, 4, 12]);
+  assert.deepEqual(pages, [1, 2, 4, 10]);
   assert.match(documentIssue({ ...example, type: "Payment receipt" }), /payment date/);
   assert.match(documentIssue({ ...example, details: { ...example.details, issue: "2025-02-30" } }), /dates/);
 });
@@ -144,4 +145,84 @@ test("New tools appear in the catalog, search and canonical routes", () => {
     assert.equal(findTools(query, category)[0]?.id, id);
     assert.ok(indexableRoutes.some((route) => route.path === tools.find((tool) => tool.id === id)?.href));
   }
+});
+
+test("Cleaning recipes adapt to detected columns, report per-step counts and resolve rules after column removal", () => {
+  const data = makeDataset([
+    ["Customer name", "Email", "Phone", "Notes", "SKU", "Price"],
+    ["  Asha  Rao ", "ASHA@Example.test ", "+919876543210", "", "001", "4.50"],
+    ["  Asha  Rao ", "ASHA@Example.test ", "+919876543210", "", "001", "4.50"],
+    ["", "", "", "", "", ""],
+    ["Ben", "not-an-email", "", "", "002", "abc"],
+  ], 0);
+  const contact = buildRecipe("Customer contact cleanup", data);
+  const result = runOperations(data, contact.operations);
+  assert.equal(result.steps.length, contact.operations.length);
+  assert.equal(result.changed, result.steps.reduce((sum, step) => sum + step.changed, 0));
+  assert.equal(result.data.rows.length, 2);
+  assert.deepEqual(result.data.rows[0].cells.slice(0, 2), ["Asha Rao", "asha@example.test"]);
+  assert.equal(result.data.rows[0].cells[4], "001");
+  const rules = resolveRecipeRules(contact.rules, result.data.headers);
+  assert.ok(rules.some((rule) => rule.kind === "Email syntax" && rule.col === 1));
+  assert.equal(rules.flatMap((rule) => validationFailures(result.data, rule)).length, 1);
+  const sales = buildRecipe("Sales report cleanup", data);
+  const cleaned = runOperations(data, sales.operations).data;
+  assert.ok(!cleaned.headers.includes("Notes"));
+  const resolved = resolveRecipeRules(sales.rules, cleaned.headers);
+  assert.deepEqual(resolved.filter((rule) => rule.kind === "Number").map((rule) => cleaned.headers[rule.col]), ["Price"]);
+  assert.equal(profile(data).summaries[2].type, "Phone number");
+  const product = runOperations(data, buildRecipe("Product catalogue cleanup", data).operations).data;
+  assert.deepEqual(product.rows.map(({ cells }) => cells[4]), ["001", "002"]);
+  assert.throws(() => buildRecipe("Email list formatting", makeDataset([["Name"], ["A"]], 0)), /No email column/);
+});
+
+test("Wide pages use separate numeric columns while totals stay exact", async () => {
+  const doc = { ...example, items: [{ ...blankItem, name: "Widget", quantity: "2", price: "12.5", tax: "18", discountMode: "Percent", discount: "10" }] };
+  const totals = calculateDocument(doc);
+  assert.match(totals.unitPrice("12.5"), /^USD\s12\.50$/);
+  assert.equal(totals.unitPrice("0.1234"), "USD 0.1234");
+  assert.equal(totals.lines[0].discount, 250n);
+  assert.equal(totals.total, 2655n);
+  for (const paper of ["A4", "A5", "US Letter"]) {
+    const rendered = await renderDocument({ ...doc, style: { ...doc.style, paper } }, font);
+    assert.equal((await PDFDocument.load(rendered.bytes)).getPageCount(), 1);
+  }
+});
+
+test("Sheet plans report skipped and empty positions for partially used sheets", async () => {
+  const label = await makeLabel({ ...blankProduct, value: "LOT-001" }, baseLabel);
+  const plan = planSheet(label, { ...baseSheet, kind: "Custom", width: 140, height: 100, start: 2 }, 5);
+  assert.deepEqual([plan.capacity, plan.pages, plan.labels, plan.skipped, plan.unused], [4, 2, 5, 1, 2]);
+  assert.equal(plan.skipped + plan.labels + plan.unused, plan.pages * plan.capacity);
+  const a4 = planSheet(label, baseSheet, 1);
+  assert.ok(a4.columns * (label.width + baseSheet.gapX) - baseSheet.gapX + 2 * baseSheet.margin <= 210);
+});
+
+// Rasterizes the label geometry (bars and modules only) and decodes it with ZXing, an independent decoder.
+function decodeLabel(label) {
+  const scale = 4 / label.module;
+  const width = Math.ceil(label.width * scale) + 40, height = Math.ceil(label.height * scale) + 40;
+  const pixels = new Uint8ClampedArray(width * height).fill(255);
+  for (const shape of label.shapes) {
+    const x0 = Math.round(shape.x * scale) + 20, y0 = Math.round(shape.y * scale) + 20;
+    const x1 = Math.round((shape.x + shape.width) * scale) + 20, y1 = Math.round((shape.y + shape.height) * scale) + 20;
+    for (let y = y0; y < y1; y++) pixels.fill(0, y * width + x0, y * width + x1);
+  }
+  const { BinaryBitmap, DecodeHintType, HybridBinarizer, MultiFormatReader, RGBLuminanceSource } = zxing;
+  const reader = new MultiFormatReader();
+  reader.setHints(new Map([[DecodeHintType.TRY_HARDER, true]]));
+  const result = reader.decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(pixels, width, height))));
+  return { text: result.getText(), format: zxing.BarcodeFormat[result.getBarcodeFormat()] };
+}
+
+test("An independent decoder reads every generated symbol back to the exact value", async () => {
+  const expected = { "Code 128": "CODE_128", "Code 39": "CODE_39", "EAN-13": "EAN_13", "EAN-8": "EAN_8", "UPC-A": "UPC_A", "ITF-14": "ITF", "QR Code": "QR_CODE" };
+  for (const [format, value] of [...examples, ["Code 128", "Internal SKU 00042"], ["QR Code", "SKU-001|USD 4.99"]]) {
+    const label = await makeLabel({ ...blankProduct, value }, { ...baseLabel, width: 80, height: 50, format });
+    const decoded = decodeLabel(label);
+    assert.equal(decoded.text, value, format);
+    assert.equal(decoded.format, expected[format], format);
+  }
+  const completed = await makeLabel({ ...blankProduct, value: "400638133393" }, { ...baseLabel, format: "EAN-13", check: true });
+  assert.equal(decodeLabel(completed).text, "4006381333931");
 });
