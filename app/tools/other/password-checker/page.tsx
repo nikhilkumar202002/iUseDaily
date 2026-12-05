@@ -94,7 +94,7 @@ const passwordCheckerMetadata: ToolMetadata = {
     {
       question: "Is it safe to test my real password here?",
       answer:
-        "Yes, but as a best practice, never enter your active master password into any website. Our tool executes 100% locally in your browser's JavaScript engine without making any network requests or storing data in localStorage.",
+        "Use invented examples. The checker evaluates your entry in the browser and does not send it to a strength-checking service. Leave active account passwords out of the tool.",
     },
     {
       question: "How is the strength score calculated?",

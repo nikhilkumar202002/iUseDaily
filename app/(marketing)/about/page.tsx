@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CircleCheck, Laptop, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { launchButton, secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { BrandLogo } from "@/app/components/layout/brand-logo";
+import { site } from "@/app/config/site";
 import { categories, tools } from "@/app/config/tools";
 import { pageMetadata } from "@/app/lib/seo";
 
 const description = "Learn how iUseDaily’s free PDF, image, text, and calculator tools work and why your files stay on your device.";
-export const metadata = pageMetadata("/about", "About", description);
+export const metadata = pageMetadata("/about", "About iUseDaily", description);
 
 const principles = [
   {
@@ -75,9 +76,9 @@ export default function AboutPage() {
                 <p className="text-xs text-muted-foreground">{tools.length} free tools</p>
               </div>
               <ul className="flex flex-wrap gap-2">
-                {categories.filter(({ id }) => id !== "all").map(({ id, name, icon: Icon }) => (
+                {categories.filter(({ id }) => id !== "all").map(({ id, name, href, icon: Icon }) => (
                   <li key={id}>
-                    <Link href={{ pathname: "/tools", query: { category: id } }}
+                    <Link href={href}
                       className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border bg-muted px-2.5 text-sm font-medium transition-colors hover:bg-surface-blue ${focus}`}>
                       <Icon className="size-4 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
                       {name}
@@ -91,10 +92,18 @@ export default function AboutPage() {
       </section>
 
       <div className={`${sectionWidth} space-y-12 py-10 sm:space-y-16 sm:py-14`}>
+        <section aria-labelledby="about-mission" className="max-w-3xl space-y-3 leading-relaxed text-muted-foreground">
+          <h2 id="about-mission" className={`${heading} text-foreground`}>Why we built iUseDaily</h2>
+          <p>iUseDaily is an independent digital productivity platform. We built it for the small jobs that interrupt a day: putting pages in order before an upload, getting a photo into the right format, cleaning a list or checking a calculation.</p>
+          <p>Our mission is to make useful digital tools easy to find and use for students, educators, developers, creators and businesses in India and around the world. The current collection covers {tools.length} utilities across PDF, image and text editing, calculators and everyday tasks.</p>
+          <p>We aim to keep workflows simple and usable across devices, with clear instructions and predictable controls. Selected files are processed by the tools in your browser. We improve the platform by reviewing outputs, fixing reported issues and adding guidance where tools have practical limits.</p>
+          <p>Send questions and suggestions to <a href={site.contactEmailHref} className="rounded-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-blue-300">{site.contactEmail}</a>.</p>
+        </section>
+
         <section aria-labelledby="about-principles">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 sm:mb-5">
             <h2 id="about-principles" className={heading}>How the tools work</h2>
-            <Link href="/privacy" className={secondaryLink}>Privacy &amp; tool data <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link href="/privacy" className={secondaryLink}>Privacy Policy <ArrowRight className="size-4" aria-hidden="true" /></Link>
           </div>
           <ul className="grid gap-3 md:grid-cols-3">
             {principles.map(({ icon: Icon, title, description }) => (

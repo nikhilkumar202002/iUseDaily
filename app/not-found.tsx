@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PublicLink as Link } from "@/app/components/layout/public-link";
 import { ArrowRight } from "lucide-react";
 import { launchButton, secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { PublicLayout } from "@/app/components/layout/public-layout";

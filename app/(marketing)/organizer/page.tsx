@@ -3,7 +3,7 @@ import { ComingSoon, EarlyAccess, sectionWidth } from "@/app/components/home/lau
 import { pageMetadata } from "@/app/lib/seo";
 
 const description = "Bring your tasks, notes, schedules, reminders, and personal goals together in one application. The iUseDaily Organizer is coming soon.";
-export const metadata = pageMetadata("/organizer", "Personal Life Organizer – Coming Soon", description);
+export const metadata = { ...pageMetadata("/organizer", "Personal Life Organizer – Coming Soon", description), robots: { index: false, follow: true } };
 
 const features = [
   [ListTodo, "Tasks and subtasks", "Break larger to-dos into steps and make room for what matters."],

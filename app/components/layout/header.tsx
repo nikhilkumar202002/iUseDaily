@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import { PublicLink as Link } from "./public-link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
@@ -36,11 +36,6 @@ export function Header() {
           onClick={mobile ? () => setMenuRoute(undefined) : undefined}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary ${mobile ? "justify-between" : ""} ${active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
           {item.label}
-          {"upcoming" in item && (
-            <span className="rounded border border-border bg-surface-blue px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-primary dark:text-blue-300">
-              Soon
-            </span>
-          )}
         </Link>
       );
     });

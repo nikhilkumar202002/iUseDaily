@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { LegalPage, LegalSection, SupportEmail, legalLink } from "@/app/components/layout/legal-page";
+import { pageMetadata } from "@/app/lib/seo";
+
+const description = "Understand browser storage, hosting security, advertising verification and cookie choices on iUseDaily.";
+export const metadata = pageMetadata("/cookies", "Cookie Policy", description);
+
+export default function CookiePolicy() {
+  return (
+    <LegalPage title="Cookie Policy" description={description}>
+      <LegalSection title="Cookies and browser storage">
+        <p>Cookies are small pieces of information that a browser stores for a site or service. Local storage is a separate browser feature that can remember settings between visits. iUseDaily stores your theme preference in local storage. The public tools require no sign-in or account cookie.</p>
+      </LegalSection>
+      <LegalSection title="Website delivery and security">
+        <p>Cloudflare delivers the site. Security features, where applied, can use cookies or similar signals to check whether a browser can access the site. The technologies involved depend on the security features and challenges used for the request.</p>
+      </LegalSection>
+      <LegalSection title="Analytics and advertising">
+        <p>This release does not start optional analytics or session recording. The homepage makes a Google AdSense verification request. There are no site-managed advertising placements. If ads are activated, Google and other vendors may use cookies or similar technologies as described in the <Link href="/privacy" className={legalLink}>Privacy Policy</Link>.</p>
+      </LegalSection>
+      <LegalSection title="Manage your choices">
+        <p>You can review, block or delete cookies and site storage using your browser settings. Clearing site storage can reset your theme preference. If advertising consent is offered in your region, use its privacy controls to review, change or withdraw your consent. Google offers separate ad personalization controls in <a className={legalLink} href="https://myadcenter.google.com/">My Ad Center</a>.</p>
+        <p>For questions about site storage or cookies, contact <SupportEmail />.</p>
+      </LegalSection>
+    </LegalPage>
+  );
+}

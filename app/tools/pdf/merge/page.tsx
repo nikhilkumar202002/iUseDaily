@@ -36,7 +36,7 @@ const mergePdfMetadata: ToolMetadata = {
   id: "merge-pdf",
   name: "Merge PDF",
   description:
-    "Combine multiple PDF files into one clean, organized document quickly and securely.",
+    "Combine multiple PDF files into one clean, organized document in the order you choose.",
   category: "PDF",
   categoryHref: "/tools?category=PDF",
   icon: Files,
@@ -68,7 +68,7 @@ const mergePdfMetadata: ToolMetadata = {
     {
       title: "Client-Side Processing",
       description:
-        "Your documents are processed securely in your browser using pdf-lib. No files are uploaded to any external servers.",
+        "The merge processor runs in your browser using pdf-lib.",
       icon: CheckCircle2,
     },
     {
@@ -78,9 +78,9 @@ const mergePdfMetadata: ToolMetadata = {
       icon: Layers,
     },
     {
-      title: "Preserves Quality",
+      title: "Copies PDF Pages",
       description:
-        "Original formatting, vector graphics, form fields, and resolution are preserved without loss of clarity.",
+        "Copies pages into a new PDF without deliberately rasterizing them. Verify interactive content after merging.",
       icon: Sparkles,
     },
   ],
@@ -107,7 +107,7 @@ const mergePdfMetadata: ToolMetadata = {
     },
   ],
   privacyNote:
-    "iUseDaily processes all PDF operations entirely in your browser sandbox via WebAssembly and pdf-lib. Your confidential documents never touch a third-party server.",
+    "The merge processor reads your selected files in the browser and generates a local download.",
 };
 
 export default function MergePdfPage() {

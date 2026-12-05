@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl } from "./lib/seo";
+import { site } from "./config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: absoluteUrl("/sitemap.xml"),
+    rules: { userAgent: "*", allow: "/", disallow: "/organizer/" },
+    sitemap: new URL("/sitemap.xml", site.productionOrigin).href,
   };
 }

@@ -3,6 +3,8 @@ import { sectionWidth } from "@/app/components/home/launch-content";
 import { site } from "@/app/config/site";
 import { pageMetadata } from "@/app/lib/seo";
 
+import { CopyEmail } from "./copy-email";
+
 export const metadata = pageMetadata("/contact", "Contact Us", "Contact iUseDaily for support, feature requests, feedback, and business enquiries.");
 
 const supportTopics = [
@@ -39,6 +41,7 @@ export default function ContactPage() {
               <span><span className="sr-only">Email </span>{site.contactEmail}</span>
               <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
             </a>
+            <CopyEmail email={site.contactEmail} />
           </section>
 
           <section aria-labelledby="contact-topics" className="min-w-0 rounded-2xl border bg-card p-5 shadow-sm sm:px-8 sm:py-6">
@@ -55,6 +58,13 @@ export default function ContactPage() {
             </ul>
           </section>
         </div>
+
+        <section aria-labelledby="report-issue" className="mx-auto mt-6 max-w-5xl rounded-2xl border bg-card p-5 sm:p-6">
+          <h2 id="report-issue" className="text-lg font-semibold">Reporting a technical issue</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Include the tool name, browser and device, what you expected, and the steps that reproduce the issue. If an error appeared, remove any private details before sharing it. Please leave out confidential documents, passwords and other sensitive information.
+          </p>
+        </section>
 
         <div className="mx-auto mt-8 max-w-2xl space-y-2 text-center text-sm leading-relaxed text-muted-foreground sm:mt-10 sm:text-base">
           <p>At iUseDaily, we&apos;re committed to making everyday digital tasks simpler, faster and more accessible for everyone.</p>

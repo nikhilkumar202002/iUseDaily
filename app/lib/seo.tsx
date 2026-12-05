@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { indiaLocale, site } from "../config/site";
-import { tools, type Tool } from "../config/tools";
+import { categories, tools, type Tool } from "../config/tools";
 
 type Region = typeof indiaLocale;
 type LinkItem = { name: string; href: string };
@@ -110,6 +110,7 @@ export function ToolStructuredData({ path }: { path: string }) {
   const tool = tools.find((entry) => entry.href === path);
   if (!tool) return null;
   const region = toolRegion(tool);
+  const category = categories.find(({ id }) => id === tool.category);
   return <>
     <StructuredData data={{
       "@context": "https://schema.org",
@@ -126,7 +127,7 @@ export function ToolStructuredData({ path }: { path: string }) {
     }} />
     <BreadcrumbStructuredData items={[
       { name: "Tools", href: "/tools" },
-      { name: tool.category, href: `/tools?category=${encodeURIComponent(tool.category)}` },
+      { name: category?.name ?? tool.category, href: category?.href ?? "/categories" },
       tool,
     ]} />
   </>;

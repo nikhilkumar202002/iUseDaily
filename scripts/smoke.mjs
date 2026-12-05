@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { publicNavigation } from "../app/config/public-navigation.ts";
+import { indexableRoutes, previewPaths } from "../app/config/public-routes.ts";
 import { indiaToolsPath, site } from "../app/config/site.ts";
-import { tools } from "../app/config/tools.ts";
 
 const require = createRequire(import.meta.url);
 const { version: pdfjsVersion } = require("pdfjs-dist/package.json");
 const origin = new URL(process.argv[2] ?? "http://localhost:3000");
 const staticExport = process.argv.includes("--static");
-const publicPaths = [...publicNavigation.map(({ href }) => href), "/privacy", indiaToolsPath, ...tools.map(({ href }) => href)];
+const publicPaths = indexableRoutes.map(({ path }) => path);
 
 async function request(path, status = 200) {
   const response = await fetch(new URL(path, origin), { redirect: "manual", signal: AbortSignal.timeout(15_000) });
@@ -18,8 +17,13 @@ async function request(path, status = 200) {
 
 for (const path of publicPaths) {
   const html = await (await request(path)).text();
-  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  assert.ok(canonical, `Missing canonical URL for ${path}`);
+  const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+  assert.equal(canonicals.length, 1, `Expected one canonical URL for ${path}`);
+  const canonical = canonicals[0][1];
+  assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, path);
+  assert.match(html, /<h1(?:\s|>)/, path);
+  structuredData(html);
+  if (path !== "/") assert.doesNotMatch(html, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/, path);
   assert.equal(new URL(canonical).href, new URL(path, site.origin).href, path);
 }
 console.log(`Verified ${publicPaths.length} public routes and canonical URLs.`);
@@ -30,6 +34,17 @@ function structuredData(html) {
 }
 
 const home = await (await request("/")).text();
+const publisher = site.adsensePublisherId.replace("ca-", "");
+assert.equal([...home.matchAll(/<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=([^"]+)"/g)].map(([, id]) => id).join(","), site.adsensePublisherId);
+const ads = await request("/ads.txt");
+assert.match(ads.headers.get("content-type") ?? "", /^text\/plain\b/);
+assert.equal((await ads.text()).trim(), `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`);
+for (const path of previewPaths) {
+  const html = await (await request(path)).text();
+  assert.match(html, /<meta name="robots" content="noindex, follow"/, path);
+  assert.doesNotMatch(html, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/, path);
+}
+
 const siteGraph = structuredData(home).find((data) => data["@graph"])?.["@graph"];
 assert.ok(siteGraph?.some((node) => node["@type"] === "Organization" && node.name === site.name));
 assert.ok(siteGraph?.some((node) => node["@type"] === "WebSite" && node.inLanguage === site.language));
@@ -52,11 +67,12 @@ for (const [path, expectedLanguage] of [["/tools/calculators/gst", "en-IN"], ["/
 
 const sitemap = await (await request("/sitemap.xml")).text();
 for (const path of publicPaths) {
-  assert.ok(sitemap.includes(`<loc>${new URL(path, site.origin).href}</loc>`), `Missing sitemap entry for ${path}`);
+  assert.ok(sitemap.includes(`<loc>${new URL(path, site.productionOrigin).href}</loc>`), `Missing sitemap entry for ${path}`);
 }
-assert.ok(!sitemap.includes("/organizer/workspace"));
+assert.equal([...sitemap.matchAll(/<loc>/g)].length, publicPaths.length);
+for (const path of previewPaths) assert.ok(!sitemap.includes(path), path);
 const robots = await (await request("/robots.txt")).text();
-assert.ok(robots.includes(`Sitemap: ${new URL("/sitemap.xml", site.origin).href}`));
+assert.ok(robots.includes(`Sitemap: ${new URL("/sitemap.xml", site.productionOrigin).href}`));
 
 for (const path of ["/organizer/workspace", "/organizer/tasks", "/organizer/notes/smoke-check"]) {
   const response = await request(path, 404);

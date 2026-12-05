@@ -54,32 +54,38 @@ export interface Tool {
 export const categories = [
   {
     id: "all",
+    href: "/tools",
     name: "All Tools",
     icon: Files,
   },
   {
     id: "PDF",
+    href: "/categories/pdf",
     name: "PDF Tools",
     icon: FileText,
   },
   {
     id: "Image",
+    href: "/categories/image",
     name: "Image Tools",
     icon: FileImage,
   },
   {
     id: "Text",
+    href: "/categories/text",
     name: "Text Tools",
     icon: Type,
   },
   {
     id: "Calculators",
+    href: "/categories/calculators",
     name: "Calculators",
     icon: Calculator,
   },
   {
     id: "Other",
-    name: "Other Tools",
+    href: "/categories/everyday",
+    name: "Everyday Utilities",
     icon: QrCode,
   },
 ] as const;

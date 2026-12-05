@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { PublicLink as Link } from "@/app/components/layout/public-link";
 import { ChevronRight, Home } from "lucide-react";
 import type { BreadcrumbItem } from "./types";
 

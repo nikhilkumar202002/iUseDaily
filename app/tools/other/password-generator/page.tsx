@@ -106,7 +106,7 @@ const passwordGeneratorMetadata: ToolMetadata = {
     {
       question: "How does iUseDaily generate secure passwords?",
       answer:
-        "We utilize the browser's native Web Crypto API (crypto.getRandomValues()), which gathers entropy directly from your operating system's kernel entropy pool (such as /dev/urandom). We use unbiased rejection sampling to guarantee that every character has an equal probability.",
+        "Generation uses the browser’s Web Crypto API (crypto.getRandomValues()). Rejection sampling avoids modulo bias when selecting from a character pool. Active rules can constrain the available characters.",
     },
     {
       question: "What makes a password strong?",
@@ -121,7 +121,7 @@ const passwordGeneratorMetadata: ToolMetadata = {
     {
       question: "Are my passwords stored or transmitted?",
       answer:
-        "Never. Generation happens strictly in your browser's local JavaScript memory. No passwords are sent over the network, saved in localStorage, or tracked in telemetry. When you close or refresh this tab, all generated strings disappear completely.",
+        "The generator keeps its results in the page. Copying or downloading a result creates a separate copy managed by your browser or device.",
     },
     {
       question: "What are ambiguous characters?",
@@ -1104,7 +1104,7 @@ export default function PasswordGeneratorPage() {
         <div className="flex items-center gap-2.5">
           <Lock className="h-4 w-4 shrink-0 text-primary" />
           <span>
-            <strong>100% Client-Side Privacy:</strong> Generated locally via Web Crypto API. Passwords never leave your device.
+            <strong>Browser-based generation:</strong> The generator uses Web Crypto. Copies and downloads are managed by your device.
           </span>
         </div>
         <div className="hidden sm:flex items-center gap-2 text-[10px] text-muted-foreground/80 font-mono">

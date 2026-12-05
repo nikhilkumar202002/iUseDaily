@@ -1,14 +1,12 @@
-import Link from "next/link";
+import { PublicLink as Link } from "@/app/components/layout/public-link";
+import { guidePath, guides } from "@/app/config/guides";
+import { site } from "@/app/config/site";
 import { ArrowRight, ArrowUpRight, Check, Minus, Plus, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
 import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 
-export const metadata = pageMetadata(
-  "/",
-  "Free Online PDF, Image & Text Tools",
-  "Merge PDFs, resize images, count words, and run everyday calculations for free. Everything runs in your browser with no sign-up.",
-);
+export const metadata = pageMetadata("/", site.title, site.description);
 
 const categoryStyles = {
   PDF: { summary: "Merge, split, compress", color: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" },
@@ -35,6 +33,25 @@ const questions = [
   { question: "When will Organizer and AI Assistant be available?", answer: "Both products are planned for future releases. Their preview pages show what’s planned." },
 ];
 
+const audiences = [
+  { label: "Students and educational institutions", use: "Package assignments, check application images and split reading packets into the pages students need." },
+  { label: "Teachers and trainers", use: "Merge worksheets, compare lesson instructions and create QR codes for shared class resources." },
+  { label: "Developers and IT teams", use: "Compare small text fixtures, choose export formats for web images and schedule releases across time zones." },
+  { label: "Designers and content creators", use: "Crop previews, resize visual assets and check caption lengths before publishing." },
+  { label: "Businesses and office professionals", use: "Combine reports, calculate discounts and check illustrative GST amounts before confirming an invoice." },
+  { label: "Freelancers and entrepreneurs", use: "Prepare portfolio images, organize client PDFs and produce QR codes for public menus or service links." },
+  { label: "Everyday users", use: "Check the time in another city, work out a sale price or turn photos of receipts into one PDF." },
+];
+
+const workflows = [
+  { href: "/tools/pdf/merge", label: "Submit a single assignment PDF", detail: "Put the cover, report and appendices in order, then check the merged page count." },
+  { href: "/guides/resize-images-for-applications", label: "Prepare an application image", detail: "Match the required aspect ratio and dimensions before checking file size." },
+  { href: "/tools/calculators/discount", label: "Compare a sale price", detail: "Calculate discounts in the order they are applied and check the final total." },
+  { href: "/tools/other/qr-generator", label: "Share a business link", detail: "Create a QR code for a public URL and scan a proof before printing." },
+  { href: "/tools/text/word-counter", label: "Check a report’s length", detail: "Count the body text separately when references and captions are excluded." },
+  { href: "/guides/jpg-png-webp", label: "Export a web image", detail: "Choose a format based on the content, transparency and destination." },
+];
+
 const heading = "text-2xl font-semibold tracking-tight sm:text-3xl";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 const card = `group rounded-2xl border bg-card transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-sm ${focus}`;
@@ -43,6 +60,11 @@ export default function Home() {
   return (
     <>
       <SiteStructuredData />
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsensePublisherId}`}
+        crossOrigin="anonymous"
+      />
 
       <section aria-labelledby="home-title">
         <div className={`${sectionWidth} pt-9 pb-6 text-center sm:pt-16 sm:pb-12 lg:pt-19`}>
@@ -79,16 +101,15 @@ export default function Home() {
 
           <ul aria-label="How the tools work" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground sm:gap-x-5 sm:text-sm">
             <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-primary dark:text-blue-300" aria-hidden="true" /> No sign-up</li>
-            <li className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-primary dark:text-blue-300" aria-hidden="true" /> Files stay on your device</li>
+            <li className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-primary dark:text-blue-300" aria-hidden="true" /> Files processed in your browser</li>
           </ul>
         </div>
       </section>
 
       <nav aria-label="Browse tool categories" className={sectionWidth}>
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-          {categoryOrder.map(({ id, name, icon: Icon }) => {
+          {categoryOrder.map(({ id, name, href, icon: Icon }) => {
             const { summary, color } = categoryStyles[id];
-            const href = id === "all" ? "/tools" : { pathname: "/tools", query: { category: id } };
             return (
               <li key={id}>
                 <Link href={href} className={`${card} flex h-full flex-col p-3 shadow-sm sm:p-4`}>
@@ -130,18 +151,51 @@ export default function Home() {
           </ul>
         </section>
 
-        <section aria-labelledby="upcoming-title" className="grid items-start gap-4 rounded-2xl border bg-muted p-4 sm:p-6 lg:grid-cols-[0.65fr_1fr_1fr] lg:items-center lg:gap-5">
-          <h2 id="upcoming-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Coming to iUseDaily</h2>
-          {upcomingProducts.map(({ title, href, icon: Icon, description }) => (
-            <Link href={href} key={href} className={`${card} flex h-full items-start gap-3 p-4`}>
-              <Icon className="mt-0.5 size-5 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{title}</span>
+        <section aria-labelledby="why-title" className="rounded-2xl border bg-muted p-5 sm:p-7">
+          <h2 id="why-title" className={heading}>Why choose iUseDaily?</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+            Open a free tool in a current mobile or desktop browser without installing software or creating an account. Find PDF, image, text, calculator and everyday utilities in one directory. Start with the tool’s instructions and use the examples to check your output.
+          </p>
+        </section>
+
+        <section aria-labelledby="audiences-title">
+          <h2 id="audiences-title" className={heading}>Who can use iUseDaily?</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {audiences.map(({ label, use }) => <li key={label} className="border-t pt-3"><h3 className="font-semibold">{label}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{use}</p></li>)}
+          </ul>
+        </section>
+
+        <section aria-labelledby="workflows-title">
+          <h2 id="workflows-title" className={heading}>Everyday workflows</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {workflows.map(({ href, label, detail }) => <li key={href}>
+              <Link href={href} className={`${card} block h-full p-4`}>
+                <span className="block font-semibold">{label}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{detail}</span>
+              </Link>
+            </li>)}
+          </ul>
+        </section>
+
+        <section aria-labelledby="processing-title" className="rounded-2xl border bg-muted p-5 sm:p-7">
+          <h2 id="processing-title" className={heading}>Browser-based processing</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">The tools process selected files and inputs in the browser and provide downloads through your device. The website still receives ordinary requests for pages and assets. Large documents or images can exceed available browser memory, so keep originals and process smaller batches when needed.</p>
+          <Link href="/privacy" className={secondaryLink}>Read the Privacy Policy <ArrowRight aria-hidden="true" className="size-4" /></Link>
+        </section>
+
+        <section aria-labelledby="home-guides-title">
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <h2 id="home-guides-title" className={heading}>Educational guides</h2>
+            <Link href="/guides" className={secondaryLink}>View all guides <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {guides.slice(0, 3).map(({ title, slug, description }) => <li key={slug}>
+              <Link href={guidePath(slug)} className={`${card} block h-full p-4`}>
+                <span className="block font-semibold">{title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
-              </span>
-              <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" aria-hidden="true" />
-            </Link>
-          ))}
+              </Link>
+            </li>)}
+          </ul>
         </section>
 
         <section aria-labelledby="faq-title" className="grid items-start gap-5 lg:grid-cols-[1fr_1.65fr] lg:gap-12">
@@ -156,12 +210,27 @@ export default function Home() {
                 </summary>
                 <p className="pb-4 text-sm leading-relaxed text-muted-foreground">
                   {answer}
-                  {href && <>{' '}<Link className={`rounded-sm text-primary underline underline-offset-4 dark:text-blue-300 ${focus}`} href={href}>Read about tool data</Link></>}
+                  {href && <>{' '}<Link className={`rounded-sm text-primary underline underline-offset-4 dark:text-blue-300 ${focus}`} href={href}>Read the Privacy Policy</Link></>}
                 </p>
               </details>
             ))}
           </div>
         </section>
+
+        <section aria-labelledby="upcoming-title" className="scroll-mt-24 grid items-start gap-4 rounded-2xl border bg-muted p-4 sm:p-6 lg:grid-cols-[0.65fr_1fr_1fr] lg:items-center lg:gap-5">
+          <h2 id="upcoming-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Product roadmap</h2>
+          {upcomingProducts.map(({ title, href, icon: Icon, description }) => (
+            <Link href={href} key={href} className={`${card} flex h-full items-start gap-3 p-4`}>
+              <Icon className="mt-0.5 size-5 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">{title}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
+              </span>
+              <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" aria-hidden="true" />
+            </Link>
+          ))}
+        </section>
+
       </div>
     </>
   );

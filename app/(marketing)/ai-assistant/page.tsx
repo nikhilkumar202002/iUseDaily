@@ -3,7 +3,7 @@ import { ComingSoon, EarlyAccess, sectionWidth } from "@/app/components/home/lau
 import { pageMetadata } from "@/app/lib/seo";
 
 const description = "The upcoming iUseDaily AI Assistant is planned to help with writing, translation, document summaries, and everyday planning.";
-export const metadata = pageMetadata("/ai-assistant", "AI Assistant – Coming Soon", description);
+export const metadata = { ...pageMetadata("/ai-assistant", "AI Assistant – Coming Soon", description), robots: { index: false, follow: true } };
 
 const capabilities = [
   [NotebookPen, "Writing assistance", "Draft, revise, or shorten everyday messages and documents."],

@@ -1,27 +1,44 @@
 import Link from "next/link";
-import { InfoPage, secondaryLink } from "@/app/components/home/launch-content";
+import { LegalPage, LegalSection, SupportEmail, legalLink } from "@/app/components/layout/legal-page";
 import { pageMetadata } from "@/app/lib/seo";
 
-const description = "How the current iUseDaily Everyday Tools handle your inputs and downloads.";
-export const metadata = pageMetadata("/privacy", "Privacy & Tool Data", description);
+const description = "Learn how iUseDaily handles site visits, local tool inputs, browser settings, support email and advertising verification.";
+export const metadata = pageMetadata("/privacy", "Privacy Policy", description);
 
 export default function PrivacyPage() {
-  return <InfoPage title="Privacy & tool data" description={description}>
-    <div className="space-y-6">
-      <section>
-        <h2 className="font-semibold">Files, text, and other inputs</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">The current PDF, image, text, calculator, and other tools process inputs in your browser. Files you select for processing are read locally. Tools that create files offer a download from your browser.</p>
-      </section>
-      <section>
-        <h2 className="font-semibold">Search and preferences</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Submitted searches and category filters appear in the tools page URL and may be visible in your browser history. Search for a tool by name or task. Your browser stores your light or dark theme preference.</p>
-      </section>
-      <section>
-        <h2 className="font-semibold">Using the site</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your browser requests pages and supporting assets such as scripts and fonts. The site loads Google Tag Manager and uses Meta Pixel to send page-view events to Meta. These events can include the page URL.</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Microsoft Clarity measures how visitors interact with the site through clicks, scrolling, and session recordings. The tool workspaces are marked for masking in Clarity recordings.</p>
-      </section>
-      <Link href="/contact" className={secondaryLink}>Contact iUseDaily</Link>
-    </div>
-  </InfoPage>;
+  return (
+    <LegalPage title="Privacy Policy" description={description}>
+      <LegalSection title="Who we are and what this covers">
+        <p>iUseDaily operates iusedaily.app. This policy covers the public website, its free browser tools, its product previews and messages you send to the iUseDaily support inbox. Reach the site operator at <SupportEmail />.</p>
+      </LegalSection>
+      <LegalSection title="What happens to tool inputs and outputs">
+        <p>The public tools read selected PDF and image files in your browser. Their processors handle text, passwords, QR data, calculator values and generated outputs in the browser. These processors do not send those inputs to an iUseDaily processing server. Selecting a file in a tool gives the browser access to that file for processing. Choosing Download saves a copy through your browser.</p>
+        <p>Copies you download, clipboard contents you choose to copy, and any prints or files you share are managed by your device or the services you choose to use.</p>
+      </LegalSection>
+      <LegalSection title="Site requests, search and preferences">
+        <p>Cloudflare delivers the website and helps secure it. To serve and protect requests, its infrastructure may process technical details such as IP address, requested URL, browser information and security signals. Our pages also request fonts, scripts, images and, for some PDF operations, a PDF.js worker served by the site.</p>
+        <p>Submitted tool-directory searches and filters may appear in the page URL, browser history and hosting requests. Search for a tool name or task and leave personal information out of searches. The light or dark theme setting is saved in browser storage. See the <Link className={legalLink} href="/cookies">Cookie Policy</Link> for controls and details.</p>
+      </LegalSection>
+      <LegalSection title="Analytics and session recording">
+        <p>This release does not start Google Tag Manager, Google Analytics, Microsoft Clarity or Meta Pixel. If we restore optional measurement, we will describe the services in use and provide the applicable choices before enabling consent-dependent tags.</p>
+      </LegalSection>
+      <LegalSection title="Google AdSense">
+        <p>The homepage includes the Google AdSense verification tag, which makes a request to Google. The site currently provides no ad placements. If advertising is enabled, Google and other third-party vendors may use cookies or similar technologies to serve ads. Personalization may depend on visits to this and other sites, applicable consent and your settings. Where applicable, use the advertising consent controls to accept, decline or change your choices.</p>
+        <p>Read <a className={legalLink} href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a> and the <a className={legalLink} href="https://policies.google.com/privacy">Google Privacy Policy</a>. You can manage Google ad personalization in <a className={legalLink} href="https://myadcenter.google.com/">My Ad Center</a>.</p>
+      </LegalSection>
+      <LegalSection title="Support email and retention">
+        <p>When you email us, we receive your address and the contents of your message. We use that information to respond, investigate reported issues and follow up on requests. Mail may remain in the support inbox as long as needed to handle the request or meet applicable obligations. Our hosting and email providers apply their own retention controls. We do not publish fixed retention periods for those systems.</p>
+      </LegalSection>
+      <LegalSection title="Service providers and international processing">
+        <p>Cloudflare provides hosting, Google provides the homepage verification tag, and Gmail receives support messages. These providers may process information in countries outside yours. External websites have their own privacy practices.</p>
+      </LegalSection>
+      <LegalSection title="Your choices and privacy rights">
+        <p>You can clear site storage or limit cookies in your browser, and you can contact <SupportEmail /> about your data. Depending on applicable law, you may have rights to request access, correction or deletion, restrict or object to processing, withdraw consent or contact a data protection authority.</p>
+      </LegalSection>
+      <LegalSection title="Children and safe use">
+        <p>The public tools are intended for general use and do not require an account. Avoid sending personal information about children to support. If you believe a child shared personal information with us, email us so we can review the request.</p>
+        <p>Access the site over HTTPS and keep your browser current. Keep your own copies of important files, and avoid emailing confidential documents or passwords. We will update the date above when this policy changes.</p>
+      </LegalSection>
+    </LegalPage>
+  );
 }

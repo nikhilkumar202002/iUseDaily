@@ -1,8 +1,8 @@
-const defaultOrigin = "https://iusedaily.app";
+const productionOrigin = "https://iusedaily.app";
 const contactEmail = getContactEmail() ?? "app.iusedaily@gmail.com";
 
 function siteOrigin(value?: string) {
-  const url = new URL(value || defaultOrigin);
+  const url = new URL(value || productionOrigin);
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
       url.pathname !== "/" || url.search || url.hash) {
     throw new Error("IUSEDAILY_SITE_URL must be an HTTP or HTTPS origin without a path.");
@@ -13,10 +13,24 @@ function siteOrigin(value?: string) {
 export const site = {
   name: "iUseDaily",
   language: "en",
+  productionOrigin,
+  tagline: "Your Everyday Digital Companion",
+  title: "Free Online PDF, Image & Productivity Tools",
+  socials: [
+    { label: "Instagram", href: "https://www.instagram.com/iuse.daily/" },
+    { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596949721835" },
+  ],
+  legal: [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms and Conditions", href: "/terms" },
+    { label: "Cookie Policy", href: "/cookies" },
+    { label: "Disclaimer", href: "/disclaimer" },
+  ],
+  adsensePublisherId: "ca-pub-6182975591756557",
   origin: siteOrigin(process.env.IUSEDAILY_SITE_URL),
   contactEmail,
   contactEmailHref: `mailto:${encodeURIComponent(contactEmail).replace("%40", "@")}`,
-  description: "Free online tools for PDFs, images, text, calculations, and everyday tasks. Open a tool and get to work in your browser.",
+  description: "Explore free online tools for PDFs, images, text, calculators and everyday digital tasks. Simplify your work and studies with iUseDaily.",
 };
 
 export const indiaToolsPath = "/tools/india";

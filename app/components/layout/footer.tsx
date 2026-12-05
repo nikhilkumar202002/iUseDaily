@@ -1,6 +1,5 @@
-import Link from "next/link";
+import { PublicLink as Link } from "./public-link";
 import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
-import { publicNavigation } from "@/app/config/public-navigation";
 import { indiaToolsPath, site } from "@/app/config/site";
 import { categories } from "@/app/config/tools";
 import { BrandLogo } from "./brand-logo";
@@ -9,30 +8,27 @@ const navigation = [
   {
     title: "Tools",
     links: [
-      ...categories.map(({ id, name }) => ({
-        label: name,
-        href: id === "all" ? "/tools" : { pathname: "/tools", query: { category: id } },
-      })),
+      ...categories.map(({ id, name, href }) => ({ label: name, href: id === "all" ? "/tools" : href })),
       { label: "Tools for India", href: indiaToolsPath },
     ],
   },
   {
-    title: "Coming soon",
-    links: publicNavigation.filter((item) => "upcoming" in item),
+    title: "Resources",
+    links: [
+      { label: "Guides", href: "/guides" },
+      { label: "Popular tools", href: "/#popular-title" },
+      { label: "FAQs", href: "/#faq-title" },
+    ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Privacy & tool data", href: "/privacy" },
+      { label: "About Us", href: "/about" },
+      { label: "Contact Us", href: "/contact" },
+      { label: "Product roadmap", href: "/#upcoming-title" },
     ],
   },
-];
-
-const socialLinks = [
-  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596949721835" },
-  { label: "Instagram", href: "https://www.instagram.com/iuse.daily/" },
+  { title: "Legal", links: site.legal },
 ];
 
 const linkFocus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
@@ -70,7 +66,8 @@ export function Footer() {
               className={`inline-flex min-h-11 items-center rounded-xl ${linkFocus}`}>
               <BrandLogo className="w-44" sizes="176px" />
             </Link>
-            <p className="mt-3 max-w-2xs text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-sm font-semibold">{site.tagline}</p>
+            <p className="mt-1 max-w-2xs text-sm leading-relaxed text-muted-foreground">
               Free online tools for PDFs, images, text, and everyday calculations.
             </p>
             <a href={site.contactEmailHref}
@@ -79,7 +76,7 @@ export function Footer() {
             </a>
             <nav aria-label="Social media" className="mt-3">
               <ul className="flex flex-wrap gap-x-4">
-                {socialLinks.map(({ href, label }) => (
+                {site.socials.map(({ href, label }) => (
                   <li key={label}>
                     <a href={href}
                       className={`inline-flex min-h-8 items-center rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${linkFocus}`}>
@@ -91,7 +88,7 @@ export function Footer() {
             </nav>
           </div>
 
-          <nav aria-label="Footer navigation" className="grid grid-cols-3 gap-3 sm:gap-8">
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-5 sm:grid-cols-4 sm:gap-6">
             {navigation.map(({ title, links }) => (
               <div key={title}>
                 <h2 className="mb-2 text-[13px] font-semibold sm:text-sm">{title}</h2>

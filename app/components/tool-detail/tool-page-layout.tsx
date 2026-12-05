@@ -7,6 +7,7 @@ import { ToolWorkspace } from "./tool-workspace";
 import { ToolInstructions } from "./tool-instructions";
 import { ToolFAQ } from "./tool-faq";
 import { RelatedTools } from "./related-tools";
+import { categories } from "@/app/config/tools";
 import type { ToolMetadata } from "./types";
 
 interface ToolPageLayoutProps {
@@ -20,6 +21,8 @@ export function ToolPageLayout({
   workspaceContent,
   sidebarContent,
 }: ToolPageLayoutProps) {
+  const category = categories.find(({ id }) => id === tool.category);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -27,7 +30,7 @@ export function ToolPageLayout({
         <ToolBreadcrumbs
           items={[
             { label: "Tools", href: "/tools" },
-            { label: tool.category, href: tool.categoryHref },
+            { label: category?.name ?? tool.category, href: category?.href },
             { label: tool.name },
           ]}
         />
