@@ -33,6 +33,11 @@ export default function RootLayout({
   return (
     <html lang={site.language} suppressHydrationWarning>
       <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6182975591756557"
+          crossOrigin="anonymous"
+        />
         {/* eslint-disable-next-line @next/next/next-script-for-ga -- Initialize the supplied data layer before the async tag loads. */}
         <script dangerouslySetInnerHTML={{ __html: `
           (() => {
