@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { Download, Eraser } from "lucide-react";
 import { ToolPageLayout } from "@/app/components/tool-detail";
 import { FileUpload, ProcessingButton, ToolError } from "@/src/components/tools/shared";
-import { formatBytes, triggerDownload } from "@/src/components/tools/processors/other/other-utils";
+import { formatBytes } from "@/src/components/tools/processors/other/other-utils";
 import { createBackgroundWorker, runBackgroundWorker } from "@/src/components/tools/processors/image/background-remover/client";
 import { prepareBackgroundImage, type BackgroundInput } from "@/src/components/tools/processors/image/background-remover/prepare-image";
 import {
@@ -45,21 +45,21 @@ export default function BackgroundRemoverPage() {
   const [isReading, setIsReading] = useState(false);
   const [readingBackdrop, setReadingBackdrop] = useState(false);
   const [error, setError] = useState<{ message: string; retry?: "remove" | "flatten" }>();
-  const [downloadNotice, setDownloadNotice] = useState("");
+  const [customized, setCustomized] = useState<{ url: string; size: number }>();
   const [supportsClipboard, setSupportsClipboard] = useState(false);
   const worker = useRef<Worker | null>(null);
   const operation = useRef<RemovalRequest["kind"] | null>(null);
-  const sourceRead = useRef(0);
-  const backdropRead = useRef(0);
+  const readTickets = useRef({ source: 0, backdrop: 0 });
   const urls = useRef(new Set<string>());
   const upload = useRef<HTMLDivElement>(null);
   const resultArea = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const activeUrls = urls.current;
+    const tickets = readTickets.current;
     return () => {
-      sourceRead.current++;
-      backdropRead.current++;
+      tickets.source++;
+      tickets.backdrop++;
       worker.current?.terminate();
       worker.current = null;
       operation.current = null;
@@ -104,8 +104,14 @@ export default function BackgroundRemoverPage() {
     setResult(undefined);
   }
 
+  function clearCustomized() {
+    release(customized?.url);
+    setCustomized(undefined);
+  }
+
   function resetBackground() {
-    backdropRead.current++;
+    readTickets.current.backdrop++;
+    clearCustomized();
     release(backdrop?.url);
     setBackdrop(undefined);
     setReadingBackdrop(false);
@@ -115,31 +121,30 @@ export default function BackgroundRemoverPage() {
 
   function clear(resetWorker = false) {
     if (resetWorker || operation.current) stop();
-    sourceRead.current++;
+    readTickets.current.source++;
     release(image?.url);
     clearResult();
     resetBackground();
     setImage(undefined);
     setName("");
     setError(undefined);
-    setDownloadNotice("");
     setIsReading(false);
     upload.current?.querySelector("button")?.focus();
   }
 
   async function selectImage(file: File, isBackdrop = false) {
     if (!isBackdrop && operation.current) stop();
-    const sequence = isBackdrop ? backdropRead : sourceRead;
-    const ticket = ++sequence.current;
+    const slot = isBackdrop ? "backdrop" : "source";
+    const ticket = ++readTickets.current[slot];
     const setReading = isBackdrop ? setReadingBackdrop : setIsReading;
     setReading(true);
     setError(undefined);
-    setDownloadNotice("");
     try {
       const selected = await prepareBackgroundImage(file);
-      if (ticket !== sequence.current) return;
+      if (ticket !== readTickets.current[slot]) return;
       const next = { ...selected, url: makeUrl(selected.thumbnail) };
       if (isBackdrop) {
+        clearCustomized();
         release(backdrop?.url);
         setBackdrop(next);
         setBackground("image");
@@ -151,43 +156,43 @@ export default function BackgroundRemoverPage() {
         setName(defaultBackgroundFilename(file.name));
       }
     } catch (cause) {
-      if (ticket === sequence.current) setError({
+      if (ticket === readTickets.current[slot]) setError({
         message: cause instanceof Error ? cause.message : "Could not read this image.",
       });
     } finally {
-      if (ticket === sequence.current) setReading(false);
+      if (ticket === readTickets.current[slot]) setReading(false);
     }
   }
 
   async function pasteImage() {
-    const ticket = sourceRead.current;
+    const ticket = readTickets.current.source;
     try {
       const items = await navigator.clipboard.read();
-      if (ticket !== sourceRead.current) return;
+      if (ticket !== readTickets.current.source) return;
       for (const item of items) {
         const type = item.types.find((value) => /^image\/(png|jpeg|webp)$/.test(value));
         if (!type) continue;
         const blob = await item.getType(type);
-        if (ticket === sourceRead.current) await selectImage(new File([blob], `clipboard.${type.split("/")[1]}`, { type }));
+        if (ticket === readTickets.current.source) await selectImage(new File([blob], `clipboard.${type.split("/")[1]}`, { type }));
         return;
       }
       setError({ message: "Copy a JPG, PNG or WebP image first." });
     } catch {
-      if (ticket === sourceRead.current) setError({ message: "Clipboard access is unavailable. Focus the upload area and use your usual paste shortcut, or browse for an image." });
+      if (ticket === readTickets.current.source) setError({ message: "Clipboard access is unavailable. Focus the upload area and use your usual paste shortcut, or browse for an image." });
     }
   }
 
   function onPaste(event: ClipboardEvent<HTMLDivElement>) {
-    const file = Array.from(event.clipboardData.files).find((item) => item.type.startsWith("image/"));
+    const file = Array.from(event.clipboardData.files).find((item) => item.type.startsWith("image/"))
+      ?? Array.from(event.clipboardData.items).find((item) => item.type.startsWith("image/"))?.getAsFile();
     if (!file) return;
     event.preventDefault();
     void selectImage(file);
   }
 
-  function run(request: RemovalRequest, filename?: string) {
+  function run(request: RemovalRequest) {
     if (operation.current) return;
     setError(undefined);
-    setDownloadNotice("");
     if (typeof Worker !== "function" || typeof OffscreenCanvas !== "function" || typeof createImageBitmap !== "function" || typeof WebAssembly !== "object") {
       setError({ message: "This browser does not support local AI background removal. Try a current version of Chrome, Firefox or Safari." });
       return;
@@ -204,8 +209,7 @@ export default function BackgroundRemoverPage() {
       runBackgroundWorker(activeWorker, request, (message) => {
         if (worker.current !== activeWorker || operation.current !== request.kind) return;
         if (message.kind === "error") {
-          operation.current = null;
-          setStage(undefined);
+          stop();
           setError({ message: message.message, retry: request.kind });
         } else if (message.kind === "done") {
           operation.current = null;
@@ -216,12 +220,9 @@ export default function BackgroundRemoverPage() {
           }
           if (request.kind === "remove" && message.preview) {
             setResult({ output: message.output, downloadUrl: makeUrl(message.output), previewUrl: makeUrl(message.preview) });
-          } else if (request.kind === "flatten" && filename) {
-            const url = makeUrl(message.output);
-            triggerDownload(url, filename);
-            setDownloadNotice(`Customized PNG ready • ${formatBytes(message.output.size)}`);
-            // Give the browser time to accept the download on mobile.
-            setTimeout(() => release(url), 30_000);
+          } else if (request.kind === "flatten") {
+            release(customized?.url);
+            setCustomized({ url: makeUrl(message.output), size: message.output.size });
           }
         } else {
           setStage(message);
@@ -240,6 +241,7 @@ export default function BackgroundRemoverPage() {
   const imageBackground = background === "image" ? backdrop : undefined;
   const fallback = image ? defaultBackgroundFilename(image.file.name).replace(/\.png$/, "") : "image-no-background";
   const filename = backgroundFilename(name, fallback);
+  const customizedFilename = backgroundFilename(`${Array.from(filename.replace(/\.png$/, "")).slice(0, 46).join("")}-custom`, "image-custom");
   const customizable = Boolean(selectedColor || imageBackground);
   const flattening = Boolean(stage && result);
   const busy = Boolean(stage);
@@ -247,8 +249,7 @@ export default function BackgroundRemoverPage() {
   function downloadCustomized() {
     if (!result || !customizable || readingBackdrop) return;
     const choice = imageBackground ? { image: imageBackground.source } : { color: selectedColor! };
-    const customized = backgroundFilename(`${Array.from(filename.replace(/\.png$/, "")).slice(0, 46).join("")}-custom`, "image-custom");
-    run({ kind: "flatten", cutout: result.output, background: choice }, customized);
+    run({ kind: "flatten", cutout: result.output, background: choice });
   }
 
   const notice = error && (
@@ -294,8 +295,12 @@ export default function BackgroundRemoverPage() {
               <span className="font-medium text-foreground">{image.file.name}</span> · {image.width} × {image.height} px · {formatBytes(image.file.size)}
             </p>
           )}
-          <p className="text-sm text-muted-foreground">On first use, your browser downloads the AI model and runtime from iUseDaily. It can take a moment. Your image stays on your device.</p>
-          <ProcessingButton label="Remove background" loadingLabel="Processing" isProcessing={busy && !flattening} disabled={!image || isReading || busy || Boolean(result)} onClick={removeBackground} icon={Eraser} />
+          {!result && (
+            <>
+              <p className="text-sm text-muted-foreground">On first use, your browser downloads the AI model and runtime from iUseDaily. It can take a moment. Your image stays on your device.</p>
+              <ProcessingButton label="Remove background" loadingLabel="Processing" isProcessing={busy} disabled={!image || isReading || busy} onClick={removeBackground} icon={Eraser} />
+            </>
+          )}
           {!result && stage && (
             <div className="space-y-2" role="status">
               <p className="text-sm text-muted-foreground">{stageText(stage)}</p>
@@ -321,7 +326,7 @@ export default function BackgroundRemoverPage() {
                   className={field} aria-labelledby="background-choice-label" value={background} disabled={busy}
                   onChange={(event) => {
                     setBackground(event.target.value as Background);
-                    setDownloadNotice("");
+                    clearCustomized();
                     setError(undefined);
                   }}
                 >
@@ -336,7 +341,7 @@ export default function BackgroundRemoverPage() {
               {background === "custom" && (
                 <label className="flex items-center gap-3 text-sm font-medium">
                   Background color
-                  <input type="color" value={customColor} disabled={busy} className="h-11 w-14 rounded-lg border border-border bg-card" onChange={(event) => setCustomColor(event.target.value)} />
+                  <input type="color" value={customColor} disabled={busy} className="h-11 w-14 rounded-lg border border-border bg-card" onChange={(event) => { clearCustomized(); setCustomColor(event.target.value); }} />
                 </label>
               )}
               {background === "image" && (
@@ -365,7 +370,9 @@ export default function BackgroundRemoverPage() {
               <p className="text-xs text-muted-foreground">The transparent download keeps its alpha channel. The customized download uses an opaque background.</p>
               <div className="flex flex-wrap gap-2">
                 <a className={primary} href={result.downloadUrl} download={filename}><Download aria-hidden="true" className="size-4" />Download transparent PNG</a>
-                {customizable && <button className={button} type="button" disabled={busy || readingBackdrop} onClick={downloadCustomized}>Download customized PNG</button>}
+                {customized
+                  ? <a className={button} href={customized.url} download={customizedFilename}>Download customized PNG</a>
+                  : customizable && <button className={button} type="button" disabled={busy || readingBackdrop} onClick={downloadCustomized}>Create customized PNG</button>}
               </div>
             </div>
           </div>
@@ -376,7 +383,7 @@ export default function BackgroundRemoverPage() {
               <button className={button} type="button" onClick={stop}>Cancel</button>
             </div>
           )}
-          {downloadNotice && <p role="status" className="text-sm text-muted-foreground">{downloadNotice}</p>}
+          {customized && <p role="status" className="text-sm text-muted-foreground">Customized PNG ready · {formatBytes(customized.size)}</p>}
           <div className="flex flex-wrap gap-2">
             <button className={button} type="button" onClick={() => clear()}>Process another image</button>
             <button className={button} type="button" onClick={() => clear(true)}>Reset tool</button>

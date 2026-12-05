@@ -62,7 +62,7 @@ export const categoryContent = {
   Image: {
     title: "Free Online Image Tools",
     eyebrow: "Your image editing toolkit",
-    description: "Resize, crop, compress, and convert images for websites, profiles, and application forms. See what changes before sharing the exported image.",
+    description: "Resize, crop, compress and convert images, or remove a photo background to create a transparent PNG for a website, profile or listing.",
     overviewTitle: "Prepare images for the place they’ll be used",
     overview: [
       "Dimensions, file size, and format are separate decisions. Crop to frame the subject, resize to meet pixel requirements, then choose a format and quality setting. For front-end work, Image to Base64 can encode a small asset as text.",
@@ -73,7 +73,7 @@ export const categoryContent = {
       { title: "Social media", description: "Crop a photo around the subject to fit your intended post or profile frame.", tool: "/tools/image/crop", icon: LayoutGrid },
       { title: "Application photos", description: "Set the pixel dimensions requested by the form and check the exported size.", tool: "/tools/image/resize", icon: ScanLine },
       { title: "Design handoff", description: "Export a graphic in the format your collaborator’s workflow accepts.", tool: "/tools/image/convert", icon: PencilLine },
-      { title: "Product photography", description: "Correct a sideways shot before adding it to a listing.", tool: "/tools/image/rotate", icon: Camera },
+      { title: "Product photography", description: "Isolate a product on a transparent background before adding it to a listing.", tool: "/tools/image/background-remover", icon: Camera },
     ],
     steps: [
       ["Decide what to change", "Check the destination’s dimensions, file format, and size limit."],

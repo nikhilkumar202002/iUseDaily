@@ -164,15 +164,6 @@ export const tools: Tool[] = [
 
   // IMAGE TOOLS
   {
-    id: "image-background-remover",
-    name: "Background Remover",
-    description: "Remove image backgrounds automatically with our free AI background remover. Create transparent PNG images from JPG, PNG and WebP directly in your browser.",
-    category: "Image",
-    href: "/tools/image/background-remover",
-    icon: Eraser,
-    seo: { title: "Free AI Background Remover – Transparent PNG" },
-  },
-  {
     id: "image-compress",
     name: "Image Compressor",
     description: "Reduce image size while preserving quality.",
@@ -221,6 +212,16 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/base64",
     icon: FileInput,
+  },
+
+  {
+    id: "image-background-remover",
+    name: "Background Remover",
+    description: "Remove image backgrounds automatically with our free AI background remover. Create transparent PNG images from JPG, PNG and WebP directly in your browser.",
+    category: "Image",
+    href: "/tools/image/background-remover",
+    icon: Eraser,
+    seo: { title: "Free AI Background Remover – Transparent PNG" },
   },
 
   // TEXT TOOLS
