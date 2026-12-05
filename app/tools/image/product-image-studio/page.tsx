@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Download, GripVertical, Images, Trash2 } from "lucide-react";
-import { ToolPageLayout, ToolSidebar } from "@/app/components/tool-detail";
+import { ToolPageLayout } from "@/app/components/tool-detail";
 import { FileUpload, ProcessingButton, ToolError } from "@/src/components/tools/shared";
 import { Comparison } from "@/src/components/tools/shared/image-comparison";
 import { formatBytes } from "@/src/components/tools/processors/other/other-utils";
@@ -76,7 +76,7 @@ export default function ProductImageStudioPage() {
               upload.current?.querySelector("button")?.focus();
             }}>Clear all</button>
           </div>
-          <ol className="grid gap-2">
+          <ol className="grid gap-3 md:grid-cols-2">
             {items.map((item, index) => {
               const file = item.input.file;
               return (
@@ -138,8 +138,9 @@ export default function ProductImageStudioPage() {
     </div>
   );
 
-  const sidebar = (
-    <ToolSidebar title="Processing settings">
+  const processingSettings = (
+    <section aria-labelledby="studio-settings" className="min-w-0 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <h2 id="studio-settings" className="mb-4 text-lg font-semibold">Processing settings</h2>
       <details ref={configuration} open className="min-w-0 scroll-mt-20">
         <summary className="mb-3 cursor-pointer rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary">
           {editing ? "Individual image settings" : "Shared batch settings"}
@@ -174,38 +175,61 @@ export default function ProductImageStudioPage() {
           )}
         </SettingsPanel>
         {!editing && (
-          <div className="mt-4 grid min-w-0 gap-3">
-            <fieldset disabled={busy} className="min-w-0">
-              <details className="min-w-0 rounded-xl border border-border p-3">
-                <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary">Filenames and SKU mapping</summary>
-                <div className="mt-3 grid min-w-0 gap-3">
-                  <Choice label="Filename mode" value={studio.config.naming} options={[
-                    ["original", "Keep original stem"], ["prefix", "Add prefix"], ["suffix", "Add suffix"], ["sequence", "Sequential numbering"], ["product", "Product name and sequence"], ["sku", "SKU-based filename"],
-                  ]} onChange={(value) => studio.setConfig({ ...studio.config, naming: value })} />
-                  {studio.config.naming !== "original" && <TextField label="Naming text" value={studio.config.nameText}
-                    placeholder={studio.config.naming === "sku" ? "Fallback SKU" : "Optional batch text"}
-                    onChange={(value) => studio.setConfig({ ...studio.config, nameText: value })} />}
-                  <label className="grid min-w-0 gap-1 text-sm font-medium">
-                    Import SKU mapping CSV
-                    <input type="file" accept=".csv,text/csv" className="block w-full min-w-0 rounded-lg border border-border p-2 text-xs file:rounded-sm file:border-0 file:bg-muted file:p-1.5"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (file) void studio.importMapping(file);
-                        event.target.value = "";
-                      }} />
-                  </label>
-                  <p className="wrap-anywhere text-xs text-muted-foreground">Columns include original_filename and at least one of sku, product_name or output_filename.</p>
-                  {studio.mapping.size > 0 && <button type="button" className={button} onClick={() => studio.setMapping(new Map())}>Clear mapping ({studio.mapping.size} {studio.mapping.size === 1 ? "row" : "rows"})</button>}
-                </div>
-              </details>
-              <div className="mt-3">
-                <SavedStudioPresets config={studio.config} onLoad={studio.setConfig} onExport={studio.downloadText} />
+          <fieldset disabled={busy} className="mt-4 grid min-w-0 items-start gap-3 sm:grid-cols-2">
+            <details className="min-w-0 rounded-xl border border-border p-3">
+              <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary">Filenames and SKU mapping</summary>
+              <div className="mt-3 grid min-w-0 gap-3">
+                <Choice label="Filename mode" value={studio.config.naming} options={[
+                  ["original", "Keep original stem"], ["prefix", "Add prefix"], ["suffix", "Add suffix"], ["sequence", "Sequential numbering"], ["product", "Product name and sequence"], ["sku", "SKU-based filename"],
+                ]} onChange={(value) => studio.setConfig({ ...studio.config, naming: value })} />
+                {studio.config.naming !== "original" && <TextField label="Naming text" value={studio.config.nameText}
+                  placeholder={studio.config.naming === "sku" ? "Fallback SKU" : "Optional batch text"}
+                  onChange={(value) => studio.setConfig({ ...studio.config, nameText: value })} />}
+                <label className="grid min-w-0 gap-1 text-sm font-medium">
+                  Import SKU mapping CSV
+                  <input type="file" accept=".csv,text/csv" className="block w-full min-w-0 rounded-lg border border-border p-2 text-xs file:rounded-sm file:border-0 file:bg-muted file:p-1.5"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void studio.importMapping(file);
+                      event.target.value = "";
+                    }} />
+                </label>
+                <p className="wrap-anywhere text-xs text-muted-foreground">Columns include original_filename and at least one of sku, product_name or output_filename.</p>
+                {studio.mapping.size > 0 && <button type="button" className={button} onClick={() => studio.setMapping(new Map())}>Clear mapping ({studio.mapping.size} {studio.mapping.size === 1 ? "row" : "rows"})</button>}
               </div>
-            </fieldset>
-          </div>
+            </details>
+            <SavedStudioPresets config={studio.config} onLoad={studio.setConfig} onExport={studio.downloadText} />
+          </fieldset>
         )}
       </details>
-    </ToolSidebar>
+      {items.length > 0 && (
+        <div className="mt-5 space-y-3 border-t border-border pt-5">
+          <ProcessingButton
+            label={selected.length ? `Process selected (${selected.length})` : "Process selected images"}
+            loadingLabel="Processing batch"
+            isProcessing={Boolean(progress)}
+            disabled={busy || !selected.length}
+            onClick={() => studio.run(selected.map(({ id }) => id))}
+            onCancel={progress ? studio.cancel : undefined}
+            icon={Images}
+          />
+          {progress && (
+            <div className="space-y-2">
+              <p role="status" className="wrap-anywhere text-sm text-muted-foreground">{progress.done} of {progress.total} finished · {progress.name} · {progress.stage.text}</p>
+              <progress className="block w-full accent-primary" aria-label="Batch progress" max={progress.total} value={progress.done} />
+              {progress.stage.bytes && <progress className="block w-full accent-primary" aria-label="AI model download progress" max={progress.stage.bytes.total} value={progress.stage.bytes.current} />}
+            </div>
+          )}
+          {failed.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={button} disabled={busy} onClick={() => studio.run(failed.map(({ id }) => id))}>Retry failed images</button>
+              {aiFailures.length > 0 && <button type="button" className={button} disabled={busy} onClick={() => studio.run(aiFailures.map(({ id }) => id), true)}>Retry without background removal</button>}
+              <button type="button" className={button} disabled={busy} onClick={() => studio.selection((item) => item.selected && item.status !== "Failed")}>Skip failed images</button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 
   const output = active?.result;
@@ -251,31 +275,6 @@ export default function ProductImageStudioPage() {
           )}
         </section>
       )}
-      <div className={active ? "space-y-3 border-t border-border pt-5" : "space-y-3"}>
-        <ProcessingButton
-          label={selected.length ? `Process selected (${selected.length})` : "Process selected images"}
-          loadingLabel="Processing batch"
-          isProcessing={Boolean(progress)}
-          disabled={busy || !selected.length}
-          onClick={() => studio.run(selected.map(({ id }) => id))}
-          onCancel={progress ? studio.cancel : undefined}
-          icon={Images}
-        />
-        {progress && (
-          <div className="space-y-2">
-            <p role="status" className="wrap-anywhere text-sm text-muted-foreground">{progress.done} of {progress.total} finished · {progress.name} · {progress.stage.text}</p>
-            <progress className="block w-full accent-primary" aria-label="Batch progress" max={progress.total} value={progress.done} />
-            {progress.stage.bytes && <progress className="block w-full accent-primary" aria-label="AI model download progress" max={progress.stage.bytes.total} value={progress.stage.bytes.current} />}
-          </div>
-        )}
-        {failed.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={button} disabled={busy} onClick={() => studio.run(failed.map(({ id }) => id))}>Retry failed images</button>
-            {aiFailures.length > 0 && <button type="button" className={button} disabled={busy} onClick={() => studio.run(aiFailures.map(({ id }) => id), true)}>Retry without background removal</button>}
-            <button type="button" className={button} disabled={busy} onClick={() => studio.selection((item) => item.selected && item.status !== "Failed")}>Skip failed images</button>
-          </div>
-        )}
-      </div>
       {items.length > 0 && (
         <section aria-labelledby="studio-downloads" className="space-y-3 border-t border-border pt-5">
           <h2 id="studio-downloads" className="text-base font-semibold">Batch downloads</h2>
@@ -298,5 +297,16 @@ export default function ProductImageStudioPage() {
     </div>
   );
 
-  return <ToolPageLayout tool={studioMetadata} workspaceContent={workspace} sidebarContent={sidebar} resultContent={items.length > 0 ? results : undefined} />;
+  return (
+    <ToolPageLayout
+      tool={studioMetadata}
+      workspaceContent={workspace}
+      resultContent={(
+        <div className="space-y-6">
+          {processingSettings}
+          {items.length > 0 && results}
+        </div>
+      )}
+    />
+  );
 }

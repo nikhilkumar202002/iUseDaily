@@ -124,116 +124,126 @@ export function SettingsPanel({ config, onChange, onPreset, disabled, individual
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-4 disabled:opacity-60">
       {children}
-      {onPreset && (
-        <>
-          <Choice label="Starting preset" value={config.preset} options={[
-            ...studioPresets.map(({ id, label, width, height }) => [id, `${label} · ${width} × ${height}`] as const), ["custom", "Custom dimensions"],
-          ]} onChange={onPreset} />
-          {marketplace && (
-            <p className={hint}>
-              {marketplace.guidance} Checked {marketplace.verified}. <a href={marketplace.url} target="_blank" rel="noreferrer" className="text-primary underline">Official guidance</a>
-            </p>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="min-w-0 space-y-3">
+          {onPreset && (
+            <>
+              <Choice label="Starting preset" value={config.preset} options={[
+                ...studioPresets.map(({ id, label, width, height }) => [id, `${label} · ${width} × ${height}`] as const), ["custom", "Custom dimensions"],
+              ]} onChange={onPreset} />
+              {marketplace && (
+                <p className={hint}>
+                  {marketplace.guidance} Checked {marketplace.verified}. <a href={marketplace.url} target="_blank" rel="noreferrer" className="text-primary underline">Official guidance</a>
+                </p>
+              )}
+            </>
           )}
-        </>
-      )}
-      <Choice label="Canvas mode" value={config.sizing} options={[
-        ["exact", "Exact canvas · fit image"], ["fit", "Fit within dimensions"], ["fill", "Fill and crop"], ["original", "Original size"],
-      ]} onChange={(value) => update("sizing", value)} />
-      {config.sizing !== "original" && (
-        <>
-          <div className="grid grid-cols-2 gap-2">
-            <NumberField label="Width (px)" value={config.width} min={1} max={studioLimits.outputEdge} onChange={(value) => dimensions("width", value)} />
-            <NumberField label="Height (px)" value={config.height} min={1} max={studioLimits.outputEdge} onChange={(value) => dimensions("height", value)} />
-          </div>
-          <Check label="Lock canvas aspect ratio" checked={config.lockAspect} onChange={(value) => update("lockAspect", value)} />
-        </>
-      )}
-      <Check label="Prevent upscaling the product" checked={config.preventUpscale} onChange={(value) => update("preventUpscale", value)} />
-      <p className={hint}>Canvas dimensions set the export. Product proportions are preserved. Product scale and padding change how the image sits inside it. Output limit {studioLimits.outputPixels / 1e6} MP.</p>
-      <Choice label="Output format" value={config.format} options={Object.entries(formats) as [StudioFormat, string][]}
-        onChange={(value) => onChange({ format: value, ...(value === "jpeg" && config.background === "transparent" && { background: "white" }) })} />
-      <Section label="Background">
-        {canUseAi || config.ai ? (
-          <Check label="Remove original background with AI" checked={config.ai} onChange={(value) => update("ai", value)} />
-        ) : (
-          <p className={hint}>AI needs a current browser with worker canvas and WebAssembly support.</p>
-        )}
-        <Choice label="Output background" value={config.background} options={[
-          ...(config.format === "jpeg" ? [] : [["transparent", "Transparent (PNG / WebP)"] as const]),
-          ["white", "Pure white"], ["black", "Black"], ["color", "Custom solid colour"], ["image", "Custom background image"],
-        ]} onChange={(value) => update("background", value)} />
-        {config.background === "color" && <Color label="Canvas colour" value={config.color} onChange={(value) => update("color", value)} />}
-        {config.background === "image" && <AssetField label="Background image" filename={assets.background} onFile={(file) => onAsset("background", file)} clear={() => clearAsset("background")} />}
-        <p className={hint}>{config.ai
-          ? "The browser downloads model assets from iUseDaily when AI processing starts. Your images stay on this device."
-          : "The canvas colour shows around the photo and through existing transparency. An opaque photo keeps its original background."}</p>
-      </Section>
-      <Section label="Placement and rotation">
-        <Check label="Centre on visible foreground" checked={config.centerForeground} onChange={(value) => update("centerForeground", value)} />
-        <p className={hint}>Uses AI or existing transparency when available. Otherwise placement uses the entire source.</p>
-        <div className="grid grid-cols-2 gap-2">
-          <NumberField label="Padding (%)" value={config.padding} min={0} max={40} onChange={(value) => update("padding", value)} />
-          <NumberField label="Product scale (%)" value={config.scale} min={25} max={200} onChange={(value) => update("scale", value)} />
-          <Choice label="Horizontal alignment" value={config.alignX} options={axesX} onChange={(value) => update("alignX", value)} />
-          <Choice label="Vertical alignment" value={config.alignY} options={axesY} onChange={(value) => update("alignY", value)} />
-          {individual && <>
-            <NumberField label="Horizontal offset (%)" value={config.offsetX} min={-50} max={50} onChange={(value) => update("offsetX", value)} />
-            <NumberField label="Vertical offset (%)" value={config.offsetY} min={-50} max={50} onChange={(value) => update("offsetY", value)} />
-          </>}
+          <Choice label="Canvas mode" value={config.sizing} options={[
+            ["exact", "Exact canvas · fit image"], ["fit", "Fit within dimensions"], ["fill", "Fill and crop"], ["original", "Original size"],
+          ]} onChange={(value) => update("sizing", value)} />
         </div>
-        <Choice label="Rotation" value={String(config.rotation) as "0" | "90" | "180" | "270"} options={[
-          ["0", "None"], ["90", "90° clockwise"], ["180", "180°"], ["270", "90° counterclockwise"],
-        ]} onChange={(value) => update("rotation", Number(value) as StudioConfig["rotation"])} />
-      </Section>
-      <Section label="Watermark">
-        {marketplace?.noWatermark ? <p className={hint}>Watermarks are disabled for this marketplace preset.</p> : (
-          <>
-            <Choice label="Watermark type" value={config.watermark} options={[
-              ["none", "None"], ["text", "Text"], ["logo", "Logo image"],
-            ]} onChange={(value) => update("watermark", value)} />
-            {config.watermark === "text" && (
-              <>
-                <TextField label="Watermark text" value={config.watermarkText} onChange={(value) => update("watermarkText", value)} />
-                <Color label="Text colour" value={config.watermarkColor} onChange={(value) => update("watermarkColor", value)} />
-                <div className="grid grid-cols-2 gap-2">
-                  <NumberField label="Font size (px)" value={config.watermarkSize} min={6} max={500} onChange={(value) => update("watermarkSize", value)} />
-                  <NumberField label="Text rotation (°)" value={config.watermarkRotation} min={-180} max={180} onChange={(value) => update("watermarkRotation", value)} />
-                </div>
-              </>
-            )}
-            {config.watermark === "logo" && (
-              <>
-                <AssetField label="Logo image" filename={assets.logo} onFile={(file) => onAsset("logo", file)} clear={() => clearAsset("logo")} />
-                <NumberField label="Logo width (%)" value={config.logoScale} min={5} max={100} onChange={(value) => update("logoScale", value)} />
-              </>
-            )}
-            {config.watermark !== "none" && (
-              <>
-                <div className="grid grid-cols-2 gap-2">
-                  <NumberField label="Opacity (%)" value={config.watermarkOpacity} min={0} max={100} onChange={(value) => update("watermarkOpacity", value)} />
-                  <NumberField label="Watermark padding (px)" value={config.watermarkPadding} min={0} max={500} onChange={(value) => update("watermarkPadding", value)} />
-                </div>
-                <Choice label="Watermark position" value={config.watermarkPosition} options={[
-                  ["top-left", "Top left"], ["top-right", "Top right"], ["center", "Centre"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"],
-                ]} onChange={(value) => update("watermarkPosition", value)} />
-                <p className={hint}>Process one image to preview the watermark before processing the rest.</p>
-              </>
-            )}
-          </>
-        )}
-      </Section>
-      <Section label="Quality and compression">
-        {config.format === "png" ? <p className={hint}>PNG uses lossless encoding and can be larger than the source.</p> : (
-          <>
-            {!config.originalQuality && <NumberField label="Encoding quality (%)" value={config.quality} min={10} max={100} onChange={(value) => update("quality", value)} />}
-            <NumberField label="Size target (KB, 0 to disable)" value={config.targetKiB} min={0} max={15000} onChange={(value) => update("targetKiB", value)} />
-            <p className={hint}>The studio tries lower quality without changing canvas dimensions and reports when the target cannot be met.</p>
-          </>
-        )}
-        <Check label="Use original quality where possible" checked={config.originalQuality} onChange={(value) => update("originalQuality", value)} />
-        <Check label="Remove source metadata" checked={config.stripMetadata} onChange={(value) => update("stripMetadata", value)} />
-        <p className={hint}>Canvas exports omit source EXIF. Original quality reuses compatible bytes only in Original size without edits, foreground centering, a size target or metadata removal. Otherwise it uses the highest browser encoding quality.</p>
-      </Section>
+        <div className="min-w-0 space-y-3">
+          {config.sizing !== "original" && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <NumberField label="Width (px)" value={config.width} min={1} max={studioLimits.outputEdge} onChange={(value) => dimensions("width", value)} />
+                <NumberField label="Height (px)" value={config.height} min={1} max={studioLimits.outputEdge} onChange={(value) => dimensions("height", value)} />
+              </div>
+              <Check label="Lock canvas aspect ratio" checked={config.lockAspect} onChange={(value) => update("lockAspect", value)} />
+            </>
+          )}
+          <Check label="Prevent upscaling the product" checked={config.preventUpscale} onChange={(value) => update("preventUpscale", value)} />
+          <p className={hint}>Canvas dimensions set the export. Product proportions are preserved. Product scale and padding change how the image sits inside it. Output limit {studioLimits.outputPixels / 1e6} MP.</p>
+        </div>
+        <div className="min-w-0">
+          <Choice label="Output format" value={config.format} options={Object.entries(formats) as [StudioFormat, string][]}
+            onChange={(value) => onChange({ format: value, ...(value === "jpeg" && config.background === "transparent" && { background: "white" }) })} />
+        </div>
+      </div>
+      <div className="grid items-start gap-3 sm:grid-cols-2">
+        <Section label="Background">
+          {canUseAi || config.ai ? (
+            <Check label="Remove original background with AI" checked={config.ai} onChange={(value) => update("ai", value)} />
+          ) : (
+            <p className={hint}>AI needs a current browser with worker canvas and WebAssembly support.</p>
+          )}
+          <Choice label="Output background" value={config.background} options={[
+            ...(config.format === "jpeg" ? [] : [["transparent", "Transparent (PNG / WebP)"] as const]),
+            ["white", "Pure white"], ["black", "Black"], ["color", "Custom solid colour"], ["image", "Custom background image"],
+          ]} onChange={(value) => update("background", value)} />
+          {config.background === "color" && <Color label="Canvas colour" value={config.color} onChange={(value) => update("color", value)} />}
+          {config.background === "image" && <AssetField label="Background image" filename={assets.background} onFile={(file) => onAsset("background", file)} clear={() => clearAsset("background")} />}
+          <p className={hint}>{config.ai
+            ? "The browser downloads model assets from iUseDaily when AI processing starts. Your images stay on this device."
+            : "The canvas colour shows around the photo and through existing transparency. An opaque photo keeps its original background."}</p>
+        </Section>
+        <Section label="Placement and rotation">
+          <Check label="Centre on visible foreground" checked={config.centerForeground} onChange={(value) => update("centerForeground", value)} />
+          <p className={hint}>Uses AI or existing transparency when available. Otherwise placement uses the entire source.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <NumberField label="Padding (%)" value={config.padding} min={0} max={40} onChange={(value) => update("padding", value)} />
+            <NumberField label="Product scale (%)" value={config.scale} min={25} max={200} onChange={(value) => update("scale", value)} />
+            <Choice label="Horizontal alignment" value={config.alignX} options={axesX} onChange={(value) => update("alignX", value)} />
+            <Choice label="Vertical alignment" value={config.alignY} options={axesY} onChange={(value) => update("alignY", value)} />
+            {individual && <>
+              <NumberField label="Horizontal offset (%)" value={config.offsetX} min={-50} max={50} onChange={(value) => update("offsetX", value)} />
+              <NumberField label="Vertical offset (%)" value={config.offsetY} min={-50} max={50} onChange={(value) => update("offsetY", value)} />
+            </>}
+          </div>
+          <Choice label="Rotation" value={String(config.rotation) as "0" | "90" | "180" | "270"} options={[
+            ["0", "None"], ["90", "90° clockwise"], ["180", "180°"], ["270", "90° counterclockwise"],
+          ]} onChange={(value) => update("rotation", Number(value) as StudioConfig["rotation"])} />
+        </Section>
+        <Section label="Watermark">
+          {marketplace?.noWatermark ? <p className={hint}>Watermarks are disabled for this marketplace preset.</p> : (
+            <>
+              <Choice label="Watermark type" value={config.watermark} options={[
+                ["none", "None"], ["text", "Text"], ["logo", "Logo image"],
+              ]} onChange={(value) => update("watermark", value)} />
+              {config.watermark === "text" && (
+                <>
+                  <TextField label="Watermark text" value={config.watermarkText} onChange={(value) => update("watermarkText", value)} />
+                  <Color label="Text colour" value={config.watermarkColor} onChange={(value) => update("watermarkColor", value)} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <NumberField label="Font size (px)" value={config.watermarkSize} min={6} max={500} onChange={(value) => update("watermarkSize", value)} />
+                    <NumberField label="Text rotation (°)" value={config.watermarkRotation} min={-180} max={180} onChange={(value) => update("watermarkRotation", value)} />
+                  </div>
+                </>
+              )}
+              {config.watermark === "logo" && (
+                <>
+                  <AssetField label="Logo image" filename={assets.logo} onFile={(file) => onAsset("logo", file)} clear={() => clearAsset("logo")} />
+                  <NumberField label="Logo width (%)" value={config.logoScale} min={5} max={100} onChange={(value) => update("logoScale", value)} />
+                </>
+              )}
+              {config.watermark !== "none" && (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <NumberField label="Opacity (%)" value={config.watermarkOpacity} min={0} max={100} onChange={(value) => update("watermarkOpacity", value)} />
+                    <NumberField label="Watermark padding (px)" value={config.watermarkPadding} min={0} max={500} onChange={(value) => update("watermarkPadding", value)} />
+                  </div>
+                  <Choice label="Watermark position" value={config.watermarkPosition} options={[
+                    ["top-left", "Top left"], ["top-right", "Top right"], ["center", "Centre"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"],
+                  ]} onChange={(value) => update("watermarkPosition", value)} />
+                  <p className={hint}>Process one image to preview the watermark before processing the rest.</p>
+                </>
+              )}
+            </>
+          )}
+        </Section>
+        <Section label="Quality and compression">
+          {config.format === "png" ? <p className={hint}>PNG uses lossless encoding and can be larger than the source.</p> : (
+            <>
+              {!config.originalQuality && <NumberField label="Encoding quality (%)" value={config.quality} min={10} max={100} onChange={(value) => update("quality", value)} />}
+              <NumberField label="Size target (KB, 0 to disable)" value={config.targetKiB} min={0} max={15000} onChange={(value) => update("targetKiB", value)} />
+              <p className={hint}>The studio tries lower quality without changing canvas dimensions and reports when the target cannot be met.</p>
+            </>
+          )}
+          <Check label="Use original quality where possible" checked={config.originalQuality} onChange={(value) => update("originalQuality", value)} />
+          <Check label="Remove source metadata" checked={config.stripMetadata} onChange={(value) => update("stripMetadata", value)} />
+          <p className={hint}>Canvas exports omit source EXIF. Original quality reuses compatible bytes only in Original size without edits, foreground centering, a size target or metadata removal. Otherwise it uses the highest browser encoding quality.</p>
+        </Section>
+      </div>
     </fieldset>
   );
 }
