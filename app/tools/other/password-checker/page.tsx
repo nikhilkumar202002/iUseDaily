@@ -291,7 +291,7 @@ export default function PasswordCheckerPage() {
               className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs transition-all ${
                 assessment.variety.hasLowercase
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-border bg-muted/20 text-muted-foreground opacity-60"
+                  : "border-border bg-muted/20 text-muted-foreground"
               }`}
             >
               {assessment.variety.hasLowercase ? (
@@ -310,7 +310,7 @@ export default function PasswordCheckerPage() {
               className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs transition-all ${
                 assessment.variety.hasUppercase
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-border bg-muted/20 text-muted-foreground opacity-60"
+                  : "border-border bg-muted/20 text-muted-foreground"
               }`}
             >
               {assessment.variety.hasUppercase ? (
@@ -329,7 +329,7 @@ export default function PasswordCheckerPage() {
               className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs transition-all ${
                 assessment.variety.hasNumbers
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-border bg-muted/20 text-muted-foreground opacity-60"
+                  : "border-border bg-muted/20 text-muted-foreground"
               }`}
             >
               {assessment.variety.hasNumbers ? (
@@ -348,7 +348,7 @@ export default function PasswordCheckerPage() {
               className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs transition-all ${
                 assessment.variety.hasSymbols
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-border bg-muted/20 text-muted-foreground opacity-60"
+                  : "border-border bg-muted/20 text-muted-foreground"
               }`}
             >
               {assessment.variety.hasSymbols ? (

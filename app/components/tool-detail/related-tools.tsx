@@ -63,6 +63,7 @@ export function RelatedTools({
             <Link
               key={tool.id}
               href={tool.href}
+              prefetch={false}
               className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
             >
               <div>

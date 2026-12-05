@@ -15,13 +15,24 @@ async function request(path, status = 200) {
   return response;
 }
 
+const titles = new Set();
+const descriptions = new Set();
 for (const path of publicPaths) {
   const html = await (await request(path)).text();
   const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
   assert.equal(canonicals.length, 1, `Expected one canonical URL for ${path}`);
   const canonical = canonicals[0][1];
   assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, path);
-  assert.match(html, /<h1(?:\s|>)/, path);
+  const initialMain = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "";
+  assert.equal([...initialMain.matchAll(/<h1(?:\s|>)/g)].length, 1, `Expected one H1 for ${path}`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert.ok(title && !titles.has(title), `Missing or duplicate title for ${path}`);
+  assert.ok(description && !descriptions.has(description), `Missing or duplicate description for ${path}`);
+  titles.add(title);
+  descriptions.add(description);
+  assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`), path);
+  assert.ok(html.includes('<meta name="twitter:card"'), path);
   structuredData(html);
   if (path !== "/") assert.doesNotMatch(html, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/, path);
   assert.equal(new URL(canonical).href, new URL(path, site.origin).href, path);
@@ -85,6 +96,7 @@ for (const path of ["/organizer/workspace", "/organizer/tasks", "/organizer/note
 }
 
 const missing = await (await request("/missing-page-smoke-check", 404)).text();
+assert.doesNotMatch(missing, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/);
 assert.ok(missing.includes("Page not found") && missing.includes("Browse tools"));
 
 for (const path of ["/favicon.png", "/main-logo.png", "/main-logo-dark.png"]) {

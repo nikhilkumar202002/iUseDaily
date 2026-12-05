@@ -10,3 +10,110 @@
 - Cloudflare already serves extensionless canonical paths. Static build packaging and the configured asset directory are in place. The package deploy script currently selects the standard Next.js build instead of the Cloudflare export.
 - Google review depends on original content, accessible navigation and applicable privacy and consent obligations. Dashboard status, account eligibility and approval were unavailable. [AdSense Program policies](https://support.google.com/publisherpolicies/answer/48182) · [Google-certified CMP requirements](https://support.google.com/adsense/answer/13554116)
 
+## Corrections implemented
+
+- **Homepage, directory and About.** Kept the search, cards, design system and category filters. Added audience-specific use cases, practical workflows, the browser-processing explanation, a guide selection, and a compact roadmap. The initial All Tools HTML now contains the tool directory and heading. Search query and category filters continue to work after hydration. About explains the platform, current catalog, mission, accessibility approach and support contact. Removed an unsupported audience-size claim.
+- **Tool content.** Added a distinct worked example and limitations to every tool, with relevant guide links. Kept existing processors and controls. Corrected PDF merge preservation claims, described the actual object-stream compression behavior, qualified PDF and password processing, and replaced outdated GST rate claims with guidance to check the applicable rate. Added health, finance and tax limitations alongside the relevant tools.
+- **Categories and guides.** Added five indexable category directories and 12 statically generated guides. Articles include categories, a featured listing, anchored contents, dates, reading time, breadcrumbs, related tools and related articles. Reviewed tool steps against source and generated behavior. Verified examples against CBIC guidance, the implemented EMI formula, format documentation and NIST password guidance where relevant. The application-photo guide links to Kerala PSC instructions and labels its practice dimensions as an example. No unfinished articles are publicly linked or indexed. The first-edition date records article preparation for this release.
+- **Legal and support.** Expanded Privacy Policy and added Terms and Conditions, Cookie Policy and Disclaimer. Linked them from the footer. Added clipboard copy, a status announcement and safe issue-reporting guidance to the existing Contact layout. The Cloudflare export fixes the support inbox to `app.iusedaily@gmail.com`.
+- **Navigation and accessibility.** Added completed content to the main menu and the shared footer. Moved future products into the roadmap. Added accessible labels to previously unnamed controls and raised contrast in badges, helper text and results. Organizer and AI Assistant source and preview URLs remain available. Both previews emit `noindex, follow` and are outside the sitemap.
+- **Static delivery and performance.** Fixed the package deploy command to build the Cloudflare export. Kept extensionless canonical URLs, the verification-file redirect and static 404 behavior. Added Cloudflare `Referrer-Policy` and `X-Content-Type-Options` rules without introducing CSP. The two losslessly encoded WebP logos total 175,278 bytes, down from 456,603 bytes for the two PNG originals. The originals remain available for sharing and compatibility. Removed unused global monospace font preloading and automatic third-party analytics requests. Retained on-demand PDF.js loading and checked its worker MIME type.
+- **Dependency security.** Moved the shadcn CLI to development dependencies and selected patched `cross-spawn`, `minimatch` and `ws` versions. Verified frozen installation and local Wrangler execution with the packaged binaries. The final full-lockfile `pnpm audit` reported no known vulnerabilities. This audit does not establish the absence of undisclosed dependency issues.
+
+## AdSense, privacy and Cloudflare
+
+| Item | Observed status |
+| --- | --- |
+| Publisher | The configured publisher ID is `ca-pub-6182975591756557`. The authorized-seller record uses `pub-6182975591756557`. Confirm account ownership in AdSense. |
+| Live baseline | The production homepage had one matching tag in initial HTML. The live `/ads.txt` returned HTTP 200 and `text/plain` without redirection. This was the existing deployment. |
+| Exported verification | The local Cloudflare export contains one async AdSense verification script on the homepage and the exact `ads.txt` record. Tool pages, preview pages and the 404 omit the script. A browser check confirmed that homepage-to-tools navigation starts a new document. |
+| Ad placement | No ad units, slot IDs or automated ad placement code were added. Auto ads is an AdSense account setting and remains an owner check. The homepage verification tag can contact Google. |
+| Analytics | The release pauses the prior GTM, Meta Pixel and Clarity bootstraps, including Meta’s no-script beacon. GTM-container tags and deployed GA status could only be checked in the owners’ dashboards. Tool QA observed zero third-party requests during the representative flows. |
+| Consent | There is no live CMP or withdrawal control in this export. Configure Google Privacy & Messaging or another certified CMP before enabling applicable ad serving. Validate acceptance, refusal and withdrawal and avoid loading analytics or session recording on tool workspaces when it could expose sensitive values. |
+| Cloudflare | Wrangler locally served the build, the ads record, the PDF worker, metadata and not-found routes. Zone-level Bot Fight Mode, WAF, Access, verified bot handling, country restrictions and Rocket Loader require private dashboard access. |
+| Data and legal | Confirm the operator’s legal identity or required public contact details, retention practices, applicable rights and international transfer disclosures, child privacy obligations, and when the revised policy becomes effective on the live site. The repository does not establish those facts. |
+
+[Google Publisher Policies](https://support.google.com/publisherpolicies/answer/48182) · [Google-certified CMP requirements](https://support.google.com/adsense/answer/13554116) · [Google Privacy & Messaging](https://support.google.com/adsense/answer/10961068) · [Cloudflare static asset routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) · [Cloudflare static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/)
+
+## Technical SEO and release checks
+
+- The Cloudflare build pins canonicals and sitemap URLs to `https://iusedaily.app`. Verified 59 indexable routes with HTTP 200, one canonical URL, distinct titles and descriptions, one heading in the initial main content, Open Graph URL, Twitter card and no unintended noindex tag. The 59 routes comprise six primary pages, four legal pages, five category pages, the existing India collection, 31 tools and 12 articles.
+- Checked JSON-LD parsing, regional metadata and collection links, tool breadcrumbs and publisher identity. Article pages add Article and BreadcrumbList markup. No ratings or reviews were added. The previews, gated workspaces and errors are excluded from the sitemap. Article entries carry their editorial dates. Other routes omit unverified modification dates.
+- Parsed generated HTML to check internal destination files and in-page anchor IDs, including links that browsers can follow without JavaScript. Existing external profile links and service-provider accounts were not authenticated or modified. Google’s live crawler access and indexation remain account checks.
+- The production build emitted `out/ads.txt`, `out/robots.txt`, `out/sitemap.xml`, tool and content routes, and the fallback page. Local smoke checks covered the PDF worker version and the search verification routing. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview)
+
+## Owner launch checklist
+
+1. Send a test message to the official support mailbox from an account you control and confirm it arrives and can be answered.
+2. Review the policies with the responsible operator or adviser. Confirm the operator details and site’s actual retention, transfer and contact practices. Update the effective date if the production rollout date changes.
+3. In AdSense, open **Privacy & messaging** and set up the European regulations message for iusedaily.app for the EEA, UK and Switzerland. Select the relevant vendors and choices, publish when configured and check the entry point for changing or withdrawing consent.
+4. Keep optional analytics paused until its configuration is reviewed. Audit GTM tags and any Google Analytics, Meta and Clarity account settings. Use a CMP that controls the tags you actually enable. Verify denied consent, accepted consent and withdrawal in browser network inspection. Keep file names, tool text, QR contents and calculator or password values out of events and recordings.
+5. In Cloudflare, check Security Events for real Googlebot, Mediapartners-Google, AdsBot-Google and Bingbot logs. Review verified-bot access, Bot Fight Mode, WAF and rate-limit rules, challenge actions, country restrictions, Cloudflare Access, Rocket Loader and redirect rules. Use scoped corrections where a verified crawler is challenged.
+6. Deploy the reviewed version by running `pnpm build:cloudflare && pnpm exec wrangler deploy`. This audit used local Wrangler only.
+7. Fetch [production ads.txt](https://iusedaily.app/ads.txt) after deployment. Confirm status 200, `text/plain`, the exact record and no redirect.
+8. View source for [the production homepage](https://iusedaily.app/) and confirm one verification tag and the expected publisher ID. Confirm AdSense **Sites** shows the correct domain and verification state. Check that Auto ads remains off.
+9. In Search Console, resubmit [sitemap.xml](https://iusedaily.app/sitemap.xml) if needed and verify successful parsing.
+10. Use URL Inspection on the homepage, an article and a tool. Check the selected canonical, indexing eligibility and any crawl or rendering errors. Inspect a preview to confirm its intended noindex status.
+11. Request AdSense review after resolving the dashboard and privacy checks. Confirm owner eligibility in AdSense. [Google’s site review workflow](https://support.google.com/adsense/answer/12169212)
+12. After approval and consent validation, configure real slot IDs and audit placements for accidental clicks, spacing and layout shift. Keep placements away from uploads, downloads and tool controls, and off preview and error pages.
+
+## Functional testing
+
+`pnpm test` passed 40 existing processor audit assertions and 33 Node tests. Browser QA used generated two-page PDFs, a generated 160 × 120 PNG, invented text and passwords, and sparse invalid files. The table records representative successful workflows, including checks of downloaded file contents for merge, rotate and protection. Browser network interception recorded attempted third-party requests. It was used for observation as well as to prevent test traffic from contacting vendors.
+
+**Mobile** means the tested page fit a 360-pixel viewport without horizontal overflow. Desktop checks used 1280 pixels. **Local** means zero attempted third-party requests from the tested tool route and workflow. Static route and layout checks cover every tool. They do not claim full screen-reader coverage, every device configuration, worst-case memory behavior, every browser file decoder, or every optional control.
+
+| Tool | Functional status | Content quality | Mobile | Privacy | Test result and remaining limits |
+| --- | --- | --- | --- | --- | --- |
+| Merge PDF | Passed | Example and limits | Fit | Local | Combined two files and verified four output pages. Interactive forms, links and tagged PDF preservation remain file-specific. |
+| Split PDF | Passed | Example and limits | Fit | Local | Split a document into individual pages and downloaded a PDF. Other range and selection modes have narrower processor coverage. |
+| Compress PDF | Passed | Example and limits | Fit | Local | Downloaded an optimized PDF. Existing test covers Basic metadata. Size savings and form behavior vary with the file. |
+| Rotate PDF | Passed | Example and limits | Fit | Local | Verified the downloaded PDF includes a changed page rotation. Mixed-orientation selections remain a broader regression case. |
+| PDF to Image | Passed | Example and limits | Fit | Local | Rendered and downloaded a PNG using the local PDF worker. Very high-resolution and long-document memory behavior remains device-specific. |
+| Image to PDF | Passed | Example and limits | Fit | Local | Created a PDF from a generated PNG. Large batches and uncommon color profiles remain device-specific. |
+| PDF to Text | Passed | Example and limits | Fit | Local | Extracted known PDF text. Scanned PDFs require a separate OCR workflow. |
+| Protect PDF | Passed | Example and limits | Fit | Local | Downloaded a result with a PDF encryption dictionary. Reader compatibility and every permission combination remain outside the browser test. |
+| Compress Image | Passed | Example and limits | Fit | Local | Downloaded a compressed PNG. Actual reduction and lossy encoder behavior depend on input and format. |
+| Resize Image | Passed | Example and limits | Fit | Local | Downloaded PNG from a test image. Device-specific maximum canvas size is a separate constraint. |
+| Crop Image | Passed | Example and limits | Fit | Local | Downloaded a crop. Full touch-gesture and assistive-technology testing remains open. |
+| Convert Image | Passed | Example and limits | Fit | Local | Converted PNG to WebP and downloaded it. Decoder support varies by browser and source type. |
+| Rotate Image | Passed | Example and limits | Fit | Local | Downloaded transformed PNG. Multiple-angle and multi-file combinations need broader coverage. |
+| Image to Base64 | Passed | Example and limits | Fit | Local | Downloaded text from a PNG conversion. SVG and animated-image inputs merit their own fixture tests. |
+| Word Counter | Passed | Example and limits | Fit | Local | Counted three words and cleared the input. Other language tokenization can differ from editors. |
+| Character Counter | Passed | Example and limits | Fit | Local | Exercised mixed text with an emoji. Platform-specific grapheme and byte counts vary. |
+| Case Converter | Passed | Example and limits | Fit | Local | Verified exact uppercase output. Locale- and acronym-specific results should be reviewed by the user. |
+| Remove Duplicates | Passed | Example and limits | Fit | Local | Verified that duplicate lines were removed while preserving order. Advanced matching modes have separate processor coverage. |
+| Text Compare | Passed | Example and limits | Fit | Local | Compared changed lines and downloaded a patch. Very large inputs were outside the browser fixture. |
+| Lorem Ipsum Generator | Passed | Example and limits | Fit | Local | Regenerated placeholder text and checked that output was populated. All mode and separator combinations were outside the browser fixture. |
+| Percentage Calculator | Passed | Example and limits | Fit | Local | Verified 25% of 240 equals 60. Checked that empty input withheld the copyable result. |
+| Age Calculator | Passed | Example and limits | Fit | Local | Verified 26 years and six months from specified dates. Checked empty date handling. |
+| BMI Calculator | Passed | Example and limits | Fit | Local | Verified that 81 kg and 180 cm yield 25.0. Rejected zero height. |
+| Discount Calculator | Passed | Example and limits | Fit | Local | Verified a 15% discount on 200 yields 170. Checked empty input handling. |
+| GST Calculator | Passed | Example and limits | Fit | Local | Verified that adding a selected 18% to ₹2,000 gives ₹2,360. Checked empty input handling. |
+| Loan EMI Calculator | Passed | Example and limits | Fit | Local | Verified the rounded ₹10,662 example, downloaded the schedule CSV and checked empty input handling. |
+| Date Difference Calculator | Passed | Example and limits | Fit | Local | Verified a seven-day elapsed interval and checked empty input handling. |
+| QR Code Generator | Passed | Example and limits | Fit | Local | Changed a destination and downloaded SVG. Physical printing and scan distance were outside the test. |
+| Password Generator | Passed | Example and limits | Fit | Local | Changed requested length, regenerated and checked the result display. Existing processor tests cover length and character pools. |
+| Time Converter | Passed | Example and limits | Fit | Local | Set a meeting date and time, and verified the result control. Existing tests assert DST gaps and ambiguities. |
+| Password Strength Checker | Passed | Example and limits | Fit | Local | Checked synthetic input and cleared it. The reported score is a heuristic. |
+
+All 14 file-based routes rejected a file one byte over the displayed size limit (10, 25 or 50 MiB), before processing. Most were also exercised with an unsupported extension and a corrupt file after a fresh navigation. Chromium and Playwright WebKit completed the representative functional paths on all 31 tools. WebKit’s initial Tab behavior varied in the harness. Firefox’s downloaded headless build could not launch in this macOS session, even after retrying with a resolved path, because it could not initialize the sandboxed profile. Full manual keyboard and screen-reader testing and performance on physical devices remain open.
+
+## Files changed
+
+- **Created** `ADSENSE_READINESS_REPORT.md`; category and guide pages under `app/(marketing)/categories/` and `app/(marketing)/guides/`; Cookie Policy, Terms and Disclaimer pages; `app/(marketing)/contact/copy-email.tsx`; shared legal and public link components; `app/components/tool-detail/tool-editorial.tsx`; route, guide, category and tool content configuration; `public/_headers`; and two lossless WebP logo assets.
+- **Modified** the root layout, global theme tokens, public navigation, site and tool catalog configuration, homepage, About, Contact, Privacy Policy and preview pages, shared footer, header and logo, tool directory and shared components, tool layouts and targeted page copy and input labels, SEO helpers, robots, sitemap, package configuration, lockfile, static build, smoke checks and deployment README.
+- **Dependencies** No application package was added. The existing shadcn CLI was moved to development dependencies and affected transitive versions were patched. Chrome, WebKit, Firefox and axe were used through temporary tooling outside the package manifest.
+- **Configuration decisions** Keep the existing AdSense homepage verification and ads.txt record. Use a separate document when crossing into or out of the homepage so the tag does not carry across a client-side route transition. Keep all site-managed ad placements and optional trackers off in this export.
+
+## Readiness status
+
+| Classification | Item |
+| --- | --- |
+| Completed | Static build, public content, verification tag and ads.txt continuity, legal draft routes, SEO checks, representative tool QA and corrected deployment workflow. |
+| Critical blocker for ad activation | Confirm Auto ads is off during review. Publish and test a certified CMP and consent withdrawal before applicable ad serving. Verify tag behavior and privacy disclosures against the selected vendors. |
+| High-priority improvement | Confirm the operator’s legal details and actual provider retention practices before publishing the legal pages. Complete physical-device and assistive-technology QA for file and calculator workflows. |
+| Recommended improvement | Expand document and browser fixtures, including interactive PDFs, very large valid batches and Firefox. Collect field LCP, INP and CLS after deployment. |
+| Manual verification required | Mailbox, private AdSense and analytics settings, Cloudflare verified crawler access, live assets and metadata after deployment, Search Console and the AdSense review decision. |
+
+No production deployment or AdSense submission was made.

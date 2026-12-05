@@ -33,6 +33,7 @@ export function PopularTools() {
             <Link
               key={tool.id}
               href={tool.href}
+              prefetch={false}
               className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
             >
               <div>

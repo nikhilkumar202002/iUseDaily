@@ -1,5 +1,7 @@
 const productionOrigin = "https://iusedaily.app";
-const contactEmail = getContactEmail() ?? "app.iusedaily@gmail.com";
+const cloudflareExport = process.env.IUSEDAILY_STATIC_TARGET === "cloudflare";
+const officialEmail = "app.iusedaily@gmail.com";
+const contactEmail = cloudflareExport ? officialEmail : getContactEmail() ?? officialEmail;
 
 function siteOrigin(value?: string) {
   const url = new URL(value || productionOrigin);
@@ -27,7 +29,7 @@ export const site = {
     { label: "Disclaimer", href: "/disclaimer" },
   ],
   adsensePublisherId: "ca-pub-6182975591756557",
-  origin: siteOrigin(process.env.IUSEDAILY_STATIC_TARGET === "cloudflare" ? productionOrigin : process.env.IUSEDAILY_SITE_URL),
+  origin: siteOrigin(cloudflareExport ? productionOrigin : process.env.IUSEDAILY_SITE_URL),
   contactEmail,
   contactEmailHref: `mailto:${encodeURIComponent(contactEmail).replace("%40", "@")}`,
   description: "Explore free online tools for PDFs, images, text, calculators and everyday digital tasks. Simplify your work and studies with iUseDaily.",

@@ -19,7 +19,7 @@ Everyday Tools are available at `/tools`. The public `/organizer` and `/ai-assis
 
 Use `pnpm dev` to open the Organizer at `/organizer/workspace`. The workspace and all other Organizer subroutes return 404 in production, including note links. Set `IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE=false` to test the closed workspace in development. The flag cannot open it in production.
 
-Set `IUSEDAILY_SITE_URL` to the public site origin before building if it differs from `https://iusedaily.app`. The support inbox defaults to `app.iusedaily@gmail.com`. Set `IUSEDAILY_CONTACT_EMAIL` before building to use a different published inbox.
+Set `IUSEDAILY_SITE_URL` to the public site origin before building if it differs from `https://iusedaily.app`. The support inbox defaults to `app.iusedaily@gmail.com`. For non-Cloudflare builds, set `IUSEDAILY_CONTACT_EMAIL` before building to use a different published inbox.
 
 Run the release checks before shipping:
 
@@ -40,7 +40,7 @@ For Apache with a Node.js backend, run `pnpm build:apache` to generate `build/iu
 
 ## Cloudflare deployment
 
-Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The export includes the public Organizer preview and excludes its development workspace. The Cloudflare build uses the production origin `https://iusedaily.app`. Run `pnpm build:cloudflare && pnpm exec wrangler deploy` to deploy after review. See [AdSense readiness and launch checks](ADSENSE_READINESS_REPORT.md).
+Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The export includes the public Organizer preview and excludes its development workspace. The Cloudflare build uses the production origin `https://iusedaily.app` and the official support inbox `app.iusedaily@gmail.com`. Run `pnpm build:cloudflare && pnpm exec wrangler deploy` to deploy after review. See [AdSense readiness and launch checks](ADSENSE_READINESS_REPORT.md).
 
 - **Workers** — Run `pnpm exec wrangler deploy` after building. Wrangler uses the Worker name and asset settings in `wrangler.jsonc`. For Workers Builds, use `pnpm build:cloudflare` as the build command and `pnpm exec wrangler deploy` as the deploy command.
 - **Pages** — Upload `out/` through Direct Upload, or use `pnpm build:cloudflare` as the build command and `out` as the output directory for a Git-connected project. Set `NODE_VERSION=24` and `PNPM_VERSION=12.15.0` in the Pages build environment.
