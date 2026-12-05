@@ -195,7 +195,7 @@ export default function ProductImageStudioPage() {
                       }} />
                   </label>
                   <p className="wrap-anywhere text-xs text-muted-foreground">Columns include original_filename and at least one of sku, product_name or output_filename.</p>
-                  {studio.mapping.size > 0 && <button type="button" className={button} onClick={() => studio.setMapping(new Map())}>Clear mapping ({studio.mapping.size} rows)</button>}
+                  {studio.mapping.size > 0 && <button type="button" className={button} onClick={() => studio.setMapping(new Map())}>Clear mapping ({studio.mapping.size} {studio.mapping.size === 1 ? "row" : "rows"})</button>}
                 </div>
               </details>
               <div className="mt-3">

@@ -34,7 +34,7 @@ export function planComposition(sourceWidth: number, sourceHeight: number, bound
   const height = config.sizing === "fit" ? Math.min(boxHeight, Math.max(1, Math.round(bounds.height * scale / available))) : boxHeight;
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1
     || Math.max(width, height) > studioLimits.outputEdge || width * height > studioLimits.outputPixels) {
-    throw new Error("The output exceeds 16 megapixels or 5,000 pixels per side. Choose smaller dimensions.");
+    throw new Error(`The output exceeds ${studioLimits.outputPixels / 1e6} megapixels or ${studioLimits.outputEdge.toLocaleString("en-US")} pixels per side. Choose smaller dimensions.`);
   }
 
   const inner = { x: width * paddingRatio, y: height * paddingRatio, width: width * available, height: height * available };

@@ -161,7 +161,7 @@ export function useStudio() {
         setItems((current) => [...current, ...accepted]);
         setActiveId((id) => id ?? accepted[0].id);
       }
-      setAnnouncement(`${accepted.length} images added.`);
+      setAnnouncement(`${accepted.length} ${accepted.length === 1 ? "image" : "images"} added.`);
       if (skipped.length) setError(skipped.slice(0, 4).join(" ") + (skipped.length > 4 ? ` ${skipped.length - 4} more skipped.` : ""));
     } finally {
       locked.current = null;
@@ -183,7 +183,7 @@ export function useStudio() {
     }
     if (activeId && ids.has(activeId)) setActiveId(undefined);
     if (editingId && ids.has(editingId)) setEditingId(undefined);
-    setAnnouncement(`${ids.size} images removed.`);
+    setAnnouncement(`${ids.size} ${ids.size === 1 ? "image" : "images"} removed.`);
   }
 
   function selection(predicate: (item: StudioItem) => boolean) {
@@ -250,7 +250,7 @@ export function useStudio() {
       const rows = readCatalogueCsv(await file.text());
       if (!live.current) return;
       setMapping(rows);
-      setAnnouncement(`${rows.size} CSV mapping rows loaded.`);
+      setAnnouncement(`${rows.size} CSV mapping ${rows.size === 1 ? "row" : "rows"} loaded.`);
     } catch (cause) {
       if (live.current) setError(cause instanceof Error ? cause.message : "Could not read the CSV mapping.");
     } finally {
@@ -261,11 +261,13 @@ export function useStudio() {
 
   async function run(ids: string[], withoutAi = false) {
     if (locked.current || !ids.length) return;
-    locked.current = "process";
-    setError("");
-    clearArchive();
     const target = new Set(ids);
     const queue = items.filter(({ id }) => target.has(id));
+    if (!queue.length) return;
+    locked.current = "process";
+    setError("");
+    setAnnouncement("");
+    clearArchive();
     const names = planNames(target);
     let bytes = done.filter((item) => !target.has(item.id)).reduce((sum, item) => sum + item.result!.blob.size, 0);
     const abort = new AbortController();
@@ -314,7 +316,7 @@ export function useStudio() {
       if (!live.current) return;
       if (abort.signal.aborted) setItems((current) => current.map((item) => target.has(item.id) && (item.status === "Pending" || item.status === "Processing")
         ? { ...item, status: "Cancelled" } : item));
-      setAnnouncement(abort.signal.aborted ? `Batch cancelled. ${success} results are available.` : `Batch finished. ${success} of ${queue.length} images completed.`);
+      setAnnouncement(abort.signal.aborted ? `Batch cancelled. ${success} ${success === 1 ? "result is" : "results are"} available.` : `Batch finished. ${success} of ${queue.length} images completed.`);
     } finally {
       locked.current = null;
       controller.current = null;

@@ -90,7 +90,7 @@ export function SavedStudioPresets({ config, onLoad, onExport }: {
                 const imported = library.parsePresets(await file.text());
                 if (imported.some((entry) => !available(entry.name))) throw new Error("Rename matching saved presets before importing duplicates.");
                 update([...presets, ...imported], imported[0]?.name ?? selected, library);
-                setMessage(`${imported.length} presets imported.`);
+                setMessage(`${imported.length} ${imported.length === 1 ? "preset" : "presets"} imported.`);
               });
             }} />
         </label>

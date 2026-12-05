@@ -149,7 +149,7 @@ export function SettingsPanel({ config, onChange, onPreset, disabled, individual
         </>
       )}
       <Check label="Prevent upscaling the product" checked={config.preventUpscale} onChange={(value) => update("preventUpscale", value)} />
-      <p className={hint}>Canvas dimensions set the export. Product proportions are preserved. Product scale and padding change how the image sits inside it.</p>
+      <p className={hint}>Canvas dimensions set the export. Product proportions are preserved. Product scale and padding change how the image sits inside it. Output limit {studioLimits.outputPixels / 1e6} MP.</p>
       <Choice label="Output format" value={config.format} options={Object.entries(formats) as [StudioFormat, string][]}
         onChange={(value) => onChange({ format: value, ...(value === "jpeg" && config.background === "transparent" && { background: "white" }) })} />
       <Section label="Background">
