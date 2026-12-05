@@ -1,4 +1,5 @@
 import { tableLimits, type Delimiter, type TableSheet } from "./delimited";
+import type { Dataset, Operation, runOperations } from "./cleaner";
 import type { TableJob } from "./worker";
 
 function run<T>(job: TableJob, signal?: AbortSignal) {
@@ -7,7 +8,7 @@ function run<T>(job: TableJob, signal?: AbortSignal) {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "business-tables" });
     const timeout = setTimeout(() => {
       finish();
-      reject(new Error(job.kind === "regex" ? "This expression took too long. Use a simpler pattern." : "Reading the table took too long. Try a smaller file."));
+      reject(new Error(job.kind === "regex" ? "This expression took too long. Use a simpler pattern." : "The table operation took too long. Try a smaller worksheet."));
     }, job.kind === "regex" ? 800 : 12_000);
     function finish() {
       clearTimeout(timeout);
@@ -49,4 +50,11 @@ export function validatePattern(pattern: string, values: string[], signal?: Abor
   if (!pattern || pattern.length > 120) throw new Error("Enter an expression between 1 and 120 characters.");
   if (typeof Worker !== "function") throw new Error("A worker-capable browser is needed for custom expressions.");
   return run<boolean[]>({ kind: "regex", pattern, values }, signal);
+}
+
+
+export async function transformTable(table: Dataset, operations: Operation[], signal?: AbortSignal) {
+  if (typeof Worker === "function") return run<ReturnType<typeof runOperations>>({ kind: "operations", table, operations }, signal);
+  signal?.throwIfAborted();
+  return (await import("./cleaner")).runOperations(table, operations);
 }

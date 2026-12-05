@@ -236,6 +236,12 @@ export function applyOperation(data: Dataset, operation: Operation): { data: Dat
   return { data: { headers, rows }, changed, failed };
 }
 
+export function runOperations(table: Dataset, queue: Operation[]) {
+  let result = { data: table, changed: 0, failed: 0 };
+  for (const operation of queue) result = applyOperation(result.data, operation);
+  return result;
+}
+
 export const rules = ["Required", "Email syntax", "Phone format", "Number", "Number range", "Date format", "Allowed values", "Text length", "Duplicate identifiers", "Custom expression"] as const;
 export const ruleSchema = z.object({ col: z.number().int().min(0).max(tableLimits.columns - 1), kind: z.enum(rules), input: z.string().max(120), output: z.string().max(120) });
 export type Rule = z.infer<typeof ruleSchema>;

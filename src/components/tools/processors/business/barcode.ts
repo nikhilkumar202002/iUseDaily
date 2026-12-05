@@ -475,10 +475,10 @@ export async function makeLabel(
     );
   if (
     [product.made, product.expires].some(
-      (date) => date && !/^\d{4}-\d{2}-\d{2}$/.test(date),
+      (date) => date && !validDate(date),
     )
   )
-    throw new Error("Use YYYY-MM-DD for product dates.");
+    throw new Error("Use a valid product date in YYYY-MM-DD format.");
   if (!config.symbol && !config.qr)
     throw new Error("Enable a barcode or QR code.");
   if (contrast(config.foreground, config.background) < 4.5)

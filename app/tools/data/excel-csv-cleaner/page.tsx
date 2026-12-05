@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { ToolPageLayout } from "@/app/components/tool-detail";
 import { DataTable } from "@/app/components/tools/business/data-table";
@@ -9,7 +9,7 @@ import { TableImporter, type ImportedTable } from "@/app/components/tools/busine
 import { CheckField, DownloadLink, Section, SelectField, Tabs, TextField, buttonClass, cardClass, hintClass, primaryClass, safeFilename, useFileResult } from "@/app/components/tools/business/controls";
 import { applyOperation, columnTypes, compareDatasets, dateFormats, makeDataset, operationSchema, operations, profile, rules, ruleSchema, validationFailures, type Dataset, type Operation, type OperationKind, type Rule } from "@/src/components/tools/processors/tabular/cleaner";
 import { encodeDelimited, delimiters } from "@/src/components/tools/processors/tabular/delimited";
-import { validatePattern } from "@/src/components/tools/processors/tabular/browser";
+import { transformTable, validatePattern } from "@/src/components/tools/processors/tabular/browser";
 import { metadata } from "./content";
 
 const tabs = [["table", "Worksheet"], ["clean", "Clean and transform"], ["validate", "Validation"], ["compare", "Compare"], ["history", "History"], ["export", "Export"]] as const;
@@ -56,19 +56,24 @@ function Validation({ data, ruleset, onRules, onResults }: { data: Dataset; rule
   const [rule, setRule] = useState(blankRule);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const job = useRef<AbortController>(null);
+  useEffect(() => () => job.current?.abort(), []);
   async function run() {
+    const controller = new AbortController();
+    job.current = controller;
     setBusy(true); setMessage("");
     try {
       const failures: Failure[] = [];
       for (const item of ruleset) {
         if (item.col >= data.headers.length) continue;
-        const matches = item.kind === "Custom expression" ? await validatePattern(item.input, data.rows.map(({ cells }) => cells[item.col])) : undefined;
+        const matches = item.kind === "Custom expression" ? await validatePattern(item.input, data.rows.map(({ cells }) => cells[item.col]), controller.signal) : undefined;
         failures.push(...validationFailures(data, item, matches));
       }
+      if (controller.signal.aborted) return;
       onResults(failures);
       setMessage(`${failures.length} rule failures across ${new Set(failures.map(({ id, column }) => `${id}:${column}`)).size} cells.`);
-    } catch (error) { setMessage((error as Error).message); }
-    finally { setBusy(false); }
+    } catch (error) { if (!controller.signal.aborted) setMessage((error as Error).message); }
+    finally { if (!controller.signal.aborted) setBusy(false); }
   }
   const range = rule.kind === "Number range" || rule.kind === "Text length";
   return <div className={cardClass}>
@@ -159,6 +164,9 @@ export default function CleanerPage() {
   const [steps, setSteps] = useState<Applied[]>([]);
   const [cursor, setCursor] = useState(0);
   const [preview, setPreview] = useState<ReturnType<typeof applyOperation>>();
+  const [workBusy, setWorkBusy] = useState(false);
+  const pendingWork = useRef<AbortController>(null);
+  useEffect(() => () => pendingWork.current?.abort(), []);
   const [scope, setScope] = useState("all");
   const [format, setFormat] = useState("xlsx");
   const [delimiter, setDelimiter] = useState<keyof typeof delimiters>("comma");
@@ -179,20 +187,41 @@ export default function CleanerPage() {
     return rows;
   }, [data, query, filter, filterColumn, sort]);
 
+  function cancelWork() {
+    pendingWork.current?.abort();
+    pendingWork.current = null;
+    setWorkBusy(false);
+  }
   function changed(next: Dataset) {
-    setData(next); setFailures([]); setSelectedRows(new Set()); setPreview(undefined); output.clear();
+    cancelWork(); setData(next); setFailures([]); setSelectedRows(new Set()); setPreview(undefined); output.clear();
   }
   function load(source: ImportedTable, sheet = 0, header = 0) {
     setInput(source); setSelection({ sheet, header }); changed(makeDataset(source.sheets[sheet].rows, header));
     setSteps([]); setCursor(0); setSort(undefined); setQuery(""); setFilter(""); setFilterColumn(""); setOverrides({}); setOperation(blankOperation); setRuleset([]);
     setFilename(source.name.replace(/\.[^.]+$/, "") + "-cleaned"); setNotice("");
   }
-  function replay(position: number) {
-    if (!original) return;
-    changed(steps.slice(0, position).reduce((current, entry) => applyOperation(current, entry.operation).data, original));
-    setCursor(position); setOperation(blankOperation); setRuleset([]); setOverrides({}); setSort(undefined); setFilterColumn("");
+  async function runWork(base: Dataset, queue: Operation[], complete: (result: ReturnType<typeof applyOperation>) => void) {
+    cancelWork();
+    const job = new AbortController();
+    pendingWork.current = job;
+    setWorkBusy(true); setNotice("");
+    try {
+      const result = await transformTable(base, queue, job.signal);
+      if (!job.signal.aborted) complete(result);
+    } catch (error) {
+      if (!job.signal.aborted) { setPreview(undefined); setNotice((error as Error).message); }
+    } finally {
+      if (pendingWork.current === job) cancelWork();
+    }
   }
-  function updateOperation(next: Operation) { setOperation(next); setPreview(undefined); setNotice(""); }
+  function replay(position: number, reset = false) {
+    if (!original) return;
+    void runWork(original, steps.slice(0, position).map(({ operation }) => operation), (result) => {
+      changed(result.data); setCursor(position); setOperation(blankOperation); setRuleset([]); setOverrides({}); setSort(undefined); setFilterColumn("");
+      if (reset) setSteps([]);
+    });
+  }
+  function updateOperation(next: Operation) { cancelWork(); setOperation(next); setPreview(undefined); setNotice(""); }
   async function prepare() {
     if (!data || busy) return;
     output.clear(); setBusy(true); setNotice("");
@@ -235,12 +264,12 @@ export default function CleanerPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <p className={hintClass}>{filtered.length} visible · {selectedRows.size} selected · {operation.cols.length} columns selected{sort && ` · Sorted by ${data.headers[sort.col]} (${sort.direction > 0 ? "ascending" : "descending"})`}</p>
-            <button type="button" className={buttonClass} disabled={!filtered.length} onClick={() => { setSelectedRows(new Set([...selectedRows, ...filtered.map(({ id }) => id)])); output.clear(); setPreview(undefined); }}>Select visible rows</button>
-            <button type="button" className={buttonClass} disabled={!selectedRows.size} onClick={() => { setSelectedRows(new Set()); output.clear(); setPreview(undefined); }}>Clear selection</button>
+            <button type="button" className={buttonClass} disabled={!filtered.length} onClick={() => { cancelWork(); setSelectedRows(new Set([...selectedRows, ...filtered.map(({ id }) => id)])); output.clear(); setPreview(undefined); }}>Select visible rows</button>
+            <button type="button" className={buttonClass} disabled={!selectedRows.size} onClick={() => { cancelWork(); setSelectedRows(new Set()); output.clear(); setPreview(undefined); }}>Clear selection</button>
           </div>
           <DataTable label="Worksheet records" headers={data.headers} rows={filtered} selectableColumns selectableRows columns={operation.cols} selectedRows={selectedRows} invalid={invalid}
             onColumn={(index, checked) => updateOperation({ ...operation, cols: checked ? [...operation.cols, index] : operation.cols.filter((col) => col !== index) })}
-            onRow={(id, checked) => { const next = new Set(selectedRows); if (checked) next.add(id); else next.delete(id); setSelectedRows(next); setPreview(undefined); output.clear(); }}
+            onRow={(id, checked) => { cancelWork(); const next = new Set(selectedRows); if (checked) next.add(id); else next.delete(id); setSelectedRows(next); setPreview(undefined); output.clear(); }}
             onSort={(col) => { setSort({ col, direction: sort?.col === col ? -sort.direction : 1 }); output.clear(); }} />
         </div>
         <Section title="Column profiles">
@@ -256,10 +285,9 @@ export default function CleanerPage() {
           {data.headers.map((header, index) => <CheckField key={index} label={header} checked={operation.cols.includes(index)} onChange={(checked) => updateOperation({ ...operation, cols: checked ? [...operation.cols, index] : operation.cols.filter((col) => col !== index) })} />)}
         </div>
         <p className={hintClass}>{selectedRows.size} rows selected. Duplicate removal compares entire rows when no columns are selected.</p>
-        <button className={buttonClass} type="button" disabled={cursor >= 20} onClick={() => {
-          try { setPreview(applyOperation(data, { ...operation, ids: [...selectedRows] })); setNotice(""); }
-          catch (error) { setPreview(undefined); setNotice((error as Error).message); }
-        }}>Preview changes</button>
+        <button className={buttonClass} type="button" disabled={cursor >= 20 || workBusy} onClick={() => {
+          void runWork(data, [{ ...operation, ids: [...selectedRows] }], setPreview);
+        }}>{workBusy ? "Preparing preview…" : "Preview changes"}</button>
         {cursor >= 20 && <p className={hintClass}>History is full. Export and reopen the cleaned worksheet to start a new history.</p>}
         {preview && <>
           <p role="status" className={hintClass}>{preview.changed} affected rows · {preview.failed} failed conversions retained · {data.rows.length} → {preview.data.rows.length} rows · {data.headers.length} → {preview.data.headers.length} columns</p>
@@ -278,13 +306,13 @@ export default function CleanerPage() {
           value={{ operation: { ...operation, ids: [] }, rules: ruleset }} onLoad={(value) => { updateOperation({ ...value.operation, ids: [] }); setRuleset(value.rules); setFailures([]); }}
           note="Save operation settings and rules here by choice. Imported records and selected row IDs stay out of presets." />
       </div>}
-      {tab === "validate" && <Validation data={data} ruleset={ruleset} onRules={setRuleset} onResults={(value) => { setFailures(value); output.clear(); }} />}
+      {tab === "validate" && <Validation key={`${input?.name}-${selection.sheet}-${selection.header}-${cursor}`} data={data} ruleset={ruleset} onRules={setRuleset} onResults={(value) => { setFailures(value); output.clear(); }} />}
       {tab === "compare" && <Compare data={data} />}
       {tab === "history" && <section className={cardClass} aria-label="Operation history">
         <div className="flex flex-wrap gap-2">
-          <button className={buttonClass} type="button" disabled={!cursor} onClick={() => replay(cursor - 1)}>Undo</button>
-          <button className={buttonClass} type="button" disabled={cursor >= steps.length} onClick={() => replay(cursor + 1)}>Redo</button>
-          <button className={buttonClass} type="button" disabled={!steps.length} onClick={() => { replay(0); setSteps([]); }}>Reset to original worksheet</button>
+          <button className={buttonClass} type="button" disabled={!cursor || workBusy} onClick={() => replay(cursor - 1)}>Undo</button>
+          <button className={buttonClass} type="button" disabled={cursor >= steps.length || workBusy} onClick={() => replay(cursor + 1)}>Redo</button>
+          <button className={buttonClass} type="button" disabled={!steps.length || workBusy} onClick={() => replay(0, true)}>Reset to original worksheet</button>
         </div>
         <p className={hintClass}>{originalSummary?.rows} → {summary.rows} rows · {originalSummary?.columns} → {summary.columns} columns · {originalSummary?.missing} → {summary.missing} missing cells.</p>
         <ol className="list-inside list-decimal text-sm">{steps.map((entry, index) => <li key={index}>{operations[entry.operation.kind]} · {entry.changed} affected · {entry.failed} retained after conversion{index >= cursor && " · Undone"}</li>)}</ol>
@@ -297,7 +325,7 @@ export default function CleanerPage() {
           <TextField label="Output filename" value={filename} onChange={(value) => { setFilename(value); output.clear(); }} />
         </div>
         <p className={hintClass}>Exports contain the current worksheet. CSV and TSV use plain text with formula protection. Select XLSX to preserve leading zeros as text in spreadsheet software.</p>
-        <div className="flex flex-wrap gap-2"><button className={buttonClass} type="button" disabled={busy} onClick={() => void prepare()}>{busy ? "Preparing export…" : "Prepare export"}</button><DownloadLink result={output.result} /></div>
+        <div className="flex flex-wrap gap-2"><button className={buttonClass} type="button" disabled={busy || workBusy} onClick={() => void prepare()}>{busy ? "Preparing export…" : "Prepare export"}</button><DownloadLink result={output.result} /></div>
       </section>}
     </>}
     {notice && <p role="status" className={hintClass}>{notice}</p>}

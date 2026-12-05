@@ -1,12 +1,15 @@
 import { readTables, type TableSource } from "./import";
+import { runOperations, type Dataset, type Operation } from "./cleaner";
 
 export type TableJob =
   | { kind: "import"; source: TableSource }
+  | { kind: "operations"; table: Dataset; operations: Operation[] }
   | { kind: "regex"; pattern: string; values: string[] };
 
 self.addEventListener("message", async ({ data }: MessageEvent<TableJob>) => {
   try {
     if (data.kind === "import") self.postMessage({ result: await readTables(data.source) });
+    else if (data.kind === "operations") self.postMessage({ result: runOperations(data.table, data.operations) });
     else {
       const regex = new RegExp(data.pattern, "u");
       const cache = new Map<string, boolean>();

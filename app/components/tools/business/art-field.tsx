@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readImageHeader, withDecodedImage } from "@/src/components/tools/processors/image/raster-input";
 import { buttonClass, fieldClass, hintClass } from "./controls";
 
@@ -8,6 +8,9 @@ export function ArtField({ label, value, onChange }: { label: string; value: str
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const request = useRef(0);
+  const change = useRef(onChange);
+  useEffect(() => { change.current = onChange; }, [onChange]);
+  useEffect(() => () => { request.current++; }, []);
   async function load(file?: File) {
     if (!file) return;
     const id = ++request.current;
@@ -31,7 +34,7 @@ export function ArtField({ label, value, onChange }: { label: string; value: str
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         return canvas.toDataURL("image/jpeg", .85);
       });
-      if (request.current === id) onChange(image);
+      if (request.current === id) change.current(image);
     } catch (error) { if (request.current === id) setStatus((error as Error).message); }
     finally { if (request.current === id) setBusy(false); }
   }

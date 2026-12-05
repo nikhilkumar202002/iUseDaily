@@ -16,6 +16,8 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const job = useRef<AbortController>(null);
+  const accept = useRef(onImport);
+  useEffect(() => { accept.current = onImport; }, [onImport]);
   useEffect(() => () => job.current?.abort(), []);
   async function read(file?: File) {
     if (!file || job.current) return;
@@ -26,7 +28,7 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
     try {
       if (!allowXlsx && /\.xlsx$/i.test(file.name)) throw new Error("Choose a CSV or TSV file.");
       const sheets = await importTable(file, delimiters[delimiter as keyof typeof delimiters] as Delimiter | undefined, controller.signal);
-      if (!controller.signal.aborted) onImport({ name: file.name, bytes: file.size, sheets });
+      if (!controller.signal.aborted) accept.current({ name: file.name, bytes: file.size, sheets });
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not read the table.");
     } finally {
