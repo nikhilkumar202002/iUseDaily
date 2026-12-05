@@ -75,7 +75,7 @@ async function checkedWorkbook(bytes: ArrayBuffer) {
     if (checksum(decoded) !== crc) throw invalid();
     if (name === "[Content_Types].xml") {
       const content = decoder.decode(decoded);
-      if (!content.includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml") || /macroenabled/i.test(content)) throw invalid();
+      if (!content.includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml") || /<Override\b[^>]*macroenabled/i.test(content)) throw invalid();
     }
     // External relationship files are unnecessary for extracting worksheet values.
     if (!/(^xl\/externalLinks\/|^xl\/connections\.xml$)/i.test(name) && !name.endsWith("/")) {
