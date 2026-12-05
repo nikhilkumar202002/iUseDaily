@@ -4,8 +4,9 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight,
   CircleCheck, Download, Laptop, ListChecks, MousePointer2, ShieldCheck,
 } from "lucide-react";
+import { PublicLink } from "@/app/components/layout/public-link";
 import { sectionWidth } from "@/app/components/home/launch-content";
-import { categoryContent, categoryThemes } from "@/app/config/category-content";
+import { categoryContent, categoryThemes } from "./category-content";
 import { guidePath, guides, readingTime } from "@/app/config/guides";
 import { categories, tools } from "@/app/config/tools";
 import { BreadcrumbStructuredData, ToolCollectionStructuredData } from "@/app/lib/seo";
@@ -70,7 +71,7 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
       <BreadcrumbStructuredData items={[{ name: "Home", href: "/" }, { name: "Categories", href: "/categories" }, category]} />
       <nav aria-label="Breadcrumb" className="py-3 sm:py-4">
         <ol role="list" className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground sm:gap-x-2">
-          <li><Link href="/" prefetch={false} className={`flex min-h-9 items-center rounded-sm hover:text-foreground hover:underline ${focus}`}>Home</Link></li>
+          <li><PublicLink href="/" prefetch={false} className={`flex min-h-9 items-center rounded-sm hover:text-foreground hover:underline ${focus}`}>Home</PublicLink></li>
           <li className="flex items-center gap-x-1.5 sm:gap-x-2">
             <ChevronRight aria-hidden="true" className="size-3.5" />
             <Link href="/categories" className={`flex min-h-9 items-center rounded-sm hover:text-foreground hover:underline ${focus}`}>Categories</Link>

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { categoryContent } from "@/app/config/category-content";
+import { categoryContent } from "./category-content";
 import { pageMetadata } from "@/app/lib/seo";
 import { CategoryPageTemplate, toolCategories } from "./category-page-template";
 

@@ -12,6 +12,7 @@ type DirectoryEntry = {
 export function CategoryDirectory({ categoryName, entries }: { categoryName: string; entries: DirectoryEntry[] }) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const label = categoryName === "PDF Tools" ? "PDF tools" : categoryName.toLowerCase();
   const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   const matches = entries.filter(({ searchText }) => words.every((word) => searchText.includes(word)));
   const visible = new Set(matches.map(({ id }) => id));
@@ -25,19 +26,19 @@ export function CategoryDirectory({ categoryName, entries }: { categoryName: str
     <section aria-labelledby="category-directory" className="scroll-mt-24">
       <div className="mb-4 flex flex-col gap-3.5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="category-directory" className="text-2xl font-semibold tracking-tight sm:text-3xl">Browse {categoryName.toLowerCase()}</h2>
+          <h2 id="category-directory" className="text-2xl font-semibold tracking-tight sm:text-3xl">Browse {label}</h2>
           <p role="status" className="mt-1.5 text-sm text-muted-foreground">
             {query.trim() ? `${matches.length} of ${entries.length} tools` : `${entries.length} tools available`}
           </p>
         </div>
-        <div role="search" aria-label={`Search ${categoryName.toLowerCase()}`} className="relative w-full sm:max-w-80">
-          <label htmlFor="category-search" className="sr-only">Search {categoryName.toLowerCase()}</label>
+        <div role="search" aria-label={`Search ${label}`} className="relative w-full sm:max-w-80">
+          <label htmlFor="category-search" className="sr-only">Search {label}</label>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             id="category-search"
             ref={input}
             type="search"
-            placeholder={`Search ${categoryName.toLowerCase()}…`}
+            placeholder={`Search ${label}…`}
             autoComplete="off"
             value={query}
             maxLength={120}
