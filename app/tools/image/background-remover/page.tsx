@@ -75,7 +75,9 @@ export default function BackgroundRemoverPage() {
   }, []);
 
   useEffect(() => {
-    if (result) resultArea.current?.focus();
+    if (!result) return;
+    resultArea.current?.focus({ preventScroll: true });
+    resultArea.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [result]);
 
   function makeUrl(blob: Blob) {
@@ -312,7 +314,7 @@ export default function BackgroundRemoverPage() {
         </div>
       )}
       resultContent={image && result && (
-        <div ref={resultArea} tabIndex={-1} className="min-w-0 space-y-5 rounded-3xl border border-border bg-card p-5 sm:p-8">
+        <div ref={resultArea} tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-5 rounded-3xl border border-border bg-card p-5 sm:p-8">
           <div>
             <h2 className="text-xl font-semibold">Background removed</h2>
             <p className="mt-1 text-sm text-muted-foreground">{image.width} × {image.height} px · Original {formatBytes(image.file.size)} · Transparent PNG {formatBytes(result.output.size)}</p>
