@@ -1,3 +1,4 @@
+import { createImageArchive } from "./archive";
 import { formatBytes } from "../other/other-utils";
 import { inspectImageFile, type ImageInspection } from "./compress-image";
 
@@ -296,8 +297,7 @@ export async function convertImageBatch(
 
   if (items.length > 1) {
     options.onProgress?.(95, total, total, "Creating ZIP archive...");
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
+    const entries: [string, Blob][] = [];
 
     const nameCounts = new Map<string, number>();
 
@@ -312,14 +312,10 @@ export async function convertImageBatch(
       } else {
         nameCounts.set(fileName, 1);
       }
-      zip.file(fileName, item.convertedBlob);
+      entries.push([fileName, item.convertedBlob]);
     }
 
-    zipBlob = await zip.generateAsync({
-      type: "blob",
-      compression: "DEFLATE",
-      compressionOptions: { level: 6 },
-    });
+    zipBlob = await createImageArchive(entries, "DEFLATE");
     zipUrl = URL.createObjectURL(zipBlob);
     zipFileName = "converted-images.zip";
   }
