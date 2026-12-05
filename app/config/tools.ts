@@ -138,7 +138,8 @@ export const tools: Tool[] = [
   {
     id: "image-to-pdf",
     name: "Image to PDF",
-    description: "Turn your images into a PDF document.",
+    description: "Convert multiple JPG, PNG and WebP images into one PDF online for free. Reorder images, customize page size and margins, and download your PDF securely.",
+    seo: { title: "Images to PDF Converter – Convert Multiple Images Free" },
     category: "PDF",
     href: "/tools/pdf/from-image",
     icon: FilePlus,

@@ -25,8 +25,8 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     limitation: "Each exported image is a raster rendering. Interactive fields, hyperlinks and selectable text do not become interactive in PNG or JPG. High resolution raises memory use.",
   },
   "/tools/pdf/from-image": {
-    example: "Put photos of three receipts in date order, choose a page size that fits the destination and use a margin to keep content away from the edge. Check that the text remains legible in the assembled PDF.",
-    limitation: "This places images on PDF pages. It does not create a searchable text layer. Browser decoding and file size can limit large images or batches.",
+    example: "Put photos of three receipts in date order with the move arrows. Choose A4 or US Letter to match your printer, and add a 5 mm margin to leave space near the edges. Open the finished PDF and check that dates and totals can be read.",
+    limitation: "This creates image-only pages without searchable text. Animated PNG or WebP is treated as a still image. Large batches use more memory, especially when several images need re-encoding.",
   },
   "/tools/pdf/to-text": {
     example: "Select only the pages of a digital report that contain the passage you need. Compare the extracted text against the original, especially where columns, footnotes or hyphenated words meet.",

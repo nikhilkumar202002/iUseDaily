@@ -36,9 +36,10 @@ export type ImagePdfPage = Pick<InspectedImage, "file" | "format" | "width" | "h
 
 export function sanitizePdfFilename(value: string) {
   const safe = value.normalize("NFC").replace(/[<>:"/\\|?*\p{Cc}\p{Cf}]/gu, "-").trim();
-  let base = safe.replace(/[. ]+$/g, "").replace(/(?:\s*\.pdf)+$/i, "").replace(/^[. ]+|[. ]+$/g, "");
+  const stripExtension = (name: string) => name.trimEnd().replace(/(?:\s*\.pdf)+$/i, "");
+  const name = stripExtension(safe.replace(/[. ]+$/g, "")).replace(/^[. ]+|[. ]+$/g, "");
+  let base = stripExtension(Array.from(name).slice(0, 60).join("")).replace(/[. ]+$/g, "");
   if (!base) return defaultImagePdfFilename;
-  base = Array.from(base).slice(0, 60).join("").replace(/[. ]+$/g, "");
   if (/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(base)) base = `_${base}`;
   return `${base}.pdf`;
 }
@@ -56,8 +57,9 @@ export function getPageLayout(image: Pick<ImagePdfPage, "width" | "height" | "ro
   const landscape = options.orientation === "auto" ? imageWidth > imageHeight : options.orientation === "landscape";
   const shortEdge = Math.min(baseWidth, baseHeight);
   const longEdge = Math.max(baseWidth, baseHeight);
-  const width = (original && options.orientation === "auto") ? baseWidth : landscape ? longEdge : shortEdge;
-  const height = (original && options.orientation === "auto") ? baseHeight : landscape ? shortEdge : longEdge;
+  const keepOriginalOrientation = original && options.orientation === "auto";
+  const [width, height] = keepOriginalOrientation ? [baseWidth, baseHeight]
+    : landscape ? [longEdge, shortEdge] : [shortEdge, longEdge];
 
   const availableWidth = width - margin * 2;
   const availableHeight = height - margin * 2;
@@ -126,17 +128,20 @@ async function embedImage(doc: PDFDocument, image: ImagePdfPage, quality: ImageT
 export async function convertImagesToPdf(
   images: ImagePdfPage[],
   options: ImageToPdfOptions,
+  signal?: AbortSignal,
 ): Promise<ProcessingResult> {
   if (images.length === 0) throw new Error("Add at least one image.");
   const { onProgress } = options;
   onProgress?.(0, "Loading the PDF converter…");
   const { PDFDocument, rgb, degrees, pushGraphicsState, rectangle, clip, endPath, popGraphicsState } = await import("pdf-lib");
+  signal?.throwIfAborted();
   const doc = await PDFDocument.create();
   onProgress?.(5, "PDF converter ready.");
 
   for (const [index, image] of images.entries()) {
     // Yield so completed-page progress can paint between CPU-heavy embeds.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    signal?.throwIfAborted();
     try {
       const embedded = await embedImage(doc, image, options.quality);
       await embedded.embed();
@@ -162,7 +167,9 @@ export async function convertImagesToPdf(
 
   onProgress?.(95, "Saving the PDF…");
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  signal?.throwIfAborted();
   const bytes = await doc.save();
+  signal?.throwIfAborted();
   const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
   onProgress?.(100, "PDF ready.");
   return {

@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { prepareBackgroundRuntime } from "./prepare-background-runtime.mjs";
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
 const target = process.argv[2] ?? "apache";
@@ -17,6 +19,7 @@ const sources = [
   "next.config.ts", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json",
 ];
 const envFiles = [".env", ".env.local", ".env.production", ".env.production.local"];
+const generatedRuntime = join(root, "public", "background-remover", "runtime");
 const workspaceRoutes = join(root, "app", "organizer", "(workspace)");
 
 try {
@@ -24,9 +27,10 @@ try {
   for (const source of sources) {
     await cp(join(root, source), join(staging, source), {
       recursive: true,
-      filter: (path) => path !== workspaceRoutes && basename(path) !== ".DS_Store",
+      filter: (path) => path !== workspaceRoutes && path !== generatedRuntime && basename(path) !== ".DS_Store",
     });
   }
+  await prepareBackgroundRuntime(staging);
   for (const file of envFiles) {
     try {
       await cp(join(root, file), join(staging, file));

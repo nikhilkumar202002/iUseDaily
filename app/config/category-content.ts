@@ -34,7 +34,7 @@ export const categoryContent = {
     description: "Merge, split, compress, and convert PDF documents in your browser. Get assignments, applications, and office files ready to share.",
     overviewTitle: "Manage PDFs from first page to final submission",
     overview: [
-      "Combine separate files into one submission, pull out just the pages a recipient needs, or correct a sideways scan. Choose PDF to Image for a visual preview, Image to PDF for a set of photos or scans, and PDF to Text when you need to reuse selectable text.",
+      "Combine separate files into one submission, pull out just the pages a recipient needs, or correct a sideways scan. Choose PDF to Image for a visual preview, Image to PDF to arrange and combine photos or scans, and PDF to Text when you need to reuse selectable text.",
       "Start with a copy if a document contains forms, links, signatures, or bookmarks you need to preserve. Open the result before sending it, especially after combining documents or rewriting a PDF to reduce its size.",
     ],
     uses: [

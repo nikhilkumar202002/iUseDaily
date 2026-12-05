@@ -4,3 +4,10 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+/background-remover/runtime/1.31.1/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/background-remover/u2netp-309c8469/model.onnx
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: application/octet-stream
