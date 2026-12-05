@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 import { buttonClass, DownloadLink, hintClass, Section, SelectField, TextField, useFileResult } from "./controls";
 
-export function LocalPresets<T>({ title, storageKey, value, schema, onLoad, note }: {
-  title: string; storageKey: string; value: T; schema: z.ZodType<T>; onLoad: (value: T) => void; note: string;
+function Frame({ plain, title, children }: { plain?: boolean; title: string; children: ReactNode }) {
+  return plain
+    ? <section className="grid gap-3 border-t border-border pt-4 first:border-t-0 first:pt-0"><h3 className="text-sm font-semibold">{title}</h3>{children}</section>
+    : <Section title={title}>{children}</Section>;
+}
+
+export function LocalPresets<T>({ title, storageKey, value, schema, onLoad, note, plain }: {
+  title: string; storageKey: string; value: T; schema: z.ZodType<T>; onLoad: (value: T) => void; note: string; plain?: boolean;
 }) {
   const packageSchema = z.object({
     version: z.literal(1),
@@ -40,7 +46,7 @@ export function LocalPresets<T>({ title, storageKey, value, schema, onLoad, note
   }
   const entry = entries.find((item) => item.name === selected);
 
-  return <Section title={title}>
+  return <Frame plain={plain} title={title}>
     <p className={hintClass}>{note}</p>
     {initialized ? <>
       <TextField label={`${title} name`} value={name} onChange={setName} max={64} />
@@ -90,5 +96,5 @@ export function LocalPresets<T>({ title, storageKey, value, schema, onLoad, note
       setInitialized(true);
     })}>Open {title.toLowerCase()} storage</button>}
     {notice && <p role="status" className={hintClass}>{notice}</p>}
-  </Section>;
+  </Frame>;
 }

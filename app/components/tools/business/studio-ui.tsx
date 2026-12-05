@@ -15,7 +15,7 @@ export function Stepper<T extends string>({ label, steps, value, onChange, done 
         const active = step.id === value;
         return <li key={step.id} className="flex-1">
           <button type="button" aria-current={active ? "step" : undefined} onClick={() => onChange(step.id)}
-            className={`flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${focus} ${active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+            className={`flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${focus} ${active ? "bg-card text-foreground shadow-sm ring-1 ring-black/5 dark:bg-primary/30 dark:text-white dark:ring-primary/50" : "text-muted-foreground hover:text-foreground"}`}>
             <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${active ? "bg-primary text-primary-foreground" : done[step.id] ? "bg-primary/15 text-primary dark:text-blue-300" : "bg-background text-muted-foreground"}`}>
               {done[step.id] && !active ? <Check aria-hidden="true" className="size-3.5" /> : index + 1}
             </span>
@@ -39,7 +39,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
       {options.map(([key, text, Icon]) => {
         const active = key === value;
         return <button key={key} type="button" aria-pressed={active} onClick={() => onChange(key)}
-          className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 font-medium transition-colors ${size === "sm" ? "min-h-9 text-xs" : "min-h-10 text-sm"} ${focus} ${active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+          className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 font-medium transition-colors ${size === "sm" ? "min-h-9 text-xs" : "min-h-10 text-sm"} ${focus} ${active ? "bg-card text-foreground shadow-sm ring-1 ring-black/5 dark:bg-primary/30 dark:text-white dark:ring-primary/50" : "text-muted-foreground hover:text-foreground"}`}>
           {Icon && <Icon aria-hidden="true" className="size-4" />}{text}
         </button>;
       })}
@@ -105,15 +105,32 @@ export function Panel({ title, description, action, children }: { title: string;
   </section>;
 }
 
-/** Light disclosure for secondary fields. */
+/** Borderless disclosure for secondary fields: a text toggle, not another box. */
 export function MoreOptions({ title, children, open, count }: { title: string; children: ReactNode; open?: boolean; count?: number }) {
-  return <details className="group min-w-0 rounded-xl border border-dashed border-border" open={open}>
-    <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden ${focus}`}>
-      <span>{title}{count ? <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">{count} filled</span> : null}</span>
+  return <details className="group min-w-0" open={open}>
+    <summary className={`inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg text-sm font-medium text-primary hover:underline dark:text-blue-300 [&::-webkit-details-marker]:hidden ${focus}`}>
       <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+      {title}{count ? <span className="text-muted-foreground no-underline">· {count} filled</span> : null}
     </summary>
-    <div className="grid min-w-0 gap-3 px-3 pb-3 pt-1">{children}</div>
+    <div className="mt-3 grid min-w-0 gap-4 border-l-2 border-border pl-4">{children}</div>
   </details>;
+}
+
+/** Single-select pill row. */
+export function Pills<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string, LucideIcon?])[]; onChange: (value: T) => void }) {
+  const id = useId();
+  return <div className="grid min-w-0 gap-2">
+    <span id={id} className="text-sm font-medium">{label}</span>
+    <div role="group" aria-labelledby={id} className="flex flex-wrap gap-2">
+      {options.map(([key, text, Icon]) => {
+        const active = key === value;
+        return <button key={key} type="button" aria-pressed={active} onClick={() => onChange(key)}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${focus} ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-foreground/30"}`}>
+          {Icon && <Icon aria-hidden="true" className="size-4" />}{text}
+        </button>;
+      })}
+    </div>
+  </div>;
 }
 
 export function IconButton({ label, icon: Icon, onClick, disabled, tone = "default" }: { label: string; icon: LucideIcon; onClick: () => void; disabled?: boolean; tone?: "default" | "danger" }) {
@@ -164,3 +181,21 @@ export function Modal({ open, onClose, title, description, children }: { open: b
     <div className="grid gap-4 p-5">{open && children}</div>
   </dialog>;
 }
+
+/** One numbered form section. Sections are separated by a rule, not wrapped in boxes. */
+export function FormSection({ id, number, title, description, action, children }: { id: string; number: number; title: string; description?: string; action?: ReactNode; children: ReactNode }) {
+  return <section id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-24 gap-5 border-t border-border pt-8 first:border-t-0 first:pt-0">
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary dark:text-blue-300">{number}</span>
+        <div className="min-w-0">
+          <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+        </div>
+      </div>
+      {action}
+    </header>
+    <div className="grid min-w-0 gap-5 sm:pl-10">{children}</div>
+  </section>;
+}
+

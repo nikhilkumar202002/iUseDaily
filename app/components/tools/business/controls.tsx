@@ -9,16 +9,16 @@ export const primaryClass = "inline-flex min-h-11 items-center justify-center ga
 export const cardClass = "min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5";
 export const hintClass = "text-sm leading-relaxed text-muted-foreground";
 
-export function TextField({ label, value, onChange, multiline, type = "text", max = 180, placeholder, hint, error, required, mono, compact, rows = 3, inputMode, className = "" }: {
+export function TextField({ label, value, onChange, multiline, type = "text", max = 180, placeholder, hint, error, required, mono, compact, rows = 3, inputMode, className = "", tableLabel }: {
   label: string; value: string; onChange: (value: string) => void; multiline?: boolean; type?: string; max?: number;
   placeholder?: string; hint?: string; error?: string; required?: boolean; mono?: boolean; compact?: boolean; rows?: number;
-  inputMode?: "decimal" | "numeric" | "text" | "email" | "tel" | "url"; className?: string;
+  inputMode?: "decimal" | "numeric" | "text" | "email" | "tel" | "url"; className?: string; tableLabel?: boolean;
 }) {
   const id = useId();
   const described = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   const style = `${fieldClass} ${mono ? "font-mono tracking-wide" : ""} ${error ? "border-destructive focus-visible:outline-destructive" : ""} ${compact ? "min-h-10" : ""}`;
   return <div className={`grid min-w-0 content-start gap-1 ${className}`}>
-    <label htmlFor={id} className={compact ? "text-xs font-medium text-muted-foreground" : "text-sm font-medium"}>
+    <label htmlFor={id} className={`${compact ? "text-xs font-medium text-muted-foreground" : "text-sm font-medium"} ${tableLabel ? "sm:sr-only" : ""}`}>
       {label}{required && <span aria-hidden="true" className="text-destructive"> *</span>}
     </label>
     {multiline
