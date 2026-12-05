@@ -9,7 +9,7 @@ export function absoluteUrl(path: string) { return new URL(path, site.origin).hr
 
 const websiteId = absoluteUrl("/#website");
 const organizationId = absoluteUrl("/#organization");
-const brandImage = { url: absoluteUrl("/main-logo.png"), width: 1200, height: 250, alt: "iUseDaily logo" };
+const brandImage = { url: absoluteUrl("/main-logo.webp"), width: 1200, height: 250, alt: "iUseDaily logo" };
 
 export function pageMetadata(path: string, title: string, description: string, region?: Region): Metadata {
   const url = absoluteUrl(path);

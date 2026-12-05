@@ -1,4 +1,3 @@
-import JSZip from "jszip";
 import type { ProcessingResult, SplitOutputFile } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 import { parsePageSelection } from "./split-pdf";
@@ -92,6 +91,7 @@ export async function convertPdfToImages(
   const baseName = rawBase.replace(/\.pdf$/i, "");
 
   const rendered: { name: string; blob: Blob; dimensions: { width: number; height: number } }[] = [];
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   let totalOutputBytes = 0;
 

@@ -1,4 +1,3 @@
-import { PDFDocument, rgb } from "pdf-lib";
 import type { ProcessingResult } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 
@@ -126,6 +125,7 @@ export async function convertImagesToPdf(
   } = options;
 
   onProgress?.(5, "Initializing PDF document...");
+  const { PDFDocument, rgb } = await import("pdf-lib");
   const pdfDoc = await PDFDocument.create();
 
   // Determine margin in points

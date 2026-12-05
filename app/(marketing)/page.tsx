@@ -1,4 +1,4 @@
-import { PublicLink as Link } from "@/app/components/layout/public-link";
+/* eslint @next/next/no-html-link-for-pages: "off" -- Homepage links need full navigations to isolate the verification script. */
 import { guidePath, guides } from "@/app/config/guides";
 import { site } from "@/app/config/site";
 import { ArrowRight, ArrowUpRight, Check, Minus, Plus, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
@@ -91,10 +91,10 @@ export default function Home() {
           <ul aria-label="Quick tool links" className="mt-4 flex flex-wrap justify-center gap-1.5 text-[11px] font-medium sm:gap-2 sm:text-sm">
             {featuredTools.map(({ href, name }) => (
               <li key={href}>
-                <Link href={href}
+                <a href={href}
                   className="inline-flex min-h-8 items-center rounded-full bg-muted px-2 ring-1 ring-border ring-inset transition-colors hover:bg-surface-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3">
                   {name}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -112,14 +112,14 @@ export default function Home() {
             const { summary, color } = categoryStyles[id];
             return (
               <li key={id}>
-                <Link href={href} className={`${card} flex h-full flex-col p-3 shadow-sm sm:p-4`}>
+                <a href={href} className={`${card} flex h-full flex-col p-3 shadow-sm sm:p-4`}>
                   <span className={`grid size-9 place-items-center rounded-lg ${color}`}><Icon className="size-[18px]" aria-hidden="true" /></span>
                   <span className="mt-2.5 flex items-center justify-between gap-1 text-sm font-semibold">
                     {name}
                     <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" aria-hidden="true" />
                   </span>
                   <span className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{summary}</span>
-                </Link>
+                </a>
               </li>
             );
           })}
@@ -130,13 +130,13 @@ export default function Home() {
         <section aria-labelledby="popular-title">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 sm:mb-5">
             <h2 id="popular-title" className={heading}>Popular tools</h2>
-            <Link href="/tools" className={secondaryLink}>View all tools <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <a href="/tools" className={secondaryLink}>View all tools <ArrowRight className="size-4" aria-hidden="true" /></a>
           </div>
 
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {popularTools.map(({ id, href, name, description, category, icon: Icon }) => (
               <li key={id}>
-                <Link href={href} className={`${card} flex h-full items-start gap-3.5 p-4 sm:p-5`}>
+                <a href={href} className={`${card} flex h-full items-start gap-3.5 p-4 sm:p-5`}>
                   <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${categoryStyles[category].color}`}>
                     <Icon aria-hidden="true" className="size-5" />
                   </span>
@@ -145,7 +145,7 @@ export default function Home() {
                     <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
                   </span>
                   <ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" />
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -169,10 +169,10 @@ export default function Home() {
           <h2 id="workflows-title" className={heading}>Everyday workflows</h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {workflows.map(({ href, label, detail }) => <li key={href}>
-              <Link href={href} className={`${card} block h-full p-4`}>
+              <a href={href} className={`${card} block h-full p-4`}>
                 <span className="block font-semibold">{label}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{detail}</span>
-              </Link>
+              </a>
             </li>)}
           </ul>
         </section>
@@ -180,20 +180,20 @@ export default function Home() {
         <section aria-labelledby="processing-title" className="rounded-2xl border bg-muted p-5 sm:p-7">
           <h2 id="processing-title" className={heading}>Browser-based processing</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">The tools process selected files and inputs in the browser and provide downloads through your device. The website still receives ordinary requests for pages and assets. Large documents or images can exceed available browser memory, so keep originals and process smaller batches when needed.</p>
-          <Link href="/privacy" className={secondaryLink}>Read the Privacy Policy <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          <a href="/privacy" className={secondaryLink}>Read the Privacy Policy <ArrowRight aria-hidden="true" className="size-4" /></a>
         </section>
 
         <section aria-labelledby="home-guides-title">
           <div className="flex flex-wrap items-center justify-between gap-x-4">
             <h2 id="home-guides-title" className={heading}>Educational guides</h2>
-            <Link href="/guides" className={secondaryLink}>View all guides <ArrowRight aria-hidden="true" className="size-4" /></Link>
+            <a href="/guides" className={secondaryLink}>View all guides <ArrowRight aria-hidden="true" className="size-4" /></a>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {guides.slice(0, 3).map(({ title, slug, description }) => <li key={slug}>
-              <Link href={guidePath(slug)} className={`${card} block h-full p-4`}>
+              <a href={guidePath(slug)} className={`${card} block h-full p-4`}>
                 <span className="block font-semibold">{title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
-              </Link>
+              </a>
             </li>)}
           </ul>
         </section>
@@ -210,7 +210,7 @@ export default function Home() {
                 </summary>
                 <p className="pb-4 text-sm leading-relaxed text-muted-foreground">
                   {answer}
-                  {href && <>{' '}<Link className={`rounded-sm text-primary underline underline-offset-4 dark:text-blue-300 ${focus}`} href={href}>Read the Privacy Policy</Link></>}
+                  {href && <>{' '}<a className={`rounded-sm text-primary underline underline-offset-4 dark:text-blue-300 ${focus}`} href={href}>Read the Privacy Policy</a></>}
                 </p>
               </details>
             ))}
@@ -220,14 +220,14 @@ export default function Home() {
         <section aria-labelledby="upcoming-title" className="scroll-mt-24 grid items-start gap-4 rounded-2xl border bg-muted p-4 sm:p-6 lg:grid-cols-[0.65fr_1fr_1fr] lg:items-center lg:gap-5">
           <h2 id="upcoming-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Product roadmap</h2>
           {upcomingProducts.map(({ title, href, icon: Icon, description }) => (
-            <Link href={href} key={href} className={`${card} flex h-full items-start gap-3 p-4`}>
+            <a href={href} key={href} className={`${card} flex h-full items-start gap-3 p-4`}>
               <Icon className="mt-0.5 size-5 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
               </span>
               <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" aria-hidden="true" />
-            </Link>
+            </a>
           ))}
         </section>
 

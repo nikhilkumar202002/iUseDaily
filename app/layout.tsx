@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   verification: { google: "2S7s1Psyr6WZi_RUPsrL6cpauy6reGIXIlQWwGE_jyE" },
-  icons: { icon: { url: "/favicon.png", type: "image/png", sizes: "500x404" } },
+  icons: { icon: { url: "/favicon-small.png", type: "image/png", sizes: "96x77" } },
 };
 
 export default function RootLayout({

@@ -1,3 +1,4 @@
+import "./organizer-utilities.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { OrganizerShell } from "@/app/components/organizer/layout/organizer-shell";

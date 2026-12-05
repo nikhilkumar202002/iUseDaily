@@ -1,0 +1,74 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { Search, X } from "lucide-react";
+
+type DirectoryEntry = {
+  id: string;
+  searchText: string;
+  card: ReactNode;
+};
+
+export function CategoryDirectory({ categoryName, entries }: { categoryName: string; entries: DirectoryEntry[] }) {
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const matches = entries.filter(({ searchText }) => words.every((word) => searchText.includes(word)));
+  const visible = new Set(matches.map(({ id }) => id));
+
+  function clearSearch() {
+    setQuery("");
+    input.current?.focus();
+  }
+
+  return (
+    <section aria-labelledby="category-directory" className="scroll-mt-24">
+      <div className="mb-4 flex flex-col gap-3.5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 id="category-directory" className="text-2xl font-semibold tracking-tight sm:text-3xl">Browse {categoryName.toLowerCase()}</h2>
+          <p role="status" className="mt-1.5 text-sm text-muted-foreground">
+            {query.trim() ? `${matches.length} of ${entries.length} tools` : `${entries.length} tools available`}
+          </p>
+        </div>
+        <div role="search" aria-label={`Search ${categoryName.toLowerCase()}`} className="relative w-full sm:max-w-80">
+          <label htmlFor="category-search" className="sr-only">Search {categoryName.toLowerCase()}</label>
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            id="category-search"
+            ref={input}
+            type="search"
+            placeholder={`Search ${categoryName.toLowerCase()}…`}
+            autoComplete="off"
+            value={query}
+            maxLength={120}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && query) {
+                event.preventDefault();
+                clearSearch();
+              }
+            }}
+            className="min-h-11 w-full rounded-xl border bg-card py-2.5 pr-12 pl-10 text-base placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && <button type="button" onClick={clearSearch} aria-label="Clear search"
+            className="absolute top-0 right-0 grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+            <X aria-hidden="true" className="size-4" />
+          </button>}
+        </div>
+      </div>
+      <ul role="list" hidden={matches.length === 0} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 [&[hidden]]:hidden">
+        {entries.map(({ id, card }) => <li key={id} hidden={!visible.has(id)}>{card}</li>)}
+      </ul>
+      {matches.length === 0 && (
+        <div className="rounded-2xl border border-dashed bg-muted p-6 text-center sm:p-9">
+          <Search aria-hidden="true" className="mx-auto mb-3 size-6 text-muted-foreground" />
+          <h3 className="font-semibold">No matching tools</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Try a tool name or a shorter search.</p>
+          <button type="button" onClick={clearSearch} className="mt-3 min-h-11 rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            Clear search
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

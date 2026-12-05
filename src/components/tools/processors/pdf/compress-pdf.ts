@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import type { PDFDocument as PdfDocument } from "pdf-lib";
 import type { ProcessingResult } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 
@@ -62,7 +62,8 @@ export async function compressPdfFile(
   onProgress?.(10, "Reading document structure...");
   const arrayBuffer = await file.arrayBuffer();
 
-  let pdfDoc: PDFDocument;
+  const { PDFDocument } = await import("pdf-lib");
+  let pdfDoc: PdfDocument;
   try {
     pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false, updateMetadata: false });
   } catch (err: unknown) {

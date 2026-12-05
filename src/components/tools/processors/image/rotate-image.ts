@@ -1,4 +1,3 @@
-import JSZip from "jszip";
 import { formatBytes } from "../other/other-utils";
 import { inspectImageFile, type ImageInspection } from "./compress-image";
 
@@ -300,6 +299,7 @@ export async function rotateImageBatch(
 
   if (items.length > 1) {
     defaultOptions.onProgress?.(95, total, total, "Creating ZIP archive...");
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     const nameCounts = new Map<string, number>();

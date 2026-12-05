@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   webpack(config, { dev }) {
     // Keep the supported Webpack fallback on the same Tailwind compilation path.
     config.module.rules.unshift({
-      test: /[\\/]app[\\/]globals\.css$/,
+      test: /[\\/](?:globals|tool-utilities|organizer-utilities)\.css$/,
       enforce: "pre",
       use: [{ loader: require.resolve("@tailwindcss/turbopack"), options: { optimize: !dev } }],
     });

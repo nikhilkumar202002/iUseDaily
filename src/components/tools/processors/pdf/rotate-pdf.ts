@@ -1,4 +1,4 @@
-import { PDFDocument, degrees } from "pdf-lib";
+import type { PDFDocument as PdfDocument } from "pdf-lib";
 import type { ProcessingResult } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 import { parsePageSelection } from "./split-pdf";
@@ -66,7 +66,8 @@ export async function rotatePdfFile(
   onProgress?.(10, "Loading PDF document in browser...");
   const arrayBuffer = await file.arrayBuffer();
 
-  let pdfDoc: PDFDocument;
+  const { PDFDocument, degrees } = await import("pdf-lib");
+  let pdfDoc: PdfDocument;
   try {
     pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
   } catch (err: unknown) {

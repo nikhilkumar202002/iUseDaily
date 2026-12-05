@@ -1,4 +1,4 @@
-import { PDFDocument, PDFHexString, PDFName, type PDFRef } from "pdf-lib";
+import type { PDFRef } from "pdf-lib";
 import type { ProcessingResult, PdfProcessingOptions } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 
@@ -45,6 +45,7 @@ export async function validateAndInspectPdf(file: File): Promise<PdfValidationRe
     }
 
     // 3. Load with pdf-lib to check structure and encryption
+    const { PDFDocument } = await import("pdf-lib");
     const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
     const pageCount = pdfDoc.getPageCount();
 
@@ -107,6 +108,7 @@ export async function mergePdfFiles(
   const { onProgress, outputFilename = "merged-document.pdf", includeBookmarks = false } = options;
 
   onProgress?.(5, "Initializing merged document container...");
+  const { PDFDocument, PDFHexString, PDFName } = await import("pdf-lib");
   const mergedPdf = await PDFDocument.create();
 
   const total = files.length;

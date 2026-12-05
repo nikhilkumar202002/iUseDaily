@@ -1,4 +1,4 @@
-import { encryptPDF, type EncryptPDFOptions } from "@pdfsmaller/pdf-encrypt";
+import type { EncryptPDFOptions } from "@pdfsmaller/pdf-encrypt";
 import type { ProcessingResult } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 import { validateAndInspectPdf } from "./merge-pdf";
@@ -145,6 +145,7 @@ export async function protectPdfFile(
 
   let encryptedBytes: Uint8Array;
   try {
+    const { encryptPDF } = await import("@pdfsmaller/pdf-encrypt");
     encryptedBytes = await encryptPDF(uint8, userPassword, encryptOptions);
   } catch (err: unknown) {
     const errMessage = err instanceof Error ? err.message : String(err);

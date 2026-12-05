@@ -1,5 +1,3 @@
-import imageCompression from "browser-image-compression";
-import JSZip from "jszip";
 import { formatBytes } from "../other/other-utils";
 
 export interface ImageInspection {
@@ -294,6 +292,7 @@ export async function compressSingleImage(
   // 8. If browser-image-compression can provide further lossless optimization on JPEG/PNG
   try {
     if (options.targetMaxKB && compressedBlob.size > options.targetMaxKB * 1024) {
+      const { default: imageCompression } = await import("browser-image-compression");
       const intermediateFile = new File([compressedBlob], file.name, { type: targetMime });
       const furtherOptimized = await imageCompression(intermediateFile, {
         maxSizeMB: options.targetMaxKB / 1024,
@@ -405,6 +404,7 @@ export async function compressImageBatch(
 
   if (items.length > 1) {
     options.onProgress?.(95, total, total, "Creating ZIP archive...");
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     // Prevent duplicate filenames in ZIP

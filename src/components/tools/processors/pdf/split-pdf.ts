@@ -1,5 +1,4 @@
-import { PDFDocument } from "pdf-lib";
-import JSZip from "jszip";
+import type { PDFDocument as PdfDocument } from "pdf-lib";
 import type { ProcessingResult, SplitOutputFile } from "../../shared/types";
 import { formatBytes } from "../other/other-utils";
 
@@ -168,7 +167,8 @@ export async function splitPdfFile(
   onProgress?.(5, "Reading PDF document...");
   const arrayBuffer = await file.arrayBuffer();
 
-  let srcDoc: PDFDocument;
+  const { PDFDocument } = await import("pdf-lib");
+  let srcDoc: PdfDocument;
   try {
     srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
   } catch (err: unknown) {
@@ -238,6 +238,7 @@ export async function splitPdfFile(
   if (mode === "every") {
     onProgress?.(10, `Preparing to split ${totalPages} pages...`);
     const outputFiles: SplitOutputFile[] = [];
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     for (let i = 0; i < totalPages; i++) {
@@ -301,6 +302,7 @@ export async function splitPdfFile(
 
     const ranges = parsed.ranges;
     const outputFiles: SplitOutputFile[] = [];
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     for (let r = 0; r < ranges.length; r++) {

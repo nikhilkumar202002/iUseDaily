@@ -99,7 +99,7 @@ const missing = await (await request("/missing-page-smoke-check", 404)).text();
 assert.doesNotMatch(missing, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/);
 assert.ok(missing.includes("Page not found") && missing.includes("Browse tools"));
 
-for (const path of ["/favicon.png", "/main-logo.png", "/main-logo-dark.png"]) {
+for (const path of ["/favicon.png", "/favicon-small.png"]) {
   const response = await request(path);
   assert.match(response.headers.get("content-type") ?? "", /^image\/png\b/, path);
   await response.body?.cancel();

@@ -1,7 +1,10 @@
+@import "tailwindcss" source(none);
+@import "./theme.css";
 
-@import "tailwindcss";
-
-@custom-variant dark (&:is(.dark *));
+@source "./*.tsx";
+@source "./(marketing)";
+@source "./components/home/launch-content.tsx";
+@source "./components/layout";
 
 body {
   background: var(--background);
@@ -33,20 +36,6 @@ body {
   --primary-text: #93c5fd;
   --primary-foreground: #090e1a;
   --surface-blue: #172554;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-text: var(--primary-text);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-surface-blue: var(--surface-blue);
-  --font-sans: var(--font-geist-sans);
 }
 
 * {
