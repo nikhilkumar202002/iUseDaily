@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { UploadCloud, FolderOpen, AlertCircle, Loader2 } from "lucide-react";
 
 export interface FileUploadProps {
@@ -40,7 +40,6 @@ export function FileUpload({
 }: FileUploadProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const detailsId = useId();
   const blocked = disabled || isReading;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -170,8 +169,6 @@ export function FileUpload({
           type="button"
           disabled={blocked}
           onClick={() => fileInputRef.current?.click()}
-          aria-label={browseLabel ?? (multiple ? "Browse files" : "Browse for a file")}
-          aria-describedby={detailsId}
           aria-busy={isReading}
           className={`group relative flex w-full flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${compact ? "min-h-40 p-4" : "min-h-[300px] p-8 sm:p-12"} ${
             disabled
@@ -199,7 +196,7 @@ export function FileUpload({
               {browseLabel ?? "Browse Files"}
             </span>
           )}
-          <span id={detailsId} className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] text-muted-foreground">
+          <span className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] text-muted-foreground">
             <span>{acceptedTypesLabel ?? (accept === "*" ? "All files" : accept.toUpperCase())}</span>
             <span aria-hidden="true">•</span>
             <span>Max {maxSizeMB} MB</span>

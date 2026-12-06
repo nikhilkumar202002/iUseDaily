@@ -1,12 +1,25 @@
+import { developerGuide, expansionGuides } from "./guides-expansion";
+
+export type GuideSection = {
+  title: string;
+  body: string[];
+  /** Optional list shown after the paragraphs; numbered when `ordered`. */
+  list?: string[];
+  ordered?: boolean;
+};
+
 export type Guide = {
   slug: string;
   title: string;
+  /** Shorter <title> when the headline is long; the H1 always uses `title`. */
+  seoTitle?: string;
   category: string;
   description: string;
   published: string;
   updated?: string;
   tools: string[];
-  sections: { title: string; body: string[] }[];
+  sections: GuideSection[];
+  faqs?: [string, string][];
   sources?: { title: string; href: string }[];
 };
 
@@ -16,6 +29,7 @@ export const guides: Guide[] = [
   {
     slug: "free-tools-for-college-students",
     title: "10 Free Online Tools Every College Student Should Know",
+    seoTitle: "10 Free Online Tools for College Students",
     category: "Work and study",
     description: "Build a simple workflow for submitting assignments, preparing applications and coordinating group projects.",
     published: firstEdition,
@@ -29,6 +43,7 @@ export const guides: Guide[] = [
   {
     slug: "merge-pdf-files-online",
     title: "How to Merge Multiple PDF Files Without Installing Software",
+    seoTitle: "How to Merge PDF Files Without Software",
     category: "PDF workflows",
     description: "Combine documents in the right order, check the result and handle protected or interactive PDFs.",
     published: firstEdition,
@@ -42,6 +57,7 @@ export const guides: Guide[] = [
   {
     slug: "compress-pdf-for-applications",
     title: "How to Compress PDF Files for Online Applications",
+    seoTitle: "Compress PDF Files for Online Applications",
     category: "PDF workflows",
     description: "Work within an upload limit while keeping scanned signatures, text and small details readable.",
     published: firstEdition,
@@ -52,22 +68,11 @@ export const guides: Guide[] = [
       { title: "Check readability and page order", body: ["Reopen the result and zoom in on dates, seals and small text. Check the page count and order, and confirm that any interactive field or signature you need still works. When a document must retain a digital signature, confirm the receiving organization’s requirements before rewriting it."] },
     ],
   },
-  {
-    slug: "free-tools-for-developers",
-    title: "Essential Free Online Tools for Software Developers",
-    category: "Work and study",
-    description: "Compare non-sensitive text, prepare web images and coordinate release times with browser utilities.",
-    published: firstEdition,
-    tools: ["/tools/text/compare", "/tools/image/convert", "/tools/image/base64", "/tools/text/lorem-ipsum", "/tools/other/time-converter"],
-    sections: [
-      { title: "Inspect a change before opening a review", body: ["Paste two versions of a small, non-sensitive fixture into Text Compare. Start with line comparison for a structured file. Switch to character comparison if you need to find a missing comma. If whitespace is meaningful, leave ignore-whitespace options off. Use your repository’s diff for whole-project changes and avoid pasting secrets or customer records."] },
-      { title: "Prepare assets for the right context", body: ["Convert a photo to WebP or JPEG if your delivery pipeline supports the result. Use PNG for screenshots with small, sharp labels or when you need transparency and the existing workflow expects PNG. Compare the converted output before replacing the source asset.", "Image to Base64 is useful when a small test asset must be embedded in a fixture. Base64 typically adds roughly one third to the size of binary data before any surrounding syntax or transport compression. For a normal website image, a separate URL allows the browser to cache the file independently."] },
-      { title: "Make prototypes and handoffs easier to test", body: ["Generate placeholder copy to check whether cards wrap and align correctly. Then test with real content, metacharacters and long links. When sending deployment times across countries, convert the chosen time on the actual release date and include the destination date and time zone in the handoff."] },
-    ],
-  },
+  developerGuide,
   {
     slug: "resize-images-for-applications",
     title: "How to Resize Images for Online Application Forms",
+    seoTitle: "Resize Images for Online Application Forms",
     category: "Image editing",
     description: "Meet the exact size, aspect ratio and format requested by an application portal without distorting your image.",
     published: firstEdition,
@@ -83,6 +88,7 @@ export const guides: Guide[] = [
   {
     slug: "jpg-png-webp",
     title: "JPG vs PNG vs WebP: Choosing the Right Image Format",
+    seoTitle: "JPG vs PNG vs WebP: Which Format to Use",
     category: "Image editing",
     description: "Choose an export format based on photo quality, transparency, small text and destination compatibility.",
     published: firstEdition,
@@ -96,6 +102,7 @@ export const guides: Guide[] = [
   {
     slug: "calculate-gst-in-india",
     title: "How to Calculate GST in India with Practical Examples",
+    seoTitle: "How to Calculate GST in India: Examples",
     category: "Calculations",
     description: "Work out tax-exclusive and tax-inclusive prices, understand the component breakdown and check the applicable rate.",
     published: firstEdition,
@@ -136,6 +143,7 @@ export const guides: Guide[] = [
   {
     slug: "calculate-loan-emi",
     title: "How to Calculate Loan EMI with Practical Examples",
+    seoTitle: "How to Calculate Loan EMI: Worked Examples",
     category: "Calculations",
     description: "Estimate monthly payments, compare terms and understand why a lender’s repayment schedule may differ.",
     published: firstEdition,
@@ -149,6 +157,7 @@ export const guides: Guide[] = [
   {
     slug: "productivity-tools-for-teachers",
     title: "Free Productivity Tools for Teachers and Educational Institutions",
+    seoTitle: "Free Productivity Tools for Teachers",
     category: "Work and study",
     description: "Build handouts, review assignment instructions and share classroom resources with everyday browser tools.",
     published: firstEdition,
@@ -162,6 +171,7 @@ export const guides: Guide[] = [
   {
     slug: "generate-strong-passwords",
     title: "How to Generate Strong Passwords and Improve Online Security",
+    seoTitle: "How to Generate Strong Passwords",
     category: "Everyday security",
     description: "Generate a unique password, save it in a manager and understand the limits of strength estimates.",
     published: firstEdition,
@@ -173,6 +183,7 @@ export const guides: Guide[] = [
     ],
     sources: [{ title: "NIST Digital Identity Guidelines for password authenticators", href: "https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver" }],
   },
+  ...expansionGuides,
 ];
 
 export function guidePath(slug: string) {
@@ -180,6 +191,10 @@ export function guidePath(slug: string) {
 }
 
 export function readingTime(guide: Guide) {
-  const words = [guide.description, ...guide.sections.flatMap(({ title, body }) => [title, ...body])].join(" ").split(/\s+/).length;
+  const words = [
+    guide.description,
+    ...guide.sections.flatMap(({ title, body, list = [] }) => [title, ...body, ...list]),
+    ...(guide.faqs ?? []).flat(),
+  ].join(" ").split(/\s+/).length;
   return Math.ceil(words / 220);
 }

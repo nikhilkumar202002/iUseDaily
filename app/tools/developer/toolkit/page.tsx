@@ -4,7 +4,7 @@ import { developerGroups, developerPath, developerToolkitPath, developerTools } 
 import { BreadcrumbStructuredData, pageMetadata, ToolCollectionStructuredData } from "@/app/lib/seo";
 
 const page = { name: "Developer Toolkit", href: developerToolkitPath };
-const description = "Format JSON, decode JWTs, test regex, convert timestamps, compare API responses and more. 28 free developer tools that run in your browser without uploading your code.";
+const description = `Format JSON, decode JWTs, test regex, compare API responses and more. ${developerTools.length} free developer tools that run in your browser without uploading code.`;
 
 export const metadata = pageMetadata(page.href, "Free Online Developer Tools & Coding Utilities", description);
 

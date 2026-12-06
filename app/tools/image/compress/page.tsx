@@ -420,6 +420,18 @@ export default function ImageCompressPage() {
             </div>
           </div>
 
+          {(() => {
+            const missed = batchResult.items.filter((item) => item.targetMet === false);
+            if (!missed.length) return null;
+            const target = formatBytes(missed[0].targetBytes ?? 0);
+            return (
+              <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                {missed.length === 1 ? "1 image is" : `${missed.length} images are`} still larger than the {target} target, even at the lowest quality tried.
+                Set a smaller maximum width and height, choose JPG or WebP output (PNG is lossless and has no quality setting), or use a larger target.
+              </div>
+            );
+          })()}
+
           {/* Results List: Individual Image Cards */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-foreground">
@@ -478,6 +490,11 @@ export default function ImageCompressPage() {
                         <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-mono font-bold text-muted-foreground">
                           {item.outputFormat}
                         </span>
+                        {item.targetMet !== undefined && (
+                          <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${item.targetMet ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400"}`}>
+                            {item.targetMet ? `Within ${formatBytes(item.targetBytes ?? 0)} target` : `Above ${formatBytes(item.targetBytes ?? 0)} target`}
+                          </span>
+                        )}
                         {item.convertedFromTransparent && (
                           <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
                             White background
@@ -821,9 +838,9 @@ export default function ImageCompressPage() {
           <div className="flex items-center gap-2 rounded-xl bg-muted/40 p-3 animate-in fade-in duration-200">
             <input
               type="number"
-              min="20"
+              min="5"
               max="50000"
-              step="50"
+              step="5"
               value={targetMaxKB}
               onChange={(e) => setTargetMaxKB(Number(e.target.value))}
               disabled={status === "processing"}
@@ -834,6 +851,27 @@ export default function ImageCompressPage() {
               ({(targetMaxKB / 1024).toFixed(1)} MB target)
             </span>
           </div>
+        )}
+        {useTargetSize && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Common target sizes">
+            {[20, 50, 100, 200, 500].map((kb) => (
+              <button
+                key={kb}
+                type="button"
+                onClick={() => setTargetMaxKB(kb)}
+                disabled={status === "processing"}
+                aria-pressed={targetMaxKB === kb}
+                className={`h-7 rounded-lg border px-2 text-[11px] font-semibold ${targetMaxKB === kb ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:bg-muted"}`}
+              >
+                {kb} KB
+              </button>
+            ))}
+          </div>
+        )}
+        {useTargetSize && (
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            The tool lowers quality until the file fits and tells you if it cannot reach the target. {outputFormat === "image/png" ? "PNG output is lossless, so only smaller dimensions reduce its size." : "Smaller maximum dimensions make small targets easier to reach."}
+          </p>
         )}
       </div>
 

@@ -136,7 +136,7 @@ test("Labels retain physical dimensions, paginate around used slots and safely a
 test("New tools appear in the catalog, search and canonical routes", () => {
   assert.equal(categories.filter(({ id }) => id !== "all").length, 8);
   assert.equal(tools.length, 64);
-  assert.equal(indexableRoutes.length, 96);
+  assert.equal(indexableRoutes.length, 107);
   for (const [query, category, id] of [
     ["compare spreadsheet", "Data", "excel-csv-cleaner"],
     ["purchase order", "Business", "document-generator"],

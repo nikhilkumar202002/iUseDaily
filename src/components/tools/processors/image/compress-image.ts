@@ -33,6 +33,10 @@ export interface CompressedImageItem {
   isSmaller: boolean;
   hasTransparency: boolean;
   convertedFromTransparent: boolean;
+  /** Requested maximum size in bytes, when a target was set. */
+  targetBytes?: number;
+  /** Whether the output is at or below the requested size. Never assumed. */
+  targetMet?: boolean;
 }
 
 export interface ImageCompressionOptions {
@@ -272,21 +276,27 @@ export async function compressSingleImage(
     );
   });
 
-  // 7. If target max size (KB) is specified and exceeded, attempt stepped optimization
-  if (options.targetMaxKB && options.targetMaxKB > 0) {
-    const targetBytes = options.targetMaxKB * 1024;
-    let iterations = 0;
-    while (compressedBlob.size > targetBytes && iterations < 5 && qualityRatio > 0.2) {
-      iterations++;
-      qualityRatio = Math.max(0.15, qualityRatio * 0.8);
-      // Re-encode at lower quality
-      const nextBlob: Blob | null = await new Promise((resolve) => {
-        canvas.toBlob((b) => resolve(b), targetMime, qualityRatio);
-      });
-      if (nextBlob) {
-        compressedBlob = nextBlob;
-      }
+  // 7. If a target size is set and exceeded, search for the highest quality that fits.
+  // PNG ignores the quality argument, so only JPEG and WebP can be tuned this way.
+  const targetBytes = options.targetMaxKB && options.targetMaxKB > 0 ? Math.round(options.targetMaxKB * 1024) : undefined;
+  const encode = (quality: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, targetMime, quality));
+  if (targetBytes && compressedBlob.size > targetBytes && targetMime !== "image/png") {
+    let low = 0.02;
+    let high = qualityRatio;
+    let fitting: Blob | undefined;
+    let smallest = compressedBlob;
+    for (let step = 0; step < 8; step++) {
+      const quality = (low + high) / 2;
+      const candidate = await encode(quality);
+      if (!candidate) break;
+      if (candidate.size < smallest.size) smallest = candidate;
+      if (candidate.size <= targetBytes) {
+        fitting = candidate;
+        qualityRatio = quality;
+        low = quality;
+      } else high = quality;
     }
+    compressedBlob = fitting ?? smallest;
   }
 
   // 8. If browser-image-compression can provide further lossless optimization on JPEG/PNG
@@ -312,6 +322,7 @@ export async function compressSingleImage(
   // 9. Metrics and reduction calculation
   const originalSize = file.size;
   const compressedSize = compressedBlob.size;
+  const targetMet = targetBytes ? compressedSize <= targetBytes : undefined;
   const savedBytes = originalSize > compressedSize ? originalSize - compressedSize : 0;
   const reductionPercentage = Math.round(
     ((originalSize - compressedSize) / originalSize) * 100
@@ -347,6 +358,8 @@ export async function compressSingleImage(
     savedBytes,
     reductionPercentage,
     isSmaller,
+    targetBytes,
+    targetMet,
     hasTransparency: info.hasTransparency,
     convertedFromTransparent,
   };

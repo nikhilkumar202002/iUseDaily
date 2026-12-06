@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const guide = guides.find((entry) => entry.slug === slug);
   if (!guide) notFound();
-  const metadata = pageMetadata(guidePath(slug), guide.title, guide.description);
+  const metadata = pageMetadata(guidePath(slug), guide.seoTitle ?? guide.title, guide.description);
   return {
     ...metadata,
     openGraph: { ...metadata.openGraph, type: "article" as const, publishedTime: guide.published, modifiedTime: guide.updated ?? guide.published },
@@ -72,15 +72,35 @@ export default async function GuidePage({ params }: Props) {
           <h2 className="font-semibold">On this page</h2>
           <ul className="mt-2 space-y-2 text-sm">
             {guide.sections.map(({ title }, index) => <li key={title}><a className={link} href={`#section-${index + 1}`}>{title}</a></li>)}
+            {guide.faqs && <li><a className={link} href="#guide-faqs">Frequently asked questions</a></li>}
           </ul>
         </nav>
         <div className="mt-8 space-y-7">
-          {guide.sections.map(({ title, body }, index) => (
-            <section key={title} className="space-y-3">
-              <h2 id={`section-${index + 1}`} className="scroll-mt-24 text-2xl font-semibold tracking-tight">{title}</h2>
-              {body.map((paragraph) => <p key={paragraph} className="leading-relaxed text-muted-foreground">{paragraph}</p>)}
+          {guide.sections.map(({ title, body, list, ordered }, index) => {
+            const List = ordered ? "ol" : "ul";
+            return (
+              <section key={title} className="space-y-3">
+                <h2 id={`section-${index + 1}`} className="scroll-mt-24 text-2xl font-semibold tracking-tight">{title}</h2>
+                {body.map((paragraph) => <p key={paragraph} className="leading-relaxed text-muted-foreground">{paragraph}</p>)}
+                {list && (
+                  <List className={`space-y-2 pl-6 leading-relaxed text-muted-foreground ${ordered ? "list-decimal" : "list-disc"}`}>
+                    {list.map((item) => <li key={item}>{item}</li>)}
+                  </List>
+                )}
+              </section>
+            );
+          })}
+          {guide.faqs && (
+            <section className="space-y-4">
+              <h2 id="guide-faqs" className="scroll-mt-24 text-2xl font-semibold tracking-tight">Frequently asked questions</h2>
+              {guide.faqs.map(([question, answer]) => (
+                <div key={question}>
+                  <h3 className="font-semibold">{question}</h3>
+                  <p className="mt-1 leading-relaxed text-muted-foreground">{answer}</p>
+                </div>
+              ))}
             </section>
-          ))}
+          )}
           {guide.sources && <section>
             <h2 className="text-xl font-semibold">Sources</h2>
             <ul className="mt-2 space-y-2">{guide.sources.map(({ title, href }) => <li key={href}><a href={href} className={link}>{title}</a></li>)}</ul>

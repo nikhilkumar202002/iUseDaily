@@ -118,7 +118,7 @@ export const tools: Tool[] = [
     href: "/tools/business/document-generator",
     description: "Create professional invoices, quotations, estimates, receipts and other business documents with instant PDF export.",
     seo: {
-      title: "Free Invoice, Quotation & Business Document Generator",
+      title: "Free Invoice & Quotation Generator – PDF",
       description: "Create professional invoices, quotations, estimates, purchase orders and receipts online. Customize your branding and download ready-to-use PDFs.",
     },
   },
@@ -139,6 +139,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/merge",
     icon: Files,
+    seo: { title: "Merge PDF Files Online – Combine PDFs Free", description: "Combine multiple PDF files into one document in your browser. Reorder the files, add optional bookmarks and download the merged PDF without uploading it." },
     popular: true,
     featured: true,
   },
@@ -149,6 +150,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/split",
     icon: Scissors,
+    seo: { title: "Split PDF Online – Extract Pages or Ranges", description: "Extract selected pages, save every page as its own file or divide a PDF into custom page ranges. Free, no sign-up and processed in your browser." },
   },
   {
     id: "pdf-compress",
@@ -157,6 +159,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/compress",
     icon: FileMinus,
+    seo: { title: "Compress PDF Online – Reduce PDF File Size", description: "Optimise a PDF's internal structure and compare the original and new file sizes before downloading. Free and browser-based; best for text-heavy PDFs." },
     popular: true,
   },
   {
@@ -166,6 +169,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/rotate",
     icon: RotateCw,
+    seo: { title: "Rotate PDF Pages Online – Fix Page Orientation", description: "Rotate all pages, odd or even pages, or custom page ranges of a PDF by 90°, 180° or 270°. Existing rotation is respected and quality is unchanged." },
   },
   {
     id: "pdf-to-image",
@@ -174,12 +178,13 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/to-image",
     icon: FileImage,
+    seo: { title: "PDF to JPG & PNG – Convert PDF Pages to Images", description: "Convert PDF pages into PNG or JPG images at the resolution you choose, then download single pages or a ZIP. Pages are rendered in your browser." },
   },
   {
     id: "image-to-pdf",
     name: "Image to PDF",
     description: "Convert multiple JPG, PNG and WebP images into one PDF online for free. Reorder images, customize page size and margins, and download your PDF securely.",
-    seo: { title: "Images to PDF Converter – Convert Multiple Images Free" },
+    seo: { title: "Image to PDF – Convert Multiple Images to PDF" },
     category: "PDF",
     href: "/tools/pdf/from-image",
     icon: FilePlus,
@@ -191,6 +196,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/to-text",
     icon: FileOutput,
+    seo: { title: "PDF to Text – Extract Text from PDF Online", description: "Extract selectable text from a PDF with paragraph reconstruction and word counts, then copy it or download a TXT file. Scanned images need OCR first." },
   },
   {
     id: "pdf-protect",
@@ -199,6 +205,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/protect",
     icon: FileLock,
+    seo: { title: "Password Protect PDF – AES-256 Encryption", description: "Add an open password to a PDF with AES-256 encryption and optional restrictions on printing, copying and editing. Encryption happens in your browser." },
   },
 
   // IMAGE TOOLS
@@ -209,6 +216,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/compress",
     icon: FileImage,
+    seo: { title: "Compress Images Online – JPG, PNG & WebP", description: "Reduce image file size with adjustable quality, optional maximum dimensions and a target size in KB. Compare sizes before downloading single files or a ZIP." },
     popular: true,
     featured: true,
   },
@@ -219,6 +227,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/resize",
     icon: Image,
+    seo: { title: "Resize Image Online – Pixels, Percent or Preset", description: "Resize JPG, PNG and WebP images to exact pixel dimensions, by percentage or with social media presets. Lock the aspect ratio to avoid stretching." },
   },
   {
     id: "image-crop",
@@ -227,6 +236,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/crop",
     icon: Scissors,
+    seo: { title: "Crop Image Online – Exact Size & Aspect Ratio", description: "Crop JPG, PNG and WebP images with an interactive frame, preset or custom aspect ratios, zoom and rotation. Download the crop at its exact pixel size." },
   },
   {
     id: "image-convert",
@@ -235,6 +245,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/convert",
     icon: RefreshCw,
+    seo: { title: "Image Converter – Convert to JPG, PNG or WebP", description: "Convert JPG, PNG, WebP, BMP and GIF images to JPG, PNG or WebP with quality control and transparency handling. Conversion runs locally in your browser." },
   },
   {
     id: "image-rotate",
@@ -243,6 +254,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/rotate",
     icon: RotateCw,
+    seo: { title: "Rotate & Flip Images Online – JPG, PNG, WebP", description: "Rotate images by 90° or 180° and mirror them horizontally or vertically, one by one or in a batch, with a live preview before you download." },
   },
   {
     id: "image-base64",
@@ -251,6 +263,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/base64",
     icon: FileInput,
+    seo: { title: "Image to Base64 Converter – Data URI Online", description: "Convert JPG, PNG, WebP, GIF or SVG images to Base64 text and data URIs ready for HTML, CSS or JSON. Encoding happens in your browser." },
   },
 
   {
@@ -284,6 +297,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/word-counter",
     icon: Type,
+    seo: { title: "Word Counter – Count Words & Characters Online", description: "Count words, characters, sentences and paragraphs as you type, with reading and speaking time estimates. Unicode-aware and private to your browser." },
     popular: true,
     featured: true,
   },
@@ -294,6 +308,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/character-counter",
     icon: FileText,
+    seo: { title: "Character Counter – With and Without Spaces", description: "Count characters with and without spaces, words, lines and UTF-8 bytes, and check length against X, SMS, Instagram and LinkedIn limits." },
   },
   {
     id: "case-converter",
@@ -302,6 +317,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/case-converter",
     icon: CaseSensitive,
+    seo: { title: "Case Converter – Upper, Lower, Title & camelCase", description: "Convert text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, snake_case, kebab-case and more in real time. Accents and emoji are kept." },
   },
   {
     id: "duplicate-lines",
@@ -310,6 +326,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/remove-duplicates",
     icon: Copy,
+    seo: { title: "Remove Duplicate Lines – Clean Lists Online", description: "Remove repeated lines from lists and text. Match exactly or ignore case and extra spaces, and keep the first or last occurrence or only unique lines." },
   },
   {
     id: "text-compare",
@@ -318,6 +335,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/compare",
     icon: GitCompare,
+    seo: { title: "Text Compare – Find Differences Between Texts", description: "Compare two texts side by side and highlight line, word or character differences, with a similarity score and an exportable unified patch." },
   },
   {
     id: "lorem-ipsum",
@@ -326,6 +344,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/lorem-ipsum",
     icon: FilePenLine,
+    seo: { title: "Lorem Ipsum Generator – Placeholder Text", description: "Generate classic lorem ipsum placeholder text by paragraphs, sentences or words, with presets for blog posts, hero sections and cards and optional HTML tags." },
   },
 
   // CALCULATORS
@@ -336,6 +355,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/percentage",
     icon: Percent,
+    seo: { title: "Percentage Calculator – Increase & Decrease", description: "Work out a percentage of a number, what percent one value is of another, percentage increase or decrease and reverse percentages, with every step shown." },
     popular: true,
   },
   {
@@ -345,6 +365,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/age",
     icon: Cake,
+    seo: { title: "Age Calculator – Exact Age in Years and Days", description: "Calculate exact age in years, months and days from a date of birth, with leap years handled correctly, total days lived and a next-birthday countdown." },
   },
   {
     id: "bmi",
@@ -353,6 +374,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/bmi",
     icon: Scale,
+    seo: { title: "BMI Calculator for Adults – Metric & Imperial", description: "Calculate adult body mass index in kg and cm or lb, ft and in, and see the WHO category on a visual range. A screening estimate, not a medical diagnosis." },
   },
   {
     id: "discount",
@@ -361,6 +383,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/discount",
     icon: Tag,
+    seo: { title: "Discount Calculator – Sale Price & Stacked Deals", description: "Calculate a sale price, the discount percentage, the original price or stacked discounts such as 20% plus an extra 10% off, with a savings breakdown." },
   },
   {
     id: "gst",
@@ -378,6 +401,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/loan-emi",
     icon: Wallet,
+    seo: { title: "Loan EMI Calculator – Monthly Payment & Schedule", description: "Calculate monthly EMI, total interest and a month-by-month amortization schedule for home, car, personal or education loans in INR, USD, EUR and more." },
   },
   {
     id: "date-difference",
@@ -386,6 +410,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/date-difference",
     icon: CalendarDays,
+    seo: { title: "Date Difference Calculator – Days Between Dates", description: "Find the exact years, months and days between two dates, or add and subtract days, weeks, months or years with correct leap-year calendar arithmetic." },
   },
 
   // OTHER TOOLS
@@ -396,6 +421,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/qr-generator",
     icon: QrCode,
+    seo: { title: "QR Code Generator – URL, Wi-Fi, vCard, PNG & SVG", description: "Create QR codes for links, text, Wi-Fi, email, phone, SMS and vCard contacts, with custom colours. Download a print-ready SVG or a PNG up to 1024 px." },
     popular: true,
   },
   {
@@ -405,6 +431,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/password-generator",
     icon: ShieldCheck,
+    seo: { title: "Strong Password Generator – Random & Secure", description: "Generate random passwords and PINs with the Web Crypto API. Choose length and character sets, exclude look-alike characters and see the entropy estimate." },
   },
   {
     id: "time-converter",
@@ -413,6 +440,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/time-converter",
     icon: Clock,
+    seo: { title: "Time Zone Converter – IST, UTC & World Time", description: "Convert a date and time between IST, UTC and other time zones, compare up to 8 cities at once and plan meetings with daylight saving time handled." },
   },
   {
     id: "password-checker",
@@ -421,6 +449,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/password-checker",
     icon: KeyRound,
+    seo: { title: "Password Strength Checker – Test Entropy", description: "Estimate password strength from length, character variety and patterns such as sequences, keyboard walks and common passwords. Checked in your browser." },
   },
   // DEVELOPER TOOLS
   ...developerTools.map(({ id, name, description, slug, icon, seoTitle, seoDescription }): Tool => ({

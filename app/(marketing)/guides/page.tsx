@@ -2,18 +2,19 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { guidePath, guides, readingTime } from "@/app/config/guides";
-import { pageMetadata } from "@/app/lib/seo";
+import { pageMetadata, ToolCollectionStructuredData } from "@/app/lib/seo";
 
-const description = "Practical guides to preparing PDFs, resizing images, calculating GST and using everyday digital tools.";
-export const metadata = pageMetadata("/guides", "Educational Guides", description);
+const description = "Step-by-step guides to preparing PDFs and images, cleaning spreadsheets, creating business documents, working with JSON and JWTs, and calculating GST or EMI.";
+export const metadata = pageMetadata("/guides", "Guides – PDF, Image, Data & Developer How-Tos", description);
 
 const guideCategories = [...new Set(guides.map(({ category }) => category))];
 const sectionId = (category: string) => category.toLowerCase().replaceAll(" ", "-");
-const featured = guides[2];
+const featured = guides.find(({ slug }) => slug === "compress-pdf-for-applications") ?? guides[0];
 
 export default function GuidesPage() {
   return (
     <div className={`${sectionWidth} space-y-10 py-10 sm:space-y-14 sm:py-16`}>
+      <ToolCollectionStructuredData page={{ name: "Educational guides", href: "/guides" }} description={description} items={guides.map(({ title, slug }) => ({ name: title, href: guidePath(slug) }))} />
       <header className="max-w-2xl">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Educational guides</h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{description}</p>

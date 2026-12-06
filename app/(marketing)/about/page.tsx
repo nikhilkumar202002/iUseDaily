@@ -6,8 +6,8 @@ import { site } from "@/app/config/site";
 import { categories, tools } from "@/app/config/tools";
 import { pageMetadata } from "@/app/lib/seo";
 
-const description = "Learn how iUseDaily’s free PDF, image, text, and calculator tools work and why your files stay on your device.";
-export const metadata = pageMetadata("/about", "About iUseDaily", description);
+const description = "Learn what iUseDaily offers, how its free PDF, image, text, calculator, data, business and developer tools process files in your browser, and how to reach us.";
+export const metadata = pageMetadata("/about", "About Us – How iUseDaily’s Free Tools Work", description);
 
 const principles = [
   {

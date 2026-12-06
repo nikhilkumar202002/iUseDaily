@@ -27,7 +27,7 @@ export function ToolSidebar({
       >
         {title && (
           <div className="mb-5 border-b border-border pb-3.5">
-            <h3 className="text-sm font-bold text-foreground">{title}</h3>
+            <h2 className="text-sm font-bold text-foreground">{title}</h2>
           </div>
         )}
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3 [&>div.border-t:empty]:hidden">
@@ -44,7 +44,7 @@ export function ToolSidebar({
       <div className="flex flex-1 flex-col gap-4">
         {title && (
           <div className="border-b border-border pb-3.5">
-            <h3 className="text-sm font-bold text-foreground">{title}</h3>
+            <h2 className="text-sm font-bold text-foreground">{title}</h2>
           </div>
         )}
         <div className="flex flex-1 flex-col gap-4">{children}</div>

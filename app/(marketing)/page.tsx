@@ -7,7 +7,8 @@ import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { HomeSearchInput } from "./home-search-input";
 
-export const metadata = pageMetadata("/", site.title, site.description);
+const homeDescription = `Use ${tools.length} free online tools for PDFs, images, text, calculators, spreadsheets, business documents and developers. No sign-up; files stay in your browser.`;
+export const metadata = pageMetadata("/", site.title, homeDescription);
 
 const categoryStyles = {
   PDF: { summary: "Merge, split, compress", color: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" },
@@ -40,10 +41,10 @@ const questions = [
 const audiences = [
   { label: "Students and educational institutions", use: "Package assignments, check application images and split reading packets into the pages students need." },
   { label: "Teachers and trainers", use: "Merge worksheets, compare lesson instructions and create QR codes for shared class resources." },
-  { label: "Developers and IT teams", use: "Compare small text fixtures, choose export formats for web images and schedule releases across time zones." },
+  { label: "Developers and IT teams", use: "Format and compare JSON, decode JWTs, test regular expressions and convert timestamps without pasting code into a server-side tool." },
   { label: "Designers and content creators", use: "Crop previews, resize visual assets and check caption lengths before publishing." },
-  { label: "Businesses and office professionals", use: "Combine reports, calculate discounts and check illustrative GST amounts before confirming an invoice." },
-  { label: "Freelancers and entrepreneurs", use: "Prepare portfolio images, organize client PDFs and produce QR codes for public menus or service links." },
+  { label: "Businesses and office professionals", use: "Create invoices and quotations as PDFs, clean customer spreadsheets, print barcode labels and combine reports." },
+  { label: "Freelancers and e-commerce sellers", use: "Prepare product photos in bulk, remove image backgrounds, send quotations and produce QR codes for public menus or service links." },
   { label: "Everyday users", use: "Check the time in another city, work out a sale price or turn photos of receipts into one PDF." },
 ];
 
@@ -76,7 +77,7 @@ export default function Home() {
             Free online tools for <span className="block text-primary dark:text-blue-300">PDFs, images, and more</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-            Merge PDFs, resize images, count words, and run quick calculations right in your browser.
+            Merge PDFs, resize images, format JSON, clean spreadsheets and create invoices right in your browser.
           </p>
 
           <form action="/tools" method="get" role="search" aria-label="Find a tool"
@@ -157,7 +158,7 @@ export default function Home() {
         <section aria-labelledby="why-title" className="rounded-2xl border bg-muted p-5 sm:p-7">
           <h2 id="why-title" className={heading}>Why choose iUseDaily?</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
-            Open a free tool in a current mobile or desktop browser without installing software or creating an account. Find PDF, image, text, calculator and everyday utilities in one directory. Start with the tool’s instructions and use the examples to check your output.
+            Open a free tool in a current mobile or desktop browser without installing software or creating an account. Find PDF, image, text, calculator, spreadsheet, business and developer tools in one directory, each with its own instructions and limitations. Start with the tool’s instructions and use the examples to check your output.
           </p>
         </section>
 

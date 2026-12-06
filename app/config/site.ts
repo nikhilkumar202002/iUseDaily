@@ -17,7 +17,7 @@ export const site = {
   language: "en",
   productionOrigin,
   tagline: "Your Everyday Digital Companion",
-  title: "Free Online PDF, Image & Productivity Tools",
+  title: "Free PDF, Image, Developer & Business Tools",
   socials: [
     { label: "Instagram", href: "https://www.instagram.com/iuse.daily/" },
     { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596949721835" },
@@ -32,7 +32,7 @@ export const site = {
   origin: siteOrigin(cloudflareExport ? productionOrigin : process.env.IUSEDAILY_SITE_URL),
   contactEmail,
   contactEmailHref: `mailto:${encodeURIComponent(contactEmail).replace("%40", "@")}`,
-  description: "Explore free online tools for PDFs, images, text, calculators and everyday digital tasks. Simplify your work and studies with iUseDaily.",
+  description: "Free online tools for PDFs, images, text, calculators, spreadsheets, business documents and developers. No sign-up, and files are processed in your browser.",
 };
 
 export const indiaToolsPath = "/tools/india";
