@@ -79,7 +79,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
             <CommandPalette />
             <QuickCreateMenu />
             <Notifications />
-            <ThemeToggle className="h-11 w-11 shrink-0 rounded-lg! border-0! bg-transparent!" />
+            <ThemeToggle />
             <GuestMenu />
           </div>
         </header>

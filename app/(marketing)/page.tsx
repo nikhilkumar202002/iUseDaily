@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Check, Minus, Plus, Search, ShieldCheck, Spar
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
 import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
+import { HomeSearchInput } from "./home-search-input";
 
 export const metadata = pageMetadata("/", site.title, site.description);
 
@@ -82,8 +83,7 @@ export default function Home() {
             <label className="flex min-w-0 flex-1 items-center gap-2 pl-2.5 sm:gap-3 sm:pl-3">
               <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="sr-only">Search tools</span>
-              <input type="search" name="q" placeholder="Try “merge PDF”" maxLength={120}
-                className="min-h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+              <HomeSearchInput />
             </label>
             <button type="submit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#2563eb] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5">
               Search <ArrowRight className="hidden size-4 sm:block" aria-hidden="true" />

@@ -12,8 +12,8 @@ export function ThemeProvider({
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme={darkModeEnabled ? "system" : "light"}
-      enableSystem={darkModeEnabled}
+      defaultTheme="light"
+      enableSystem={false}
       forcedTheme={darkModeEnabled ? undefined : "light"}
       disableTransitionOnChange
       {...props}

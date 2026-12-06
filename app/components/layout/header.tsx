@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { PublicLink as Link } from "./public-link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, MoonStar, Search, Sun, X } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
 import { BrandLogo } from "./brand-logo";
 import { darkModeEnabled } from "@/app/config/release";
@@ -12,14 +12,44 @@ import { darkModeEnabled } from "@/app/config/release";
 const control =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
+const subscribeNoop = () => () => {};
+
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { setTheme, resolvedTheme } = useTheme();
+  // The theme is only known in the browser; visuals use `dark:` classes so
+  // they never flash, and the ARIA state is filled in once mounted.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   if (!darkModeEnabled) return null;
+  const dark = mounted && resolvedTheme === "dark";
+
   return (
-    <button type="button" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Toggle theme" className={`${control} ${className}`}>
-      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
-      <Moon className="size-4 dark:hidden" aria-hidden="true" />
+    <button
+      type="button"
+      role="switch"
+      aria-checked={mounted ? dark : undefined}
+      aria-label="Dark theme"
+      title={dark ? "Switch to light theme" : "Switch to dark theme"}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className={`group inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`}
+    >
+      {/* Track: soft brand tint with a sun in day mode, solid brand colour with a moon at night */}
+      <span
+        aria-hidden="true"
+        className="relative block h-8 w-15 rounded-full bg-primary/12 shadow-[inset_0_1px_3px_rgb(0_0_0/0.12)] ring-1 ring-primary/25 transition-colors duration-300 dark:bg-primary dark:shadow-[inset_0_1px_3px_rgb(0_0_0/0.35)] dark:ring-primary"
+      >
+        <Sun
+          strokeWidth={1.75}
+          className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-primary transition-opacity duration-300 dark:opacity-0"
+        />
+        <MoonStar
+          strokeWidth={1.75}
+          className="absolute top-1/2 right-2 size-4 -translate-y-1/2 fill-white text-white opacity-0 transition-opacity duration-300 dark:opacity-100"
+        />
+        {/* Knob: brand colour on the right in day mode, white on the left at night */}
+        <span
+          className="absolute top-1 left-1 size-6 translate-x-7 rounded-full bg-primary shadow-[0_1px_3px_rgb(0_0_0/0.3)] transition-[translate,background-color] duration-300 ease-out group-active:scale-95 dark:translate-x-0 dark:bg-white"
+        />
+      </span>
     </button>
   );
 }
@@ -44,7 +74,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background"
+    <header className="sticky top-0 z-50 bg-background"
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen) {
           setMenuRoute(undefined);
