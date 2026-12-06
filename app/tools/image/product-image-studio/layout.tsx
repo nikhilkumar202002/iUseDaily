@@ -20,7 +20,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
     <>
       <ToolStructuredData path={path} />
       {children}
-      <section aria-labelledby="studio-guide" className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
+      <section aria-labelledby="studio-guide" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
         <h2 id="studio-guide" className="mb-4 text-xl font-semibold">Prepare product photos for a consistent catalogue</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <div><h3 className="font-semibold">Canvas, background and padding</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Matching canvas sizes help product cards line up. Add padding around the visible subject and use Fit when important details must stay in view. White provides a consistent backdrop. Transparent PNG or WebP lets the photo blend into a different design. Without a mask or existing alpha, the original photo background remains visible.</p></div>

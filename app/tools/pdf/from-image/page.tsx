@@ -305,7 +305,7 @@ export default function ImageToPdfPage() {
             }}>Reverse order</button>
             <button type="button" className={toolbarButton} disabled={busy} onClick={clearAll}>Clear all</button>
           </div>
-          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {images.map((image, index) => {
               const id = image.fingerprint;
               const sideways = image.rotation % 180 !== 0;
@@ -381,7 +381,8 @@ export default function ImageToPdfPage() {
 
   const sidebar = (
     <ToolSidebar title="PDF settings">
-      <fieldset disabled={busy} className="min-w-0 space-y-4 disabled:opacity-60">
+      <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-5 disabled:opacity-60 md:col-span-full md:grid-cols-2 lg:grid-cols-3">
+        <legend className="sr-only">PDF settings</legend>
         <SettingSelect label="Page size" value={settings.pageSize} onChange={(v) => updateSetting("pageSize", v)} options={[
           ["a4", "A4"], ["a3", "A3"], ["a5", "A5"], ["letter", "US Letter"], ["legal", "US Legal"], ["original", "Original image dimensions"],
         ]} />
@@ -395,14 +396,16 @@ export default function ImageToPdfPage() {
         <SettingSelect label="Image fitting" value={settings.fit} onChange={(v) => updateSetting("fit", v)} options={[
           ["contain", "Fit to page"], ["cover", "Fill page (crop)"], ["original", "Original size (no upscaling)"],
         ]} />
-        <SettingSelect label="Image quality" value={settings.quality} onChange={(v) => updateSetting("quality", v)} options={[
-          ["original", "Original quality"], ["high", "High quality"], ["medium", "Medium quality"], ["low", "Low quality"],
-        ]} />
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          {settings.quality === "original"
-            ? "Keeps full resolution. WebP and some images with camera orientation data are re-encoded. Page fitting and manual rotation use PDF layout."
-            : `Limits the longest edge to ${imagePdfQuality[settings.quality].edge.toLocaleString("en-US")} px. Opaque images use JPEG and transparent images keep their alpha channel.`}
-        </p>
+        <div className="space-y-2">
+          <SettingSelect label="Image quality" value={settings.quality} onChange={(v) => updateSetting("quality", v)} options={[
+            ["original", "Original quality"], ["high", "High quality"], ["medium", "Medium quality"], ["low", "Low quality"],
+          ]} />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {settings.quality === "original"
+              ? "Keeps full resolution. WebP and some images with camera orientation data are re-encoded. Page fitting and manual rotation use PDF layout."
+              : `Limits the longest edge to ${imagePdfQuality[settings.quality].edge.toLocaleString("en-US")} px. Opaque images use JPEG and transparent images keep their alpha channel.`}
+          </p>
+        </div>
         <label className="block text-sm font-medium">
           PDF filename
           <input
@@ -417,25 +420,35 @@ export default function ImageToPdfPage() {
           />
         </label>
       </fieldset>
-      <div ref={convertAction} tabIndex={-1}>
-        <ProcessingButton
-          label="Convert to PDF"
-          loadingLabel="Creating PDF"
-          isProcessing={progress !== null}
-          progress={progress?.percent}
-          disabled={busy || images.length === 0}
-          onClick={convert}
-          icon={FilePlus}
-        />
+      <div className="space-y-3 border-t border-border pt-6 md:col-span-full">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            {images.length
+              ? `${images.length} ${images.length === 1 ? "image" : "images"} · ${formatBytes(totalBytes)} → one PDF`
+              : "Add images above to create your PDF."}
+          </p>
+          <div ref={convertAction} tabIndex={-1} className="w-full sm:w-72">
+            <ProcessingButton
+              label="Convert to PDF"
+              loadingLabel="Creating PDF"
+              isProcessing={progress !== null}
+              progress={progress?.percent}
+              disabled={busy || images.length === 0}
+              onClick={convert}
+              icon={FilePlus}
+            />
+          </div>
+        </div>
+        {progress && <p role="status" className="text-sm text-muted-foreground">{progress.message}</p>}
+        {conversionError && <ToolError message={conversionError} onRetry={convert} onDismiss={() => setConversionError(undefined)} />}
       </div>
-      {progress && <p role="status" className="text-sm text-muted-foreground">{progress.message}</p>}
-      {conversionError && <ToolError message={conversionError} onRetry={convert} onDismiss={() => setConversionError(undefined)} />}
     </ToolSidebar>
   );
 
   return (
     <ToolPageLayout
       tool={metadata}
+      layout="stacked"
       workspaceContent={workspace}
       sidebarContent={sidebar}
       resultContent={result && (

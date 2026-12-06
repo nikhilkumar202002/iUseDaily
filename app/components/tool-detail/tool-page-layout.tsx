@@ -9,12 +9,15 @@ import { ToolFAQ } from "./tool-faq";
 import { RelatedTools } from "./related-tools";
 import { categories } from "@/app/config/tools";
 import type { ToolMetadata } from "./types";
+import type { ToolLayout } from "./tool-layout-context";
 
 interface ToolPageLayoutProps {
   tool: ToolMetadata;
   workspaceContent: React.ReactNode;
   sidebarContent?: React.ReactNode;
   resultContent?: React.ReactNode;
+  /** "stacked" puts the upload on top and settings full width below it. */
+  layout?: ToolLayout;
 }
 
 export function ToolPageLayout({
@@ -22,12 +25,13 @@ export function ToolPageLayout({
   workspaceContent,
   sidebarContent,
   resultContent,
+  layout = "sidebar",
 }: ToolPageLayoutProps) {
   const category = categories.find(({ id }) => id === tool.category);
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* Breadcrumb Navigation */}
         <ToolBreadcrumbs
           items={[
@@ -46,7 +50,7 @@ export function ToolPageLayout({
         />
 
         {/* Main Workspace with optional configuration sidebar */}
-        <ToolWorkspace sidebar={sidebarContent}>
+        <ToolWorkspace sidebar={sidebarContent} layout={layout}>
           {workspaceContent}
         </ToolWorkspace>
         {resultContent && <div className="mt-6" data-clarity-mask="True">{resultContent}</div>}

@@ -7,12 +7,14 @@ import { useTheme } from "next-themes";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
 import { BrandLogo } from "./brand-logo";
+import { darkModeEnabled } from "@/app/config/release";
 
 const control =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { setTheme, resolvedTheme } = useTheme();
+  if (!darkModeEnabled) return null;
   return (
     <button type="button" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Toggle theme" className={`${control} ${className}`}>

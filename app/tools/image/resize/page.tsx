@@ -1123,6 +1123,7 @@ export default function ImageResizePage() {
   return (
     <ToolPageLayout
       tool={imageResizeMetadata}
+      layout="stacked"
       workspaceContent={workspaceContent}
       sidebarContent={sidebarContent}
     />

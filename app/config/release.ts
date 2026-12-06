@@ -1,5 +1,12 @@
 export const organizerWorkspaceHref = "/organizer/workspace";
 
+/**
+ * Launch ships light theme only. Set to true to bring back dark mode:
+ * the site then follows the visitor's system setting and the theme toggle
+ * reappears in the header and organizer.
+ */
+export const darkModeEnabled = false;
+
 export function getReleaseFeatures(environment: { NODE_ENV?: string; IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE?: string }) {
   const workspaceSwitch = environment.IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE;
   return {

@@ -894,6 +894,7 @@ export default function ImageCompressPage() {
   return (
     <ToolPageLayout
       tool={imageCompressMetadata}
+      layout="stacked"
       workspaceContent={workspaceContent}
       sidebarContent={sidebarContent}
     />

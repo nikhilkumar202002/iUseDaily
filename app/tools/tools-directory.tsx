@@ -36,8 +36,8 @@ function ToolsDirectoryContent({ urlQuery, selectedCategory }: { urlQuery: strin
   const isDefaultView = !searchQuery.trim() && selectedCategory === "all";
 
   return (
-    <div className="min-h-screen px-4 pb-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen pb-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Hero Section & Search */}
         <ToolsHeader
           searchQuery={searchQuery}

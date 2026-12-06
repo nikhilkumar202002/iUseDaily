@@ -9,7 +9,7 @@ export default function ToolLayout({ children }: { children: React.ReactNode }) 
     <>
       <ToolStructuredData path={path} />
       {children}
-      <section aria-labelledby="background-remover-guide" className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
+      <section aria-labelledby="background-remover-guide" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
         <h2 id="background-remover-guide" className="mb-4 text-xl font-semibold">Using transparent images</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
