@@ -104,7 +104,7 @@ export function timestampToMs(raw: string, unit: TimestampUnit) {
   if (unit === "microseconds" || unit === "nanoseconds") {
     const [int] = value.split(".");
     const big = BigInt(int);
-    ms = Number(unit === "microseconds" ? big / 1000n : big / 1000000n);
+    ms = Number(unit === "microseconds" ? big / BigInt(1000) : big / BigInt(1000000));
   } else ms = Number(value) * unitFactor[unit];
   if (!Number.isFinite(ms) || Math.abs(ms) > 8.64e15) throw new Error("This timestamp is outside the range JavaScript dates support (±273,790 years).");
   return ms;

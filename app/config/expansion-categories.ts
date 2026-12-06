@@ -1,4 +1,5 @@
-import { ArrowLeftRight, Barcode, BriefcaseBusiness, Calculator, ClipboardList, FileText, Gem, GraduationCap, Mail, Receipt, ShoppingCart, Table2, Users, Warehouse } from "lucide-react";
+import { ArrowLeftRight, Barcode, Braces, BriefcaseBusiness, Calculator, ClipboardList, CodeXml, FileDiff, FileText, Gem, GraduationCap, KeySquare, Mail, Paintbrush, Receipt, Regex, Server, ShoppingCart, Table2, Users, Warehouse } from "lucide-react";
+import { developerPath } from "./developer-tools";
 
 const cleaner = "/tools/data/excel-csv-cleaner";
 const documents = "/tools/business/document-generator";
@@ -7,6 +8,7 @@ const labels = "/tools/business/barcode-label-studio";
 export const expansionThemes = {
   Data: { accent: "#0D9488", tint: "#F0FDFA", ink: "#0F766E", line: "#99F6E4", darkTint: "#102D2A", darkInk: "#5EEAD4", darkLine: "#24524C", icon: Table2 },
   Business: { accent: "#0891B2", tint: "#ECFEFF", ink: "#0E7490", line: "#A5F3FC", darkTint: "#122C34", darkInk: "#67E8F9", darkLine: "#2A5360", icon: BriefcaseBusiness },
+  Developer: { accent: "#6366F1", tint: "#EEF2FF", ink: "#4338CA", line: "#C7D2FE", darkTint: "#1B1C3A", darkInk: "#A5B4FC", darkLine: "#36386E", icon: CodeXml },
 };
 
 export const expansionContent = {
@@ -71,6 +73,38 @@ export const expansionContent = {
       ["Does generating a barcode assign an official GTIN?", "No. Use an identifier already assigned to your product. For internal stock, Code 128 with your own SKU is a common choice."],
       ["Can I print labels on a partially used sheet?", "Yes. Set the label size, page margins and gaps, then choose the first free position on the sheet."],
       ["Can I print on a thermal label printer?", "Choose Single label or Continuous roll so each PDF page matches the label size, then print at 100% or Actual size with the matching media selected."],
+    ] as [string, string][],
+  },
+  Developer: {
+    title: "Free Online Developer Tools", eyebrow: "Format, inspect, convert and generate",
+    description: "Format code, debug JSON, inspect tokens, generate identifiers and simplify everyday software development tasks with free browser-based developer utilities.",
+    overviewTitle: "Everyday developer utilities that keep your data local",
+    overview: [
+      "Debugging often means pasting a payload, token or query into a website. These tools process input in your browser instead: JSON is parsed without rounding large integers, JWTs are decoded without being sent anywhere, and regular expressions run in a time-limited worker so a runaway pattern cannot freeze the page.",
+      "Each tool has its own page, and the Developer Toolkit brings them together in one workspace with search, favourites and keyboard shortcuts. Results are aids, not guarantees: decoding a JWT does not verify it, a formatted SQL query can still fail on your database, and inferred TypeScript types describe only the samples you provide.",
+    ] as [string, string],
+    uses: [
+      { title: "Debugging API responses", description: "Format a payload, find the field that changed between releases and generate types for it.", tool: developerPath("json-formatter"), icon: Braces },
+      { title: "Authentication issues", description: "Decode a JWT to check its audience and expiry, then compare times in UTC.", tool: developerPath("jwt-decoder"), icon: KeySquare },
+      { title: "API contract reviews", description: "Compare old and new responses and flag removed fields or changed types.", tool: developerPath("api-response-compare"), icon: Server },
+      { title: "Code reviews", description: "See changes side by side with indentation changes ignored and export a patch.", tool: developerPath("code-diff-checker"), icon: FileDiff },
+      { title: "Validation rules", description: "Test a JavaScript regular expression against sample input with capture groups.", tool: developerPath("regex-tester"), icon: Regex },
+      { title: "Frontend styling", description: "Build gradients and layered shadows and copy production-ready CSS.", tool: developerPath("css-gradient-generator"), icon: Paintbrush },
+      { title: "Test fixtures", description: "Create fictional records and export them as JSON, CSV or SQL inserts.", tool: developerPath("mock-data-generator"), icon: Users },
+    ],
+    steps: [
+      ["Pick a tool", "Open a tool directly or search the Developer Toolkit with Ctrl/⌘ K."],
+      ["Paste or import input", "Paste text or import a local file. Sample inputs show what each tool expects."],
+      ["Adjust the options", "Choose indentation, dialects, flags or comparison rules. Errors show the line and column."],
+      ["Copy or download", "Copy the output or download it as a file. Nothing is uploaded or saved automatically."],
+    ] as [string, string][],
+    privacy: "Code, JSON, tokens, keys and files you enter are processed in your browser and are not uploaded, logged or saved. The toolkit stores only your favourite tools, recently opened tool names and editor display settings on this device. Opening site pages still involves ordinary website requests.",
+    faqs: [
+      ["Are my JWTs, secrets and payloads sent to a server?", "No. Processing happens in your browser. Inputs are not stored, not added to URLs and not sent to analytics. Prefer test credentials anyway, because anything on screen can be seen or captured on your device."],
+      ["Does the JWT decoder verify signatures?", "No. It decodes the header and payload only. Verify signatures on your server with the expected algorithm and key before trusting any claim."],
+      ["Which regex engine does the tester use?", "Your browser's JavaScript engine. Patterns can behave differently in PCRE, Python or Java."],
+      ["Do the formatters run my code?", "No. HTML, CSS, JavaScript and SQL are parsed and reprinted as text in a background worker. Nothing is executed, and markup is never inserted into the page."],
+      ["What are the size limits?", "Most tools accept up to 2–5 MB of text. Hashing reads files up to 200 MB. Expensive operations run with time limits so the page stays responsive."],
     ] as [string, string][],
   },
 };

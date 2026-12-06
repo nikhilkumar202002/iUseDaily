@@ -17,6 +17,7 @@ const categoryStyles = {
   Other: { summary: "QR codes, passwords, time", color: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300" },
   Data: { summary: "Clean and compare spreadsheets", color: "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300" },
   Business: { summary: "Documents and product labels", color: "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300" },
+  Developer: { summary: "JSON, JWT, regex and formatters", color: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300" },
   all: { summary: `Browse all ${tools.length} tools`, color: "bg-muted text-foreground" },
 } satisfies Record<ToolCategory | "all", { summary: string; color: string }>;
 

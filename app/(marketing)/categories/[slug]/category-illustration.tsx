@@ -9,6 +9,15 @@ export function CategoryIllustration({ category }: { category: ToolCategory }) {
       <circle cx="222" cy="151" r="23" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
       <path d="m212 151 6 6 14-13" fill="none" stroke="var(--category-ink)" strokeWidth="3" strokeLinecap="round" />
     </>,
+    Developer: <>
+      <rect x="78" y="48" width="164" height="122" rx="14" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <path d="M78 74h164" stroke="var(--category-line)" strokeWidth="2" />
+      <circle cx="93" cy="61" r="4" fill="var(--category-line)" /><circle cx="106" cy="61" r="4" fill="var(--category-line)" /><circle cx="119" cy="61" r="4" fill="var(--category-accent)" />
+      <path d="m112 102-14 14 14 14m38-28 14 14-14 14m-14-34-10 42" fill="none" stroke="var(--category-accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M180 100h42m-42 14h30m-30 14h36m-42 22h48" stroke="var(--category-line)" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="232" cy="160" r="23" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
+      <path d="M224 152h-3v16h3m16-16h3v16h-3" fill="none" stroke="var(--category-ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </>,
     Business: <>
       <rect x="85" y="73" width="149" height="97" rx="15" fill="var(--category-paper)" stroke="var(--category-line)" strokeWidth="2" />
       <path d="M135 73V58a8 8 0 0 1 8-8h33a8 8 0 0 1 8 8v15M85 114h149" fill="none" stroke="var(--category-accent)" strokeWidth="3" />

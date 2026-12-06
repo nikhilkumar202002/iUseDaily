@@ -132,7 +132,7 @@ export function compareJson(left: JsonNode, right: JsonNode, options: CompareOpt
             const rightByKey = new Map<string, number>();
             other.items.forEach((item, index) => { if (!rightByKey.has(keyOf(item)!)) rightByKey.set(keyOf(item)!, index); });
             const matched = new Set<number>();
-            a.items.forEach((item, index) => {
+            a.items.forEach((item) => {
               const label = `${path}[${options.arrayKey}=${nodeSummary(objectEntries(item as Extract<JsonNode, { type: "object" }>).get(options.arrayKey!)!)}]`;
               const target = rightByKey.get(keyOf(item)!);
               if (target === undefined || matched.has(target)) push({ kind: "removed", path: label, before: preview(item), beforeType: nodeTypeLabel(item) });
@@ -140,7 +140,6 @@ export function compareJson(left: JsonNode, right: JsonNode, options: CompareOpt
                 matched.add(target);
                 walk(item, other.items[target], label);
               }
-              void index;
             });
             other.items.forEach((item, index) => {
               if (matched.has(index)) return;

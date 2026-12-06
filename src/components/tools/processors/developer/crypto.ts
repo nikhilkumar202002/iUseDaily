@@ -114,7 +114,7 @@ export function uuidV7(now = Date.now()) {
   } else lastV7Counter = ((bytes[6] & 0x03) << 8) | bytes[7];
   lastV7Ms = ms;
   const time = BigInt(ms);
-  for (let i = 0; i < 6; i++) bytes[i] = Number((time >> BigInt(8 * (5 - i))) & 0xffn);
+  for (let i = 0; i < 6; i++) bytes[i] = Number((time >> BigInt(8 * (5 - i))) & BigInt(0xff));
   bytes[6] = 0x70 | ((lastV7Counter >> 8) & 0x0f);
   bytes[7] = lastV7Counter & 0xff;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;

@@ -5,6 +5,7 @@ import { getReleaseFeatures, isOrganizerWorkspacePath, organizerWorkspaceHref } 
 import { publicNavigation } from "../app/config/public-navigation.ts";
 import { getContactEmail } from "../app/config/site.ts";
 import { tools } from "../app/config/tools.ts";
+import { developerTools } from "../app/config/developer-tools.ts";
 
 test("production release keeps unfinished features closed regardless of the workspace switch", () => {
   for (const value of [undefined, "true", "false", "1"]) {
@@ -36,7 +37,16 @@ test("public navigation and every catalog tool resolve to page files with metada
     if (href === "/tools") assert.ok(existsSync("app/tools/page.tsx"));
     else assert.ok(existsSync(`app/(marketing)${href === "/" ? "" : href}/page.tsx`), href);
   }
+  // Developer tools share one statically generated route; check it covers every slug.
+  const developerRoute = readFileSync("app/tools/developer/[slug]/page.tsx", "utf8");
+  assert.match(developerRoute, /generateStaticParams\(\)[\s\S]*developerTools\.map/);
+  assert.match(developerRoute, /return catalogMetadata\(developerPath\(tool\.slug\)\)/);
+  assert.match(developerRoute, /notFound\(\)/);
   for (const { href } of tools) {
+    if (href.startsWith("/tools/developer/")) {
+      assert.ok(developerTools.some(({ slug }) => href === `/tools/developer/${slug}`), href);
+      continue;
+    }
     assert.ok(existsSync(`app${href}/page.tsx`), href);
     assert.match(readFileSync(`app${href}/layout.tsx`, "utf8"), /export const metadata = catalogMetadata\(path\)/, href);
   }

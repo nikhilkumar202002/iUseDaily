@@ -15,7 +15,6 @@ export type TsOptions = {
   /** Type name style for generated nested declarations. */
   naming: "PascalCase" | "PascalCaseWithI";
   exportTypes: boolean;
-  /** Output large integers as `number` with a comment (default) or as `string`. */
 };
 
 export const defaultTsOptions: TsOptions = {

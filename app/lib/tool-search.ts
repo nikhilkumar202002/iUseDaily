@@ -1,3 +1,4 @@
+import { developerTools } from "../config/developer-tools";
 import { categories, tools, type ToolCategory } from "../config/tools";
 
 export type CategoryFilter = ToolCategory | "all";
@@ -15,6 +16,7 @@ const keywords: Record<string, string> = {
   "qr-generator": "create generate qr code",
   "loan-emi": "monthly loan payment amortization",
   "time-converter": "time zone timezone world clock",
+  ...Object.fromEntries(developerTools.map(({ id, keywords, group }) => [id, `${keywords} ${group} developer programming code`])),
 };
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

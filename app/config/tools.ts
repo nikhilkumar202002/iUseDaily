@@ -34,8 +34,10 @@ import {
   Wallet,
   Clock,
   KeyRound,
+  CodeXml,
   type LucideIcon,
 } from "lucide-react";
+import { developerPath, developerTools } from "./developer-tools";
 
 export type ToolCategory =
   | "PDF"
@@ -44,7 +46,8 @@ export type ToolCategory =
   | "Calculators"
   | "Other"
   | "Data"
-  | "Business";
+  | "Business"
+  | "Developer";
 
 export interface Tool {
   id: string;
@@ -97,6 +100,7 @@ export const categories = [
   },
   { id: "Data", href: "/categories/data", name: "Data Tools", icon: Table2 },
   { id: "Business", href: "/categories/business", name: "Business Tools", icon: BriefcaseBusiness },
+  { id: "Developer", href: "/categories/developer", name: "Developer Tools", icon: CodeXml },
 ] as const;
 
 export const tools: Tool[] = [
@@ -418,4 +422,9 @@ export const tools: Tool[] = [
     href: "/tools/other/password-checker",
     icon: KeyRound,
   },
+  // DEVELOPER TOOLS
+  ...developerTools.map(({ id, name, description, slug, icon, seoTitle, seoDescription }): Tool => ({
+    id, name, description, category: "Developer", href: developerPath(slug), icon,
+    seo: { title: seoTitle, description: seoDescription },
+  })),
 ];

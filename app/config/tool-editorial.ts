@@ -1,3 +1,6 @@
+import { developerToolContent } from "./developer-tool-content";
+import { developerPath, developerTools } from "./developer-tools";
+
 type ToolEditorial = {
   example: string;
   limitation: string;
@@ -148,4 +151,5 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     example: "Use the actual meeting date when converting 9:00 a.m. between cities. A destination may be on the next day, and the offset can change if either location observes daylight saving time.",
     limitation: "Some local times are skipped or occur twice during clock changes. Review the tool’s ambiguity message, then share the destination date, time and zone together.",
   },
+  ...Object.fromEntries(developerTools.map(({ id, slug }) => [developerPath(slug), { example: developerToolContent[id].example, limitation: developerToolContent[id].limitation }])),
 };

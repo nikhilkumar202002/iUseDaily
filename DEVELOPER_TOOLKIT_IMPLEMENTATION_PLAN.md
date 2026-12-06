@@ -45,30 +45,30 @@ Status: in progress · Started 2026-12-06
 ## 4. Phase checklist
 
 ### Phase 1 — Core
-- [ ] Developer category (registry, theme, content, illustration, home styles)
-- [ ] Shared editor + tool shell + worker runner + file import/export
-- [ ] JSON Formatter · JSON Compare · JSON to TypeScript
-- [ ] JWT Decoder · Base64 · URL Encoder/Decoder · UUID · Regex Tester · Timestamp · Hash
-- [ ] Tests + lint + typecheck
+- [x] Developer category (registry, theme, content, illustration, home styles)
+- [x] Shared editor + tool shell + worker runner + file import/export
+- [x] JSON Formatter · JSON Compare · JSON to TypeScript
+- [x] JWT Decoder · Base64 · URL Encoder/Decoder · UUID · Regex Tester · Timestamp · Hash
+- [x] Tests + lint + typecheck
 
 ### Phase 2 — Data and code
-- [ ] JSON⇄CSV · JSON⇄YAML · XML · SQL · HTML · CSS · JavaScript formatters
-- [ ] Code Diff · Markdown Preview · HMAC
-- [ ] Tests + lint + typecheck
+- [x] JSON⇄CSV · JSON⇄YAML · XML · SQL · HTML · CSS · JavaScript formatters
+- [x] Code Diff · Markdown Preview · HMAC
+- [x] Tests + lint + typecheck
 
 ### Phase 3 — API and frontend
-- [ ] API Response Compare · HTTP Status Codes · cURL Builder · Cron Builder
-- [ ] CSS Unit Converter · Gradient · Box Shadow · Mock Data
-- [ ] Tests + lint + typecheck
+- [x] API Response Compare · HTTP Status Codes · cURL Builder · Cron Builder
+- [x] CSS Unit Converter · Gradient · Box Shadow · Mock Data
+- [x] Tests + lint + typecheck
 
 ### Phase 4 — Workspace
-- [ ] `/tools/developer/toolkit`: search, groups, favourites, recents, command palette, shortcuts, full screen
+- [x] `/tools/developer/toolkit`: search, groups, favourites, recents, command palette, shortcuts, full screen
 
 ### Phase 5 — Integration
-- [ ] SEO (metadata, editorial, FAQs, structured data), sitemap, counts, search keywords
-- [ ] Privacy/cookies copy for new local storage keys
-- [ ] `pnpm lint`, `pnpm test`, `pnpm build:cloudflare`, static export route checks, bundle check
-- [ ] `DEVELOPER_TOOLKIT_IMPLEMENTATION_REPORT.md`
+- [x] SEO (metadata, editorial, FAQs, structured data), sitemap, counts, search keywords
+- [x] Privacy/cookies copy for new local storage keys
+- [x] `pnpm lint`, `pnpm test`, `pnpm build:cloudflare`, static export route checks, bundle check
+- [x] `DEVELOPER_TOOLKIT_IMPLEMENTATION_REPORT.md`
 
 ## 5. Risks
 
