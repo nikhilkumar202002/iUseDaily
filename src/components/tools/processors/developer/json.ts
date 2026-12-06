@@ -38,9 +38,15 @@ export type JsonParseResult = {
 };
 
 export class JsonSyntaxError extends Error {
-  constructor(message: string, readonly line: number, readonly column: number, readonly offset: number) {
+  readonly line: number;
+  readonly column: number;
+  readonly offset: number;
+  constructor(message: string, line: number, column: number, offset: number) {
     super(`${message} (line ${line}, column ${column})`);
     this.name = "JsonSyntaxError";
+    this.line = line;
+    this.column = column;
+    this.offset = offset;
   }
 }
 

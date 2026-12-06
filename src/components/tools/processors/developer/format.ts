@@ -21,31 +21,38 @@ export const formatLimits = { characters: 2 * 1024 * 1024, timeoutMs: 15_000 };
 
 /** Conservative CSS minifier: removes comments and collapsible whitespace only. */
 export function minifyCss(css: string) {
-  let out = "";
+  // Split into code and string literals so strings are never altered.
+  const parts: { string: boolean; text: string }[] = [];
+  let code = "";
   let i = 0;
+  const flush = () => { if (code) parts.push({ string: false, text: code }); code = ""; };
   while (i < css.length) {
     const c = css[i];
     if (c === '"' || c === "'") {
       let j = i + 1;
       while (j < css.length && css[j] !== c) j += css[j] === "\\" ? 2 : 1;
-      out += css.slice(i, j + 1);
+      if (j >= css.length) throw new Error("Unclosed string in CSS.");
+      flush();
+      parts.push({ string: true, text: css.slice(i, j + 1) });
       i = j + 1;
     } else if (c === "/" && css[i + 1] === "*") {
       const end = css.indexOf("*/", i + 2);
       if (end < 0) throw new Error("Unclosed /* comment.");
       i = end + 2;
       // Keep a separator so tokens on both sides do not merge.
-      if (out && !/\s$/.test(out)) out += " ";
+      code += " ";
     } else if (/\s/.test(c)) {
       while (i < css.length && /\s/.test(css[i])) i++;
-      out += " ";
+      code += " ";
     } else {
-      out += c;
+      code += c;
       i++;
     }
   }
+  flush();
   // Spaces around these punctuation marks are never significant in CSS.
-  return out.replace(/\s*([{};,>])\s*/g, "$1").replace(/;}/g, "}").trim();
+  const out = parts.map((part) => part.string ? part.text : part.text.replace(/ *([{};,>]) */g, "$1")).join("");
+  return out.replace(/;}/g, "}").trim();
 }
 
 export async function runFormat(job: FormatJob): Promise<string> {

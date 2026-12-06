@@ -15,9 +15,13 @@ type XmlNode =
   | { kind: "comment" | "cdata" | "pi" | "doctype"; value: string };
 
 export class XmlSyntaxError extends Error {
-  constructor(message: string, readonly line: number, readonly column: number) {
+  readonly line: number;
+  readonly column: number;
+  constructor(message: string, line: number, column: number) {
     super(`${message} (line ${line}, column ${column})`);
     this.name = "XmlSyntaxError";
+    this.line = line;
+    this.column = column;
   }
 }
 
