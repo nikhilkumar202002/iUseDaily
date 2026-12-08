@@ -3,6 +3,7 @@ import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { indiaToolsPath, site } from "@/app/config/site";
 import { categories } from "@/app/config/tools";
 import { BrandLogo } from "./brand-logo";
+import { CookiePreferencesLink } from "./cookie-consent";
 
 const navigation = [
   {
@@ -28,10 +29,11 @@ const navigation = [
       { label: "Product roadmap", href: "/#upcoming-title" },
     ],
   },
-  { title: "Legal", links: [...site.legal, { label: "Cookie Preferences", href: "/cookies#cookie-preferences" }] },
+  { title: "Legal", links: site.legal },
 ];
 
 const linkFocus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const navLink = `inline-flex min-h-8 items-center rounded-sm py-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${linkFocus}`;
 
 export function Footer() {
   return (
@@ -96,11 +98,12 @@ export function Footer() {
                   {links.map(({ href, label }) => (
                     <li key={label}>
                       <Link href={href}
-                        className={`inline-flex min-h-8 items-center rounded-sm py-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${linkFocus}`}>
+                        className={navLink}>
                         {label}
                       </Link>
                     </li>
                   ))}
+                  {title === "Legal" && <li><CookiePreferencesLink className={navLink} /></li>}
                 </ul>
               </div>
             ))}
