@@ -441,7 +441,7 @@ export default function ImageCropPage() {
             >
               <Image
                 src={cropResult.previewUrl}
-                alt={cropResult.fileName}
+                alt="Cropped image preview"
                 width={cropResult.width}
                 height={cropResult.height}
                 unoptimized
@@ -530,6 +530,7 @@ export default function ImageCropPage() {
             {file.previewUrl && (
               <Cropper
                 image={file.previewUrl}
+                mediaProps={{ alt: "Image being cropped" }}
                 crop={crop}
                 zoom={zoom}
                 rotation={rotation}

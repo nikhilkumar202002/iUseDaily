@@ -590,7 +590,7 @@ export default function ImageRotatePage() {
                     >
                       <Image
                         src={item.rotatedPreviewUrl}
-                        alt={item.rotatedName}
+                        alt="Rotated image preview"
                         width={64}
                         height={64}
                         unoptimized
@@ -743,7 +743,7 @@ export default function ImageRotatePage() {
               >
                 <Image
                   src={activeFile.previewUrl}
-                  alt={activeFile.name}
+                  alt="Live orientation preview"
                   width={activeFile.dimensions?.width || 600}
                   height={activeFile.dimensions?.height || 400}
                   unoptimized
@@ -896,7 +896,7 @@ export default function ImageRotatePage() {
                         {f.previewUrl ? (
                           <Image
                             src={f.previewUrl}
-                            alt={f.name}
+                            alt=""
                             width={48}
                             height={48}
                             unoptimized

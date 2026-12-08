@@ -202,17 +202,8 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 // HTML / CSS snippet generators
 // ---------------------------------------------------------------------------
 
-function escapeAttr(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function buildHtmlSnippet(dataUrl: string, name: string): string {
-  const alt = escapeAttr(name.replace(/\.[^/.]+$/, ""));
-  return `<img src="${dataUrl}" alt="${alt}" />`;
+function buildHtmlSnippet(dataUrl: string): string {
+  return `<img src="${dataUrl}" alt="Base64-encoded image" />`;
 }
 
 function buildCssSnippet(dataUrl: string): string {
@@ -306,7 +297,7 @@ export async function convertImageToBase64(
   const encodedSize = Math.ceil((base64Length * 3) / 4);
 
   // ── 6. Build snippets ────────────────────────────────────────────────────
-  const htmlSnippet = buildHtmlSnippet(dataUrl, file.name);
+  const htmlSnippet = buildHtmlSnippet(dataUrl);
   const cssSnippet = buildCssSnippet(dataUrl);
 
   return {

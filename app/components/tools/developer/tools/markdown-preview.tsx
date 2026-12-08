@@ -18,9 +18,11 @@ async function sanitize(html: string, allowRemote: boolean) {
       if (!allowRemote && /^(https?:)?\/\//i.test(src)) {
         node.setAttribute("data-blocked-src", src);
         node.removeAttribute("src");
-        node.setAttribute("alt", `[Remote image blocked: ${node.getAttribute("alt") || src}]`);
+        const alt = node.getAttribute("alt");
+        node.setAttribute("alt", alt ? `[Remote image blocked: ${alt}]` : "[Remote image blocked]");
         blocked++;
       }
+      if (!node.hasAttribute("alt")) node.setAttribute("alt", "Image preview");
       node.setAttribute("loading", "lazy");
       node.setAttribute("referrerpolicy", "no-referrer");
     }

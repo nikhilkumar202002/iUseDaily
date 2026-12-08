@@ -64,7 +64,7 @@ export function Footer() {
           <div>
             <Link href="/" aria-label="iUseDaily home"
               className={`inline-flex min-h-11 items-center rounded-xl ${linkFocus}`}>
-              <BrandLogo className="w-44" sizes="176px" />
+              <BrandLogo alt="iUseDaily" className="w-44" sizes="176px" />
             </Link>
             <p className="mt-3 text-sm font-semibold">{site.tagline}</p>
             <p className="mt-1 max-w-2xs text-sm leading-relaxed text-muted-foreground">

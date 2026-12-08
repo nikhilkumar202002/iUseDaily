@@ -459,7 +459,7 @@ export default function ImageConvertPage() {
                     >
                       <Image
                         src={item.convertedPreviewUrl}
-                        alt={item.convertedName}
+                        alt="Converted image preview"
                         width={64}
                         height={64}
                         unoptimized

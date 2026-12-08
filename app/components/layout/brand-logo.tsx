@@ -4,7 +4,7 @@ import smallLightLogo from "./brand-light-small.webp";
 import darkLogo from "./brand-dark.webp";
 import smallDarkLogo from "./brand-dark-small.webp";
 
-export function BrandLogo({ className, sizes, alt = "" }: { className: string; sizes: string; alt?: string }) {
+export function BrandLogo({ className, sizes, alt }: { className: string; sizes: string; alt: string }) {
   return (
     <>
       <img

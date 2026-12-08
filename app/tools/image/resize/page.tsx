@@ -547,7 +547,7 @@ export default function ImageResizePage() {
                     >
                       <Image
                         src={item.resizedPreviewUrl}
-                        alt={item.resizedName}
+                        alt="Resized image preview"
                         width={64}
                         height={64}
                         unoptimized

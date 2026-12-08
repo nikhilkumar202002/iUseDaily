@@ -151,7 +151,7 @@ export function FileList({
                   {file.previewUrl && file.type.startsWith("image/") ? (
                     <Image
                       src={file.previewUrl}
-                      alt={file.name}
+                      alt=""
                       width={40}
                       height={40}
                       unoptimized

@@ -470,7 +470,7 @@ export default function ImageCompressPage() {
                     >
                       <Image
                         src={item.compressedPreviewUrl}
-                        alt={item.compressedName}
+                        alt="Compressed image preview"
                         width={64}
                         height={64}
                         unoptimized

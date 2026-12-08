@@ -88,7 +88,7 @@ export function ResultPanel({
                     <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
                       <Image
                         src={file.previewUrl}
-                        alt={file.name}
+                        alt=""
                         width={32}
                         height={32}
                         unoptimized
@@ -194,7 +194,7 @@ export function ResultPanel({
             <div className="relative mt-3 flex justify-center overflow-hidden rounded-xl border border-border">
               <Image
                 src={result.previewUrl}
-                alt={result.fileName}
+                alt="Output image preview"
                 width={400}
                 height={200}
                 unoptimized

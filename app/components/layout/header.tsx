@@ -83,7 +83,7 @@ export function Header() {
       }}>
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="iUseDaily home" className="flex min-h-11 shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-          <BrandLogo className="w-37 sm:w-44" sizes="(max-width: 639px) 148px, 176px" />
+          <BrandLogo alt="iUseDaily" className="w-37 sm:w-44" sizes="(max-width: 639px) 148px, 176px" />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
           {links(false)}

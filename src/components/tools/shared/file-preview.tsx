@@ -63,7 +63,7 @@ export function FilePreview({ file, onClose }: FilePreviewProps) {
               <div className="relative max-h-[50vh] max-w-full overflow-hidden rounded-2xl border border-border">
                 <Image
                   src={file.previewUrl}
-                  alt={file.name}
+                  alt="Image preview"
                   width={600}
                   height={400}
                   unoptimized

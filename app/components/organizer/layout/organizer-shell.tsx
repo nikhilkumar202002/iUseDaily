@@ -98,7 +98,7 @@ function Brand({ collapsed = false, onClick }: { collapsed?: boolean; onClick?: 
     <Link href={organizerWorkspaceHref} aria-label="iUseDaily organizer" onClick={onClick} className={cn("flex min-h-11 items-center rounded-lg px-1", focus)}>
       {collapsed
         ? <Image src={brandIcon} alt="" sizes="36px" className="h-auto w-9" />
-        : <BrandLogo className="w-32" sizes="128px" />}
+        : <BrandLogo alt="" className="w-32" sizes="128px" />}
     </Link>
   );
 }

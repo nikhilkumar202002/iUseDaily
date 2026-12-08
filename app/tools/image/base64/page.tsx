@@ -316,7 +316,7 @@ function Base64Card({
           {file.previewUrl ? (
             <Image
               src={file.previewUrl}
-              alt={file.name}
+              alt=""
               fill
               className="object-cover"
               unoptimized
@@ -866,12 +866,13 @@ export default function ImageBase64Page() {
                     <button
                       type="button"
                       onClick={() => setPreviewFile(f)}
+                      aria-label={`Open preview for image ${idx + 1}`}
                       className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-border bg-neutral-100 dark:bg-neutral-800 hover:opacity-80 transition-opacity"
                     >
                       {f.previewUrl ? (
                         <Image
                           src={f.previewUrl}
-                          alt={f.name}
+                          alt=""
                           fill
                           className="object-cover"
                           unoptimized

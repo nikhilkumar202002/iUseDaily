@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo, useCallback, Suspense } from "react";
+import { BrowserDateCalculator } from "../browser-date-calculator";
+import React, { useState, useMemo, useCallback } from "react";
 import {
   CalendarDays,
   Calendar,
@@ -748,7 +749,7 @@ function DateDifferenceContent() {
           <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 shadow-xs space-y-2">
             <div className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
-              <h3 className="text-sm font-semibold">Calculation Notice</h3>
+              <h2 className="text-sm font-semibold">Calculation Notice</h2>
             </div>
             <p className="text-xs text-destructive/90 leading-relaxed">
               {differenceResult.error || "Please enter valid calendar dates to calculate difference."}
@@ -847,7 +848,7 @@ function DateDifferenceContent() {
           <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 shadow-xs space-y-2">
             <div className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
-              <h3 className="text-sm font-semibold">Calculation Notice</h3>
+              <h2 className="text-sm font-semibold">Calculation Notice</h2>
             </div>
             <p className="text-xs text-destructive/90 leading-relaxed">
               {operationResult.error || "Please enter valid starting date and duration."}
@@ -868,26 +869,13 @@ function DateDifferenceContent() {
 }
 
 // ---------------------------------------------------------------------------
-// Exported Page Component with Suspense
+// Exported Page Component
 // ---------------------------------------------------------------------------
 
 export default function DateDifferenceCalculatorPage() {
   return (
-    <Suspense
-      fallback={
-        <ToolPageLayout
-          tool={dateDifferenceMetadata}
-          workspaceContent={
-            <div className="flex h-96 w-full items-center justify-center rounded-2xl border border-border bg-card">
-              <span className="text-sm text-muted-foreground animate-pulse">
-                Loading Date Difference Calculator...
-              </span>
-            </div>
-          }
-        />
-      }
-    >
+    <BrowserDateCalculator tool={dateDifferenceMetadata}>
       <DateDifferenceContent />
-    </Suspense>
+    </BrowserDateCalculator>
   );
 }

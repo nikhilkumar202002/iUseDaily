@@ -300,7 +300,7 @@ export default function BarcodePage() {
     <div className="grid min-h-56 place-items-center rounded-2xl bg-muted/70 p-4 [background-image:radial-gradient(circle,rgba(0,0,0,.06)_1px,transparent_1px)] [background-size:14px_14px]">
       {label && proof?.label === label
         // eslint-disable-next-line @next/next/no-img-element -- object URL of an SVG generated from validated, escaped label data.
-        ? <img className="max-h-80 w-auto max-w-full bg-white shadow-md ring-1 ring-black/10" alt={`${label.format} label encoding ${label.value}`} src={proof.url} />
+        ? <img className="max-h-80 w-auto max-w-full bg-white shadow-md ring-1 ring-black/10" alt={`${label.format} barcode label preview`} src={proof.url} />
         : <div className="grid justify-items-center gap-2 text-center text-sm text-muted-foreground">
           <Barcode aria-hidden="true" className="size-10 opacity-40" />
           <p role="status">{mode === "single" ? single?.error ?? "Enter a barcode value to see your label." : batch.length ? "No valid labels in this batch." : "Import products and check them to see labels."}</p>
