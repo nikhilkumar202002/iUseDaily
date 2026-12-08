@@ -20,7 +20,10 @@ export const metadata: Metadata = {
   title: { default: site.title, template: "%s | iUseDaily" },
   description: site.description,
   applicationName: site.name,
-  verification: { google: "2S7s1Psyr6WZi_RUPsrL6cpauy6reGIXIlQWwGE_jyE" },
+  verification: {
+    google: "2S7s1Psyr6WZi_RUPsrL6cpauy6reGIXIlQWwGE_jyE",
+    other: { "msvalidate.01": "28F047FE5CDFED77C3874CD035C11F49" },
+  },
   icons: { icon: { url: "/favicon-small.png", type: "image/png", sizes: "96x77" } },
 };
 
