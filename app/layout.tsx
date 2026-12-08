@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AnalyticsBootstrap } from "./components/layout/analytics-bootstrap";
 import { AnalyticsTagManager } from "./components/layout/analytics-tag-manager";
-import { gtmId, measurementReady } from "./config/analytics";
+import { ga4MeasurementId, gtmId, measurementReady } from "./config/analytics";
 import { indexableRoutes, previewPaths } from "./config/public-routes";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { site } from "./config/site";
@@ -47,7 +47,7 @@ export default function RootLayout({
         <AnalyticsBootstrap />
         <ThemeProvider>{children}</ThemeProvider>
         <Suspense fallback={null}>
-          <AnalyticsTagManager gtmId={gtmId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
+          <AnalyticsTagManager gtmId={gtmId} measurementId={ga4MeasurementId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
         </Suspense>
       </body>
     </html>

@@ -17,6 +17,14 @@ export function AnalyticsBootstrap() {
           window.gtag = window.gtag || gtag;
           gtag("consent", "default", denied);
 
+          let analyticsGranted = false;
+          const applyAnalyticsConsent = (granted) => {
+            if (analyticsGranted === granted) return;
+            window.gtag("consent", "update", { analytics_storage: granted ? "granted" : "denied" });
+            analyticsGranted = granted;
+          };
+          window.iusedailyApplyAnalyticsConsent = applyAnalyticsConsent;
+
           const googleOwnerKey = "iusedaily.google-analytics-consent";
           let googlePromptOpen = false;
           const setGoogleMode = (mode) => {
@@ -95,16 +103,25 @@ export function AnalyticsBootstrap() {
               setGoogleMode("unavailable");
             }
           });
-          window.iusedailyInitializeGoogleTag = (id, pageLocation) => {
-            if (document.getElementById("iusedaily-google-tag")) return;
-            gtag("consent", "update", { analytics_storage: "granted" });
+          window.iusedailyInitializeGoogleTag = (id, measurementId, pageLocation) => {
+            if (document.getElementById("iusedaily-google-tag")) return true;
+            // A gateway or other injector may have started the same container outside this app.
+            if (window.google_tag_manager?.[id] || Array.from(document.scripts).some(({ src }) => {
+              if (!src.startsWith("https://www.googletagmanager.com/")) return false;
+              const url = new URL(src);
+              return ["/gtag/js", "/gtm.js"].includes(url.pathname) && url.searchParams.get("id") === id;
+            })) return false;
+
+            applyAnalyticsConsent(true);
+            gtag("set", { send_page_view: false });
             gtag("js", new Date());
-            gtag("config", id, { send_page_view: false, page_location: pageLocation, page_referrer: "" });
+            gtag("config", measurementId, { send_page_view: false, page_location: pageLocation, page_referrer: "" });
             const script = document.createElement("script");
             script.id = "iusedaily-google-tag";
             script.async = true;
             script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
             document.head.prepend(script);
+            return true;
           };
         })();
       `}
