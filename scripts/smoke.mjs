@@ -46,6 +46,10 @@ function structuredData(html) {
 
 const home = await (await request("/")).text();
 const publisher = site.adsensePublisherId.replace("ca-", "");
+assert.deepEqual(
+  [...home.matchAll(/<meta name="google-adsense-account" content="([^"]+)"\s*\/?\s*>/g)].map(([, id]) => id),
+  [site.adsensePublisherId],
+);
 assert.equal([...home.matchAll(/<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=([^"]+)"/g)].map(([, id]) => id).join(","), site.adsensePublisherId);
 const ads = await request("/ads.txt");
 assert.match(ads.headers.get("content-type") ?? "", /^text\/plain\b/);

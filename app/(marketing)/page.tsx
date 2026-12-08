@@ -8,7 +8,10 @@ import { secondaryLink, sectionWidth } from "@/app/components/home/launch-conten
 import { HomeSearchInput } from "./home-search-input";
 
 const homeDescription = `Explore ${tools.length} free tools for PDFs, images, text, calculations, spreadsheets, code and business documents. Process files in your browser without signing up.`;
-export const metadata = pageMetadata("/", "Free Online Tools for Work, Study & Everyday Life", homeDescription);
+export const metadata = {
+  ...pageMetadata("/", "Free Online Tools for Work, Study & Everyday Life", homeDescription),
+  other: { "google-adsense-account": site.adsensePublisherId },
+};
 
 const categoryStyles = {
   PDF: { summary: "Merge, split, compress", color: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" },

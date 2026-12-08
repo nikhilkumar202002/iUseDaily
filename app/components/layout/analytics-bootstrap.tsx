@@ -1,11 +1,12 @@
 import Script from "next/script";
 
-export function AnalyticsBootstrap() {
+export function AnalyticsBootstrap({ measurementId }: { measurementId: string }) {
   return (
     <Script id="iusedaily-analytics-consent" strategy="beforeInteractive">
       {`
         (() => {
           if (window.iusedailyApplyAnalyticsConsent) return;
+          window[${JSON.stringify(`ga-disable-${measurementId}`)}] = true;
           window.dataLayer = window.dataLayer || [];
           const denied = {
             analytics_storage: "denied",

@@ -44,7 +44,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
-        <AnalyticsBootstrap />
+        <AnalyticsBootstrap measurementId={ga4MeasurementId} />
         <ThemeProvider>{children}</ThemeProvider>
         <Suspense fallback={null}>
           <AnalyticsTagManager gtmId={gtmId} measurementId={ga4MeasurementId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
