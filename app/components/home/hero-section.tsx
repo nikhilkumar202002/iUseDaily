@@ -21,11 +21,10 @@ export function HeroSection() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Main Headline */}
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            The everyday OS for
-            <br />
-            <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-sky-300 dark:to-indigo-300">
+        <div className="mx-auto max-w-6xl text-center">
+          <h1 className="text-[clamp(1.25rem,5.2vw,4rem)] font-black leading-tight tracking-tight text-foreground">
+            <span className="block whitespace-nowrap">The everyday OS for</span>
+            <span className="block whitespace-nowrap bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-sky-300 dark:to-indigo-300">
               modern digital productivity.
             </span>
           </h1>
