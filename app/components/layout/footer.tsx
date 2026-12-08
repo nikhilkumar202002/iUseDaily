@@ -28,7 +28,7 @@ const navigation = [
       { label: "Product roadmap", href: "/#upcoming-title" },
     ],
   },
-  { title: "Legal", links: site.legal },
+  { title: "Legal", links: [...site.legal, { label: "Cookie Preferences", href: "/cookies#cookie-preferences" }] },
 ];
 
 const linkFocus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";

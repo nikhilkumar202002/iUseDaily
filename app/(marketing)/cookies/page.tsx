@@ -17,11 +17,13 @@ export default function CookiePolicy() {
         <p>Cloudflare delivers the site. Security features, where applied, can use cookies or similar signals to check whether a browser can access the site. The technologies involved depend on the security features and challenges used for the request.</p>
       </LegalSection>
       <LegalSection title="Analytics and advertising">
-        <p>Optional measurement is off by default. When optional measurement is available, Google Tag Manager loads only if you allow it. Your choice is saved in this browser. The homepage makes a separate Google AdSense verification request. There are no site-managed advertising placements. If ads are activated, Google and other vendors may use cookies or similar technologies as described in the <Link href="/privacy" className={legalLink}>Privacy Policy</Link>.</p>
+        <p>Optional measurement is off by default. When optional measurement is available, Google Tag Manager loads only if you allow it. Your separate analytics and advertising preferences are saved in this browser. The site’s advertising preference does not change Google Privacy &amp; Messaging consent. The homepage makes a separate Google AdSense verification request. There are no site-managed advertising placements. If ads are activated, Google and other vendors may use cookies or similar technologies as described in the <Link href="/privacy" className={legalLink}>Privacy Policy</Link>.</p>
       </LegalSection>
-      <LegalSection title="Optional measurement">
-        <AnalyticsPreferences enabled={measurementReady} />
-      </LegalSection>
+      <div id="cookie-preferences" tabIndex={-1} className="scroll-mt-24">
+        <LegalSection title="Cookie Preferences">
+          <AnalyticsPreferences enabled={measurementReady} />
+        </LegalSection>
+      </div>
       <LegalSection title="Manage your choices">
         <p>You can review, block or delete cookies and site storage using your browser settings. Clearing site storage can reset your theme preference and delete saved presets, company profiles and document drafts. If advertising consent is offered in your region, use its privacy controls to review, change or withdraw your consent. Google offers separate ad personalization controls in <a className={legalLink} href="https://myadcenter.google.com/">My Ad Center</a>.</p>
         <p>For questions about site storage or cookies, contact <SupportEmail />.</p>

@@ -16,7 +16,7 @@ export function AnalyticsBootstrap() {
           function gtag() { window.dataLayer.push(arguments); }
           gtag("consent", "default", denied);
           window.iusedailyUpdateAnalyticsConsent = () => {
-            gtag("consent", "update", { ...denied, analytics_storage: "granted" });
+            gtag("consent", "update", { analytics_storage: "granted" });
           };
         })();
       `}
