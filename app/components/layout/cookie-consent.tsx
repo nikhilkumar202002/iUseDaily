@@ -65,7 +65,7 @@ export function CookieConsent({ enabled, googleMode }: { enabled: boolean; googl
         ref={dialog}
         aria-labelledby="cookie-dialog-title"
         onClose={(event) => { if (!event.currentTarget.open) setOpen(false); }}
-        className="m-auto w-[calc(100%-1.5rem)] max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xl backdrop:bg-black/55 sm:p-6"
+        className="m-auto w-[calc(100%_-_1.5rem)] max-w-lg max-h-[calc(100dvh_-_1.5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xl backdrop:bg-black/55 sm:p-6"
       >
         <header className="flex items-start justify-between gap-4">
           <h2 id="cookie-dialog-title" className="pt-2 text-lg font-semibold">Cookie Preferences</h2>

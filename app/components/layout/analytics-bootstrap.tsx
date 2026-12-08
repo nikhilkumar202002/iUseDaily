@@ -14,9 +14,11 @@ export function AnalyticsBootstrap() {
             ad_personalization: "denied"
           };
           function gtag() { window.dataLayer.push(arguments); }
+          window.gtag = window.gtag || gtag;
           gtag("consent", "default", denied);
 
           const googleOwnerKey = "iusedaily.google-analytics-consent";
+          let googlePromptOpen = false;
           const setGoogleMode = (mode) => {
             if (window.iusedailyGoogleConsentMode === mode) return;
             window.iusedailyGoogleConsentMode = mode;
@@ -29,9 +31,15 @@ export function AnalyticsBootstrap() {
             } catch {}
           };
           const refreshGoogleConsent = () => {
+            if (googlePromptOpen) return;
             const google = window.googlefc;
             const statuses = google?.ConsentModePurposeStatusEnum;
-            const analytics = google?.getGoogleConsentModeValues?.()?.analyticsStoragePurposeConsentStatus;
+            let analytics;
+            try {
+              analytics = google?.getGoogleConsentModeValues?.()?.analyticsStoragePurposeConsentStatus;
+            } catch {
+              return;
+            }
             if (!statuses || typeof analytics !== "number") return;
             if (analytics === statuses.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
                 analytics === statuses.CONSENT_MODE_PURPOSE_STATUS_DENIED) {
@@ -49,11 +57,14 @@ export function AnalyticsBootstrap() {
           window.googlefc.callbackQueue.push({ CONSENT_MODE_DATA_READY: refreshGoogleConsent });
           window.googlefc.callbackQueue.push({
             CONSENT_API_READY: () => {
-              window.__tcfapi?.("addEventListener", 2, (data, success) => {
+              window.__tcfapi?.("addEventListener", 0, (data, success) => {
                 if (!success || !data) return;
                 if (data.eventStatus === "cmpuishown") {
+                  googlePromptOpen = true;
+                  if (data.gdprApplies === true) rememberGoogleOwner(true);
                   setGoogleMode("waiting");
                 } else if (data.eventStatus === "useractioncomplete" || data.eventStatus === "tcloaded") {
+                  googlePromptOpen = false;
                   refreshGoogleConsent();
                 }
               });
@@ -78,6 +89,12 @@ export function AnalyticsBootstrap() {
           }, 350);
           if (document.readyState === "complete") finishDiscovery();
           else window.addEventListener("load", finishDiscovery, { once: true });
+          window.addEventListener("storage", (event) => {
+            if (event.key === googleOwnerKey && event.newValue === "managed" &&
+                ["checking", "local"].includes(window.iusedailyGoogleConsentMode)) {
+              setGoogleMode("unavailable");
+            }
+          });
           window.iusedailyInitializeGoogleTag = (id, pageLocation) => {
             if (document.getElementById("iusedaily-google-tag")) return;
             gtag("consent", "update", { analytics_storage: "granted" });
