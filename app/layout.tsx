@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnalyticsBootstrap } from "./components/layout/analytics-bootstrap";
 import { AnalyticsTagManager } from "./components/layout/analytics-tag-manager";
 import { gtmId, measurementReady } from "./config/analytics";
 import { indexableRoutes, previewPaths } from "./config/public-routes";
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
+        <AnalyticsBootstrap />
         <ThemeProvider>{children}</ThemeProvider>
         <Suspense fallback={null}>
           <AnalyticsTagManager gtmId={gtmId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
