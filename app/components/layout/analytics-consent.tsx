@@ -13,7 +13,7 @@ const policyLink = "rounded-sm text-primary underline underline-offset-4 focus-v
 type ConsentChoice = "analytics" | "advertising" | "all" | "denied";
 type SaveChoice = (choice: ConsentChoice) => void;
 
-function readConsent(): ConsentChoice | null {
+export function readConsent(): ConsentChoice | null {
   try {
     const choice = window.localStorage.getItem(preferenceKey);
     if (choice === "granted") return "analytics"; // The previous grant covered analytics only.

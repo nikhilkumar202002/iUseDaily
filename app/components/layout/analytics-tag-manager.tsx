@@ -1,21 +1,50 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import { hasAnalyticsConsent, useConsentChoice } from "./analytics-consent";
+import { useEffect, useRef } from "react";
+import { hasAnalyticsConsent, readConsent, useConsentChoice } from "./analytics-consent";
 import { CookieConsent } from "./cookie-consent";
-import { useGoogleConsentMode } from "./google-privacy-messaging";
+import { useGoogleConsentMode, type GoogleConsentMode } from "./google-privacy-messaging";
 
 declare global {
   interface Window {
-    gtag?: (command: "event", name: string, parameters: Record<string, string>) => void;
+    dataLayer?: unknown[];
+    google_tag_manager?: Record<string, unknown>;
     iusedailyApplyAnalyticsConsent?: (granted: boolean) => void;
-    iusedailyInitializeGoogleTag?: (gtmId: string, measurementId: string, pageLocation: string) => boolean;
+    [key: `ga-disable-${string}`]: boolean | undefined;
   }
 }
 
-const GoogleMeasurement = dynamic(() => import("./google-measurement"), { ssr: false });
+const scriptId = "iusedaily-gtm";
+
+function startContainer(gtmId: string, dataLayer: unknown[], pageLocation: string) {
+  if (document.getElementById(scriptId)) return true;
+
+  // Do not feed events to a second installation that the app cannot control.
+  if (window.google_tag_manager?.[gtmId] || Array.from(document.scripts).some(({ src }) => {
+    if (!src) return false;
+    const url = new URL(src);
+    return ["/gtm.js", "/gtag/js"].includes(url.pathname) && url.searchParams.get("id") === gtmId;
+  })) return false;
+
+  dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  // Fire the Google tag on this event so its initial URL context is already available.
+  dataLayer.push({ event: "iusedaily_analytics_ready", page_location: pageLocation, page_referrer: "" });
+  const script = document.createElement("script");
+  script.id = scriptId;
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+  document.head.append(script);
+  return true;
+}
+
+function canonicalPath(pathname: string | null) {
+  return pathname?.replace(/\/$/, "") || "/";
+}
+
+function analyticsAllowed(mode: GoogleConsentMode, choice: ReturnType<typeof readConsent>) {
+  return mode === "granted" || (mode === "local" && hasAnalyticsConsent(choice));
+}
 
 export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths, origin }: {
   gtmId: string;
@@ -27,30 +56,62 @@ export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths
   const choice = useConsentChoice();
   const googleMode = useGoogleConsentMode();
   const pathname = usePathname();
-  const allowed = googleMode === "granted" || (googleMode === "local" && hasAnalyticsConsent(choice));
+  const lastPageLocation = useRef("");
 
   useEffect(() => {
-    if (googleMode === "checking" || googleMode === "waiting") return;
+    const optOutKey = `ga-disable-${measurementId}` as const;
 
-    // A definitive withdrawal stops a running container in this document.
-    if (!allowed && document.getElementById("iusedaily-google-tag")) {
-      window.location.reload();
-      return;
+    function sync(pathname: string | null, mode: GoogleConsentMode, consent: ReturnType<typeof readConsent>) {
+      const allowed = analyticsAllowed(mode, consent);
+      const path = canonicalPath(pathname);
+      const isPublic = pathname !== null && publicPaths.includes(path);
+      const canMeasure = enabled && allowed && isPublic;
+      window[optOutKey] = !canMeasure;
+
+      // Pause activity while the CMP is open or resolving, without interrupting its dialog.
+      if (mode === "checking" || mode === "waiting") return;
+
+      const { dataLayer, iusedailyApplyAnalyticsConsent } = window;
+      if (!dataLayer || !iusedailyApplyAnalyticsConsent) return;
+      iusedailyApplyAnalyticsConsent(allowed);
+      if (!allowed && document.getElementById(scriptId)) {
+        // Tear down the already-running Google runtime after a definitive withdrawal.
+        window.location.reload();
+        return;
+      }
+
+      if (!isPublic) lastPageLocation.current = "";
+      if (!canMeasure) return;
+      const pageLocation = new URL(path, origin).href;
+      if (pageLocation === lastPageLocation.current || !startContainer(gtmId, dataLayer, pageLocation)) return;
+      dataLayer.push({
+        event: "iusedaily_page_view",
+        page_location: pageLocation,
+        page_referrer: lastPageLocation.current,
+      });
+      lastPageLocation.current = pageLocation;
     }
 
-    // Record consent even if loading the Google tag is paused for this build.
-    window.iusedailyApplyAnalyticsConsent?.(allowed);
-  }, [allowed, googleMode]);
+    function pauseCachedDocument(event: PageTransitionEvent) {
+      if (event.persisted) window[optOutKey] = true;
+    }
 
-  if (!pathname || !publicPaths.includes(pathname)) return null;
+    function restoreCachedDocument(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      lastPageLocation.current = "";
+      sync(location.pathname, window.iusedailyGoogleConsentMode ?? "unavailable", readConsent());
+    }
 
-  // If an injected CSP blocks the defaults, keep measurement off.
-  const canLoad = enabled && allowed && typeof window !== "undefined" && typeof window.iusedailyInitializeGoogleTag === "function";
+    sync(pathname, googleMode, choice);
+    window.addEventListener("pagehide", pauseCachedDocument);
+    window.addEventListener("pageshow", restoreCachedDocument);
+    return () => {
+      window.removeEventListener("pagehide", pauseCachedDocument);
+      window.removeEventListener("pageshow", restoreCachedDocument);
+    };
+  }, [choice, enabled, googleMode, gtmId, measurementId, origin, pathname, publicPaths]);
 
-  return (
-    <>
-      <CookieConsent enabled={enabled} googleMode={googleMode} />
-      {canLoad && <GoogleMeasurement gtmId={gtmId} measurementId={measurementId} pageLocation={new URL(pathname, origin).href} />}
-    </>
-  );
+  return pathname && publicPaths.includes(canonicalPath(pathname))
+    ? <CookieConsent enabled={enabled} googleMode={googleMode} />
+    : null;
 }
