@@ -33,6 +33,7 @@ function startContainer(gtmId: string, dataLayer: unknown[], pageLocation: strin
   const script = document.createElement("script");
   script.id = scriptId;
   script.async = true;
+  script.referrerPolicy = "origin";
   script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
   document.head.append(script);
   return true;
