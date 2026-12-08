@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnalyticsTagManager } from "./components/layout/analytics-tag-manager";
+import { gtmId, measurementReady } from "./config/analytics";
+import { indexableRoutes, previewPaths } from "./config/public-routes";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { site } from "./config/site";
 import "./globals.css";
@@ -27,6 +31,8 @@ export const metadata: Metadata = {
   icons: { icon: { url: "/favicon-small.png", type: "image/png", sizes: "96x77" } },
 };
 
+const publicAnalyticsPaths = [...indexableRoutes.map(({ path }) => path), ...previewPaths];
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,6 +44,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
         <ThemeProvider>{children}</ThemeProvider>
+        <Suspense fallback={null}>
+          <AnalyticsTagManager gtmId={gtmId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
+        </Suspense>
       </body>
     </html>
   );
