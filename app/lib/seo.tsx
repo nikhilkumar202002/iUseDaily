@@ -118,6 +118,8 @@ export function ToolStructuredData({ path }: { path: string }) {
       name: tool.name,
       description: tool.description,
       applicationCategory: "UtilitiesApplication",
+      audience: tool.seo?.audience ? { "@type": "Audience", audienceType: tool.seo.audience } : undefined,
+      featureList: tool.seo?.features,
       isAccessibleForFree: true,
       inLanguage: region?.language ?? site.language,
       url: absoluteUrl(tool.href),

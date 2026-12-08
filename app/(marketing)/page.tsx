@@ -7,8 +7,8 @@ import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import { secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { HomeSearchInput } from "./home-search-input";
 
-const homeDescription = `Use ${tools.length} free online tools for PDFs, images, text, calculators, spreadsheets, business documents and developers. No sign-up; files stay in your browser.`;
-export const metadata = pageMetadata("/", site.title, homeDescription);
+const homeDescription = `Explore ${tools.length} free tools for PDFs, images, text, calculations, spreadsheets, code and business documents. Process files in your browser without signing up.`;
+export const metadata = pageMetadata("/", "Free Online Tools for Work, Study & Everyday Life", homeDescription);
 
 const categoryStyles = {
   PDF: { summary: "Merge, split, compress", color: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" },
@@ -49,8 +49,8 @@ const audiences = [
 ];
 
 const workflows = [
-  { href: "/tools/pdf/merge", label: "Submit a single assignment PDF", detail: "Put the cover, report and appendices in order, then check the merged page count." },
-  { href: "/guides/resize-images-for-applications", label: "Prepare an application image", detail: "Match the required aspect ratio and dimensions before checking file size." },
+  { href: "/tools/pdf/from-image", label: "Combine photos into one PDF", detail: "Put scans or receipts in order, choose a page size and download one file." },
+  { href: "/guides/resize-images-for-applications", label: "Prepare an application image", detail: "Match the requested pixels and format, then compare the result with the upload limit." },
   { href: "/tools/calculators/discount", label: "Compare a sale price", detail: "Calculate discounts in the order they are applied and check the final total." },
   { href: "/tools/other/qr-generator", label: "Share a business link", detail: "Create a QR code for a public URL and scan a proof before printing." },
   { href: "/tools/text/word-counter", label: "Check a report’s length", detail: "Count the body text separately when references and captions are excluded." },
@@ -74,7 +74,7 @@ export default function Home() {
       <section aria-labelledby="home-title">
         <div className={`${sectionWidth} pt-9 pb-6 text-center sm:pt-16 sm:pb-12 lg:pt-19`}>
           <h1 id="home-title" className="mx-auto max-w-4xl text-[clamp(1.875rem,8.7vw,2.5rem)] leading-[1.06] font-semibold tracking-[-0.05em] text-balance sm:text-[clamp(2.5rem,6vw,4.5rem)]">
-            Free online tools for <span className="block text-primary dark:text-blue-300">PDFs, images, and more</span>
+            Free online tools for <span className="block text-primary dark:text-blue-300">work, study and everyday life</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
             Merge PDFs, resize images, format JSON, clean spreadsheets and create invoices right in your browser.

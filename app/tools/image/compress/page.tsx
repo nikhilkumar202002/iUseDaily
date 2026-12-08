@@ -338,9 +338,9 @@ export default function ImageCompressPage() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-foreground">
+                  <h2 className="text-base font-bold text-foreground">
                     Compression Complete!
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground">
                     Processed {batchResult.items.length}{" "}
                     {batchResult.items.length === 1 ? "image" : "images"} offline in your browser.
@@ -434,12 +434,12 @@ export default function ImageCompressPage() {
 
           {/* Results List: Individual Image Cards */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-foreground">
+            <h3 className="text-xs font-bold text-foreground">
               Compressed Images ({batchResult.items.length})
-            </h4>
+            </h3>
 
             <div className="space-y-3">
-              {batchResult.items.map((item) => (
+              {batchResult.items.map((item, index) => (
                 <div
                   key={item.id}
                   className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:border-primary/30 sm:flex-row sm:items-center sm:justify-between"
@@ -447,7 +447,9 @@ export default function ImageCompressPage() {
                   {/* Left: Thumbnail & comparison */}
                   <div className="flex min-w-0 items-center gap-3.5">
                     {/* Thumbnail preview */}
-                    <div
+                    <button
+                      type="button"
+                      aria-label={`Preview compressed image ${index + 1}`}
                       onClick={() =>
                         setPreviewFile({
                           id: item.id,
@@ -465,12 +467,12 @@ export default function ImageCompressPage() {
                           },
                         })
                       }
-                      className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40"
-                      title="Click to view full preview"
+                      className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      title="Preview compressed image"
                     >
                       <Image
                         src={item.compressedPreviewUrl}
-                        alt="Compressed image preview"
+                        alt=""
                         width={64}
                         height={64}
                         unoptimized
@@ -479,14 +481,14 @@ export default function ImageCompressPage() {
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                         <Eye className="h-4 w-4 text-white" />
                       </div>
-                    </div>
+                    </button>
 
                     {/* Metadata text */}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h5 className="truncate text-xs font-bold text-foreground max-w-[220px] sm:max-w-[300px]">
+                        <h4 className="truncate text-xs font-bold text-foreground max-w-[220px] sm:max-w-[300px]">
                           {item.compressedName}
-                        </h5>
+                        </h4>
                         <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-mono font-bold text-muted-foreground">
                           {item.outputFormat}
                         </span>
@@ -570,9 +572,9 @@ export default function ImageCompressPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ImageIcon className="h-4 w-4 text-primary" />
-                <h4 className="text-sm font-bold text-foreground">
+                <h2 className="text-sm font-bold text-foreground">
                   Selected Images ({files.length})
-                </h4>
+                </h2>
               </div>
               <button
                 type="button"
@@ -675,12 +677,12 @@ export default function ImageCompressPage() {
       {/* 1. Quality Slider */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between text-xs">
-          <label className="font-semibold text-foreground">Image Quality</label>
+          <label htmlFor="compression-quality" className="font-semibold text-foreground">Image Quality</label>
           <span className="font-mono font-bold text-primary">{quality}%</span>
         </div>
 
         <input
-          aria-label="Image quality"
+          id="compression-quality"
           type="range"
           min="10"
           max="100"
@@ -840,6 +842,7 @@ export default function ImageCompressPage() {
               type="number"
               min="5"
               max="50000"
+              aria-label="Target size in KB"
               step="5"
               value={targetMaxKB}
               onChange={(e) => setTargetMaxKB(Number(e.target.value))}

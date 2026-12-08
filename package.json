@@ -13,7 +13,10 @@
     "start": "next start",
     "lint": "eslint",
     "seo:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo-audit.mjs",
-    "deploy": "pnpm build:cloudflare && wrangler deploy",
+    "indexnow:dry-run": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --dry-run",
+    "indexnow:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --seed",
+    "indexnow:submit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --submit",
+    "deploy": "pnpm build:cloudflare && pnpm seo:audit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --deploy",
     "test": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/qa-audit.mjs && node --experimental-strip-types --loader ./scripts/ts-loader.mjs --test ./scripts/*.test.mjs"
   },
   "dependencies": {

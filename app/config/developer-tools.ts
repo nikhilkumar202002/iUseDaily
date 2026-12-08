@@ -3,6 +3,7 @@ import {
   FileSpreadsheet, FileText, FileType, FingerprintPattern, GitCompare, Hash, KeySquare, Layers, Link2, ListChecks,
   Network, Palette, Regex, Ruler, ScanText, SquareDashed, Terminal, Timer, Users, type LucideIcon,
 } from "lucide-react";
+import type { ToolSeoDetails } from "./tool-seo";
 
 export const developerGroups = ["JSON & Data", "Encoding & Security", "Code & Formatting", "API & Frontend", "Generators"] as const;
 export type DeveloperGroup = (typeof developerGroups)[number];
@@ -16,6 +17,7 @@ export type DeveloperTool = {
   description: string;
   seoTitle: string;
   seoDescription: string;
+  seoDetails?: ToolSeoDetails;
   keywords: string;
   /** Shown first in the toolkit start list (editorial choice, not usage data). */
   popular?: boolean;
@@ -32,6 +34,10 @@ export const developerTools: DeveloperTool[] = [
     description: "Beautify, minify and validate JSON with a tree view, key sorting and exact handling of large numbers.",
     seoTitle: "Free JSON Formatter, Validator & Beautifier Online",
     seoDescription: "Format, validate and minify JSON online. See syntax errors by line, explore a collapsible tree, sort keys and keep large integers exact. Runs in your browser.",
+    seoDetails: {
+      audience: "Software developers and students",
+      features: ["JSON formatting and validation", "Tree view", "Large integer preservation"],
+    },
     keywords: "json beautifier json validator json lint json viewer minify pretty print tree",
     related: ["json-compare", "json-to-typescript", "json-yaml-converter", "json-csv-converter"],
   },

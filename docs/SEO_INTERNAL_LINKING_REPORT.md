@@ -80,3 +80,9 @@ Medians after the change:
 | /guides/prepare-product-images-for-ecommerce | 3 | Gets one more link once it ranks in the Image category's top 3 related guides, or link it from the Background Remover editorial |
 
 These are small, contextual additions. Do them only where the link helps the reader. The aim is not to raise every count.
+
+## 8 December 2026 crawl
+
+The new JSON report records all canonical inbound and outbound route relationships and traverses followable internal URLs from the homepage. It found zero unreachable indexable pages in both snapshots. The newer export contains 3,623 distinct same-host link values per referring route versus 3,622 before this round. The total includes anchor and query links, so it differs from the number of cross-page graph edges.
+
+The homepage now links directly to Image to PDF from its photo workflow. Priority pages feature six relevant next-tool links that support the current task. Guide suggestions prioritize shared tools before category-only overlap. All 64 tool routes remain discoverable through the all-tools directory, their categories, or both. The 23 guides remain linked from the guide directory and contextual recommendations.

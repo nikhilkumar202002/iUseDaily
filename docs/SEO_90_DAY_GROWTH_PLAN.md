@@ -1,92 +1,41 @@
-# SEO 90-Day Growth Plan — iUseDaily
+# iUseDaily 90-day organic growth plan
 
-Starts on the day of the next production deployment ("Day 0"). This plan contains no traffic or ranking forecasts. Success is measured against the Day 0 baseline in Search Console.
+Start when the revised static export is deployed. Compare Search Console and Bing separately. Record country, device, report date and query filters so comparisons use the same population. Do not use Bing Keyword Research impressions as a traffic baseline.
 
-## Search Console and Bing: manual checklist
+| Week | Work | Measure |
+| --- | --- | --- |
+| 1 | Verify the sitemap, inspect the six priority tools and their guides, record the deployment date and capture the first Search Console and Bing snapshots. | Discovered and indexed URLs, canonical mismatches, crawl issues, impressions and clicks by page. |
+| 2 | Compare the latest Bing Site Scan with the new static crawl. Check Search Console field performance availability and review the mobile workflows. | Orphan pages, errors, H1 findings, field coverage, mobile lab FCP/LCP/CLS/TBT. |
+| 3 | Review priority-tool queries in each engine. Confirm that transactional queries reach tools and instructional ones reach guides. | Queries, impressions, clicks, CTR, position and landing URL by query cohort. |
+| 4 | Review the 50 KB and PDF upload workflows using controlled samples. Produce real annotated screenshots for the guides that need a visual step. | Target-size pass or above-target result, readability, screenshots reviewed and guide-to-tool coverage. |
+| 5 | Review impressions for JSON validation, JPG to PDF and barcode generation. Choose one metadata change only when the query and landing page evidence supports it. | Matched page/query CTR with position and device distribution alongside it. |
+| 6 | Validate the Excel/CSV cleaning and quotation shortlist in keyword research and performance exports. | Validated queries with source, date range, geography and functional fit. |
+| 7 | Improve existing guides for recurrent questions such as unreadable label prints or oversized scanned PDFs. | Help topics resolved, related-tool click-through if approved measurement exists. |
+| 8 | Share relevant resources in communities where they answer a real question. Prepare vetted product and developer-directory listings for approval. | Relevant placements, referring domains, referral traffic where measured. |
+| 9 | Review the first 60 days by cluster. Check for the same query switching between guide, category and tool. | Query-to-URL overlap and canonical selections. |
+| 10 | Review usability and privacy-safe funnel measures if authorized. Compare abandonment and fixed failure categories by tool. | Starts per tool open, completions per start, download initiations per completion, failure rate. |
+| 11 | Expand successful clusters in existing pages and guides. Create a new page only for an evidenced, distinct workflow. | New supported tasks, related-link depth, indexability and accessibility checks. |
+| 12 | Review the effect of one change at a time and retest mobile lab performance with the same profile. | CTR and clicks by cohort, median FCP/LCP/TBT/CLS and field INP if available. |
+| 13 | Publish a 90-day review and queue the next work by observed demand and product fit. | Changes versus the first comparable 28-day window, exceptions and open hypotheses. |
 
-None of these have been done. Each needs dashboard access.
+Keep crawl errors and broken internal links at zero. Track indexed count against the canonical sitemap and note legitimate exclusions. Use 28-day windows for search metrics when available. Small cohorts and seasonality can make percentage shifts misleading. There are no ranking, traffic, revenue or approval guarantees.
 
-**Day 0**
+## Measurement architecture and data policy
 
-- [ ] Confirm the `iusedaily.app` property is verified. Both the meta tag and `googlee258a0fe878f9b0a.html` are deployed. A **Domain property** (DNS verification) is preferable because it also covers `http://` and any subdomains.
-- [ ] Submit `https://iusedaily.app/sitemap.xml` (107 URLs) and check that the "Discovered" count matches.
-- [ ] Use URL Inspection → Request indexing for the home page and the 11 new guides. The daily quota is limited, so prioritise.
-- [ ] Run the Rich Results Test on `/tools/pdf/merge`, `/guides/compress-image-to-50kb` and `/guides`. Expect valid Breadcrumb and Article markup. WebApplication and CollectionPage are not rich-result types, so the test may not list them; that is fine.
-- [ ] Cloudflare: enable **Always Use HTTPS**.
-- [ ] Bing Webmaster Tools: import the site from Search Console and submit the same sitemap.
+Start with Search Console and Bing for search performance. Existing application code starts no optional event or recording SDK. Production previously showed a Cloudflare Insights beacon injected at the edge. Confirm the dashboard setup and disclosure with the account owner before changing it. [Current production trace](PRODUCTION_PERFORMANCE_AUDIT.md)
 
-**Week 2**
+If consent and a vendor configuration are approved later, use one first-party typed event interface with a default no-op transport. Gate the transport on consent where required, apply the allow-list at the collector, strip raw query strings and avoid session replay. Use static registry identifiers and enumerated result categories only. Instrument actual engine and download handlers rather than reading the editor or upload DOM.
 
-- [ ] Pages report: check for "Crawled – currently not indexed", "Duplicate without user-selected canonical" and "Alternate page with proper canonical" (for example `http://` or `workers.dev` URLs).
-- [ ] Core Web Vitals report: record whether field data exists yet. Low-traffic sites often have none for weeks.
+| Event | Allowed properties |
+| --- | --- |
+| Page view | Canonical route ID and page type |
+| Tool opened | Tool ID |
+| Processing started | Tool ID and fixed operation enum |
+| Processing completed | Tool ID and fixed operation enum |
+| Download completed | Tool ID and output-format enum when completion is observable. Otherwise label the measure download initiated. |
+| Processing failed | Tool ID and fixed error category, with no free-form message |
+| Guide viewed | Guide slug |
+| Related tool clicked | Source route ID and destination tool ID |
+| Returning visitors | Aggregate consented returning-visitor count, with no cross-site identifier |
 
-**Week 4 onwards, every month**
-
-- [ ] Performance → Queries for each page. Compare with the hypotheses in `SEO_KEYWORD_MAPPING.md` and record confirmed queries there.
-
-## Measurement proposal (privacy-first; not installed)
-
-**Status:** no analytics are installed today. Do not add tracking until it is authorised and consent is configured for the regions that need it (EEA, UK and Switzerland, through a Google-certified CMP if Google products are used).
-
-**Recommended first step: Cloudflare Web Analytics.** It is cookieless, aggregate-only, and gives page views by URL and referrer, which is enough for organic landing pages.
-
-If event-level measurement is approved later, send **only** these events:
-
-| Event | Properties allowed | Never send |
-|---|---|---|
-| `tool_view` | tool id | — |
-| `tool_run` | tool id, success / error code | file names, inputs, outputs |
-| `download` | tool id, output format | file names, sizes tied to a user |
-| `guide_to_tool` | guide slug, tool id | — |
-
-The table is the full allow-list. File names, document contents, source code, JWTs, keys, customer data and anything typed by the user must never be transmitted. The developer tools already guarantee they don't store or transmit inputs.
-
-## Timeline
-
-### Days 1–30: indexing and validation
-
-- Complete the Day 0 checklist.
-- Watch indexing of the 23 guides and 64 tools. Investigate any page that is excluded and that is linked from at least three others (all are).
-- Validate keyword hypotheses for the top 20 pages by impressions, and fix titles where the actual queries differ.
-- Small internal-linking additions from `SEO_INTERNAL_LINKING_REPORT.md` (PDF to Text, Image to Base64, Lorem Ipsum, Date Difference).
-- Add real, captioned screenshots to the five guides with the most impressions.
-
-### Days 31–60: content depth where data shows demand
-
-Choose from these candidates **only** where Search Console shows impressions:
-
-- a "Compress PDF to 200 KB" troubleshooting section in the existing PDF guide;
-- a signature-image guide (crop, JPG, exact pixels, KB limit);
-- a "How to create an invoice online" guide to pair with the quotation guide;
-- an HTTP status explainer section, if status-code queries appear.
-
-Also:
-
-- Review titles and descriptions of pages with high impressions and a low click-through rate. Test one change per page at a time and note the date.
-- Re-run the crawl script and Lighthouse after each batch. Keep 0 duplicates, 0 broken links and CLS at 0.
-
-### Days 61–90: authority and reach
-
-- Consider one audience page **only** if it adds a genuine workflow (see the candidates in `SEO_CONTENT_STRATEGY.md`: accountants, HR, logistics).
-- Earn links honestly. Candidates:
-  - submit the Developer Toolkit to relevant curated lists of developer tools;
-  - share the guides where they answer real questions (with community rules respected);
-  - share the barcode and quotation guides with small-business communities.
-- Quarterly content review: update `updated:` dates **only** when a guide's content actually changes, and check that the facts are still true (marketplace image rules, tool limits).
-
-## AdSense
-
-The site is under review. Throughout this plan:
-
-- do not add ad units, auto ads or new ad scripts;
-- do not create pages to increase ad inventory;
-- do not resubmit or cancel the review.
-
-Consent management still needs to be set up before ads serve in regions that require it. Verify that separately; it is not addressed by any SEO change.
-
-## Guardrails
-
-- Do not create per-size or per-keyword doorway pages, for example "compress image to 37 KB".
-- Do not add fabricated ratings, reviews, user counts, authors or screenshots.
-- Do not claim official or government affiliation, or exam-specific compliance, without a verified, cited source.
-- Do not bump `lastmod` or `updated` dates without real changes.
+Exclude files, filenames, document contents, inputs, outputs, code, JSON, tokens, passwords, personal information, customer data and spreadsheet values. Before any rollout, verify denied consent, accepted consent and withdrawal, and inspect network requests with synthetic sensitive test inputs. No analytics SDK, placements, AdSense account settings or consent changes were made in this implementation.

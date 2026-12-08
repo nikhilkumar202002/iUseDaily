@@ -12,13 +12,13 @@
 | Pillar | Hub | Tools | Guides |
 |---|---|---|---|
 | Documents and PDFs | /categories/pdf | 8 PDF tools | merge, compress for applications, images to PDF, PDF privacy |
-| Images | /categories/image | 9 image tools | compress to 50 KB, JPG/PNG/WebP, resize for applications, background removal, product images |
+| Images | /categories/image | 8 image tools | compress to 50 KB, JPG/PNG/WebP, resize for applications, background removal, product images |
 | Business and data | /categories/business, /categories/data | document generator, barcode studio, data cleaner | quotation, bulk barcodes, duplicate rows, small-business toolkit |
 | Developers | /categories/developer, /tools/developer/toolkit | 28 developer tools | developer toolkit overview, JSON, JWT, JSON to TypeScript |
 | Calculations | /categories/calculators, /tools/india | 7 calculators | GST, EMI |
-| Everyday and study | /categories/text, /categories/other | text and utility tools | students, teachers, QR, passwords |
+| Everyday and study | /categories/text, /categories/everyday | text and utility tools | students, teachers, QR, passwords |
 
-## Guides added or updated in this round
+## Guides added or updated on 6 December 2026
 
 **New (11), all published 2026-12-06:**
 
@@ -105,3 +105,36 @@ Re-rank these with Search Console data once it is available.
 3. A signature-image guide: crop, convert to JPG, resize to the stated pixels, compress under the KB limit. Use the existing tools only.
 4. One informational page per high-interest HTTP status, only if Search Console shows status-code queries reaching `/tools/developer/http-status-codes`.
 5. An invoice guide to pair with the quotation guide ("How to create an invoice online"), with the same honest tax caveats.
+
+## 8 December 2026 research-led revision
+
+The six evidence-backed workflows are PDF compression, image compression to 50 KB, image background removal, JSON formatting, barcodes and images to PDF. See [the consolidated Bing research](SEO_KEYWORD_RESEARCH.csv) for source-level evidence and exclusions. The Image category currently has eight tools, and the canonical everyday category is `/categories/everyday`.
+
+| Workflow | Transactional destination | Instructional destination and coverage |
+| --- | --- | --- |
+| Reduce PDF file size | `/tools/pdf/compress` | `/guides/compress-pdf-for-applications` covers size caps, photo-heavy input and comparison at equal zoom. |
+| Compress a photo to a target | `/tools/image/compress` | `/guides/compress-image-to-50kb` covers 20/50/100 KB presets and below-target troubleshooting. `/guides/resize-images-for-applications` owns the crop and exact-pixel workflow. |
+| Combine JPGs or other images | `/tools/pdf/from-image` | `/guides/convert-multiple-images-to-pdf` covers JPG/JPEG, sorting, print settings and the absence of OCR. |
+| Beautify and validate API JSON | `/tools/developer/json-formatter` | `/guides/format-and-validate-json` covers line/column repair, duplicate keys, exact integers and tree inspection. |
+| Generate and print barcodes | `/tools/business/barcode-label-studio` | `/guides/generate-bulk-barcodes-from-excel` covers importing, row validation and physical print proof. |
+| Create a transparent photo | `/tools/image/background-remover` | `/guides/remove-image-background-free` covers PNG export and edge inspection. Product Image Studio owns bulk merchandise processing. |
+
+Existing tools and articles cover the requested exact-size and format variants. Adding separate indexable URLs for 20, 50 and 100 KB or JPG/JPEG would repeat the same workflow. A separate warehouse label guide would need a distinct hardware or roll-print workflow and relevant demand. The current guide covers the reusable print proof. The existing quotation, duplicate-rows, developer, small-business and e-commerce guides stay published. Seven guide revisions use their actual modification date, and their publication dates are unchanged.
+
+### External validation backlog
+
+| Cluster | Candidates | Current destination | Research status |
+| --- | --- | --- | --- |
+| Background removal | background remover, remove image background, remove background from PNG | Background Remover | The extra Bing export supports this cluster. Validate product-photo and transparent-background-maker variants separately. |
+| Data cleaning | Excel remove duplicates, CSV cleaner, remove duplicate rows, clean Excel data, CSV duplicate remover, Excel data cleaning tool | Excel & CSV Data Cleaner | Requires external validation. |
+| Business documents | quotation maker, quotation generator, quotation format, invoice generator, estimate generator, free business document generator | Business Document Generator | Requires external validation. |
+
+### Competitor page review
+
+This is a qualitative review of public pages and their navigation. Competitor traffic, positions and real-user performance were unavailable. No documents were uploaded to competitor services.
+
+| Pages reviewed | Observations and application |
+| --- | --- |
+| [iLovePDF](https://www.ilovepdf.com/compress_pdf), [Smallpdf](https://smallpdf.com/compress-pdf), [PDF24](https://tools.pdf24.org/en/compress-pdf) | Their entry points foreground file selection and link into larger PDF collections. Clear mode descriptions help users understand likely results. PDF24 advertises adjustable downsampling. iUseDaily foregrounds its structural optimization, actual output size and browser-local processing. |
+| [FreeConvert](https://www.freeconvert.com/image-compressor), [Online-Convert](https://www.online-convert.com/), [TinyWow](https://tinywow.com/) | FreeConvert presents compression in a larger conversion catalog. Online-Convert organizes by format family and TinyWow cross-links task pages across content types. iUseDaily offers a compact route with preset controls, repeatable checks and links to an instructional workflow. |
+| [JSONFormatter](https://jsonformatter.org/), [Code Beautify](https://codebeautify.org/jsonviewer), [Browserling](https://www.browserling.com/tools/json-prettify) | The first two expose formatting, validation and tree navigation. Browserling offers a simpler single-action prettifier and nearby specialized utilities. iUseDaily distinguishes validation, structural comparison and format conversion, and can explain exact-number handling and duplicate-member diagnostics with real examples. |

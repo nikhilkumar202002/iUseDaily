@@ -6,6 +6,7 @@ import type { Guide } from "./guides";
  * limits quoted here come from the tool's own validation.
  */
 const published = "2026-12-06";
+const workflowRevision = "2026-12-08";
 
 export const expansionGuides: Guide[] = [
   {
@@ -13,15 +14,16 @@ export const expansionGuides: Guide[] = [
     title: "How to Compress an Image to 50 KB Online",
     seoTitle: "Compress an Image to 50 KB Online – Guide",
     category: "Image editing",
-    description: "Bring a JPG, PNG or WebP photo under a 50 KB (or 20 KB, 100 KB) upload limit, check the result and know what to do when quality alone is not enough.",
+    description: "Set a 50 KB target for a JPG, PNG or WebP photo, check its actual size, and adjust dimensions or format when the first result is too large.",
     published,
+    updated: workflowRevision,
     tools: ["/tools/image/compress", "/tools/image/resize", "/tools/image/crop", "/tools/image/convert"],
     sections: [
       {
         title: "Why 50 KB is harder than it sounds",
         body: [
           "File size depends on two things: how many pixels the image has and how much detail each pixel carries. A 4000 × 3000 phone photo has 12 million pixels. Even at low JPEG quality it is usually several hundred kilobytes, so lowering quality alone rarely reaches 50 KB. Reducing the pixel dimensions first is what makes small targets possible.",
-          "Most application forms that ask for a 20–50 KB photo also state pixel dimensions, such as 200 × 230 px. Follow those dimensions, because a correctly sized image at that resolution normally fits comfortably within the limit.",
+          "Check the portal’s pixel dimensions and format as well as its file size. For example, if an application asks for a 200 × 230 JPG and a maximum of 50 KB, crop to that ratio first, then resize and check that the saved file meets both limits.",
         ],
       },
       {
@@ -69,12 +71,13 @@ export const expansionGuides: Guide[] = [
     category: "PDF workflows",
     description: "Combine JPG, PNG and WebP photos or scans into a single PDF in the right order, with a consistent page size and margins.",
     published,
+    updated: workflowRevision,
     tools: ["/tools/pdf/from-image", "/tools/image/rotate", "/tools/image/crop", "/tools/pdf/compress", "/tools/pdf/merge"],
     sections: [
       {
         title: "Before you start",
         body: [
-          "Collect the images in one folder and give them names that sort in the order you want, such as 01-front.jpg and 02-back.jpg. Image to PDF can sort by file name, which saves manual reordering.",
+          "JPG and JPEG are two filename extensions for the same image format. You can convert either without installing software. For a multi-page upload, name the images 01-front.jpg and 02-back.jpg so Sort by name puts them in the intended order.",
           "Crop away table edges and fingers from phone scans first. Each image becomes one PDF page, so whatever is in the image appears on the page.",
         ],
       },
@@ -118,6 +121,7 @@ export const expansionGuides: Guide[] = [
     category: "Image editing",
     description: "Cut out a product, portrait or logo, download a transparent PNG or add a solid colour, and check the edges before you publish.",
     published,
+    updated: workflowRevision,
     tools: ["/tools/image/background-remover", "/tools/image/product-image-studio", "/tools/image/crop", "/tools/image/compress"],
     sections: [
       {
@@ -142,7 +146,7 @@ export const expansionGuides: Guide[] = [
         title: "Getting cleaner edges",
         body: [
           "Start from the largest, sharpest photo you have and crop it so that the subject fills most of the frame. Strong contrast between subject and background helps more than anything else.",
-          "Glass, reflections, smoke and fine hair are hard for any automatic tool. If an edge matters, such as in a product listing, check it on both a light and a dark background before using it.",
+          "Glass, reflections, smoke and fine hair are hard to segment. If you start from a PNG with a solid background, inspect the exported transparent PNG on both a light and a dark surface. A white preview by itself does not tell you whether the background is transparent.",
         ],
       },
       {
@@ -163,6 +167,7 @@ export const expansionGuides: Guide[] = [
     category: "Developer workflows",
     description: "Pretty-print or minify JSON, find the exact line of a syntax error, and avoid silent problems such as duplicate keys and rounded large numbers.",
     published,
+    updated: workflowRevision,
     tools: ["/tools/developer/json-formatter", "/tools/developer/json-compare", "/tools/developer/json-to-typescript", "/tools/developer/json-yaml-converter"],
     sections: [
       {
@@ -178,8 +183,8 @@ export const expansionGuides: Guide[] = [
         ],
       },
       {
-        title: "Errors you are likely to see",
-        body: ["JSON is stricter than JavaScript. These are the most common reasons a payload that “looks fine” is rejected:"],
+        title: "Find and fix invalid JSON",
+        body: ["Start at the first reported line and column. For example, change {\"active\": true,} to {\"active\": true}, then validate again. One syntax error can prevent the formatter from reaching later lines."],
         list: [
           "A trailing comma after the last item in an object or array.",
           "Single quotes instead of double quotes around strings or keys.",
@@ -394,6 +399,7 @@ export const expansionGuides: Guide[] = [
     category: "Business and data",
     description: "Turn a spreadsheet of SKUs or product codes into printable barcode labels: map columns, validate rows, choose a sheet layout and print a test page.",
     published,
+    updated: workflowRevision,
     tools: ["/tools/business/barcode-label-studio", "/tools/data/excel-csv-cleaner", "/tools/other/qr-generator"],
     sections: [
       {
@@ -415,6 +421,10 @@ export const expansionGuides: Guide[] = [
           "Download an actual-size vector PDF, individual SVG or PNG labels, or a ZIP.",
           "Print one page at Actual size or 100% with printer scaling turned off, and scan a few labels before printing the batch.",
         ],
+      },
+      {
+        title: "Check printable barcode labels before a bulk run",
+        body: ["Compare the printed label with its preview. If a test scan fails, verify the encoded value, paper dimensions, print scaling, contrast and clear space around the bars before printing the rest."],
       },
       {
         title: "Common mistakes",

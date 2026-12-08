@@ -1,16 +1,23 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join, relative, resolve, sep } from "node:path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { register } from "node:module";
+import { parseArgs } from "node:util";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { parse } from "parse5";
-import { SaxesParser } from "saxes";
+import { sitemapLocations } from "./seo-sitemap.mjs";
 import { site } from "../app/config/site.ts";
 
+register("./ts-loader.mjs", import.meta.url);
+const { indexableRoutes, previewPaths } = await import("../app/config/public-routes.ts");
+const indexablePaths = new Set(indexableRoutes.map(({ path }) => path));
 const origin = site.productionOrigin;
 const productionHost = new URL(origin).host;
-const output = resolve(process.argv[2] ?? "out");
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { json: { type: "string" } } });
+const output = resolve(positionals[0] ?? "out");
+const reportPath = resolve(values.json ?? "build/seo-audit.json");
 const generatedErrors = new Set(["404.html", "404/index.html", "_not-found.html", "_not-found/index.html"]);
-const sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const errors = [];
 const warnings = [];
+const notices = [];
 
 function pagePath(file) {
   if (file === "index.html") return "/";
@@ -28,7 +35,8 @@ function nodeText(node) {
 function inspectPage(html) {
   const page = {
     title: "", description: "", canonicals: [], headings: [], missingAlt: [],
-    images: 0, links: new Set(), anchors: new Set(), noindex: false,
+    images: 0, links: new Map(), anchors: new Set(), noindex: false,
+    socialUrls: [], jsonLd: [], outbound: new Set(), inbound: new Set(),
   };
   function visit(node, inHead = false) {
     inHead ||= node.tagName === "head";
@@ -38,7 +46,8 @@ function inspectPage(html) {
       if (inHead && node.tagName === "meta") {
         const name = attrs.name?.toLowerCase();
         if (name === "description") page.description ||= cleanText(attrs.content);
-        if (name === "robots" && /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(attrs.content ?? "")) {
+        if (attrs.property === "og:url") page.socialUrls.push(attrs.content ?? "");
+        if (["robots", "googlebot", "bingbot"].includes(name) && /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(attrs.content ?? "")) {
           page.noindex = true;
         }
       }
@@ -52,7 +61,11 @@ function inspectPage(html) {
           page.missingAlt.push(attrs.src?.startsWith("data:") ? "(inline image)" : attrs.src || "(no src)");
         }
       }
-      if (["a", "area"].includes(node.tagName) && Object.hasOwn(attrs, "href")) page.links.add(attrs.href);
+      if (node.tagName === "script" && attrs.type?.toLowerCase() === "application/ld+json") page.jsonLd.push(nodeText(node));
+      if (["a", "area"].includes(node.tagName) && Object.hasOwn(attrs, "href")) {
+        const follow = !attrs.rel?.toLowerCase().split(/\s+/).includes("nofollow");
+        page.links.set(attrs.href, follow || page.links.get(attrs.href));
+      }
       if (node.tagName === "a" && attrs.name) page.anchors.add(attrs.name);
     }
     if (attrs.id) page.anchors.add(attrs.id);
@@ -87,8 +100,8 @@ function decode(value) {
 function checkLinks(pages, pageFiles, files) {
   const broken = new Map();
   let checked = 0;
-  for (const [route, { links }] of pages) {
-    for (const href of links) {
+  for (const [route, page] of pages) {
+    for (const [href, follow] of page.links) {
       const url = URL.parse(href, new URL(route, origin));
       if (!url) {
         errors.push(`${route}: invalid link ${JSON.stringify(href)}`);
@@ -97,10 +110,15 @@ function checkLinks(pages, pageFiles, files) {
       // Also check links using HTTP on the production hostname.
       if (!["http:", "https:"].includes(url.protocol) || url.host !== productionHost) continue;
       checked += 1;
+      if (url.origin !== origin) warnings.push(`${route}: internal link uses a noncanonical origin (${url.origin})`);
       const pathname = decode(url.pathname);
       const file = pageFiles.get(pathname) ?? pageFiles.get(pathname.replace(/\/$/, ""))
         ?? pageFiles.get(pathname + "/") ?? pathname.slice(1);
       const target = file.endsWith(".html") ? pages.get(pagePath(file)) : undefined;
+      if (target && follow && indexablePaths.has(route) && indexablePaths.has(pagePath(file)) && page !== target) {
+        page.outbound.add(pagePath(file));
+        target.inbound.add(route);
+      }
       const fragment = decode(url.hash.slice(1)).split(":~:")[0];
       let issue;
       if (!files.has(file) || generatedErrors.has(file)) {
@@ -116,42 +134,6 @@ function checkLinks(pages, pageFiles, files) {
   }
   for (const [issue, routes] of broken) errors.push(`${issue} (linked from ${[...routes].join(", ")})`);
   return checked;
-}
-
-function sitemapLocations(xml) {
-  const entries = [];
-  const stack = [];
-  const parser = new SaxesParser({ xmlns: true });
-  let locations;
-  let loc;
-  parser.on("opentag", (tag) => {
-    stack.push(tag.uri === sitemapNamespace ? tag.local : "");
-    if (stack.length === 1 && stack[0] !== "urlset") throw new Error("Expected a sitemap urlset");
-    if (stack.join("/") === "urlset/url") locations = [];
-    if (stack.join("/") === "urlset/url/loc") loc = "";
-  });
-  const append = (value) => {
-    if (loc !== undefined) loc += value;
-  };
-  parser.on("text", append);
-  parser.on("cdata", append);
-  parser.on("closetag", () => {
-    const path = stack.join("/");
-    if (path === "urlset/url/loc") {
-      locations.push(loc.trim());
-      loc = undefined;
-    }
-    if (path === "urlset/url") {
-      if (locations.length !== 1 || !locations[0]) {
-        errors.push("Sitemap entry must have one nonempty <loc>");
-      } else {
-        entries.push(locations[0]);
-      }
-    }
-    stack.pop();
-  });
-  parser.write(xml).close();
-  return entries;
 }
 
 async function checkSitemap(pages) {
@@ -170,16 +152,80 @@ async function checkSitemap(pages) {
     const url = URL.parse(entry);
     const route = url && decode(url.pathname);
     const page = pages.get(route);
-    if (!url || !page || entry !== new URL(route, origin).href) {
+    if (!url || !page || !indexablePaths.has(route) || entry !== new URL(route, origin).href) {
       errors.push(`Incorrect sitemap URL: ${entry}`);
     } else if (page.noindex || URL.parse(page.canonicals[0])?.href !== entry) {
       errors.push(`Sitemap URL must be indexable and match its canonical: ${entry}`);
     }
   }
-  for (const [route, page] of pages) {
-    if (!page.noindex && !seen.has(new URL(route, origin).href)) errors.push(`Indexable page missing from sitemap: ${route}`);
+  for (const route of indexablePaths) {
+    if (!seen.has(new URL(route, origin).href)) errors.push(`Indexable page missing from sitemap: ${route}`);
   }
   return entries.length;
+}
+
+function checkDiscovery(pages) {
+  const reached = new Set(["/"]);
+  for (const route of reached) {
+    for (const destination of pages.get(route)?.outbound ?? []) reached.add(destination);
+  }
+  const orphans = [...indexablePaths].filter((route) => !reached.has(route));
+  for (const route of orphans) warnings.push(`${route}: no crawlable path from the homepage`);
+  return orphans;
+}
+
+function validateStructuredData(route, blocks) {
+  const types = new Set();
+  function inspect(value) {
+    if (Array.isArray(value)) {
+      value.forEach(inspect);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    for (const [key, child] of Object.entries(value)) {
+      if (["@id", "url", "item", "mainEntityOfPage", "logo", "image"].includes(key) &&
+          typeof child === "string" && URL.parse(child)?.origin !== origin) {
+        errors.push(`${route}: JSON-LD ${key} must use the production origin (${child})`);
+      }
+      inspect(child);
+    }
+  }
+  for (const block of blocks) {
+    try {
+      const data = JSON.parse(block);
+      const nodes = Array.isArray(data) ? data : data?.["@graph"] ?? [data];
+      if (!Array.isArray(nodes) || !nodes.length) throw new Error("Expected a nonempty JSON-LD graph");
+      for (const node of nodes) {
+        const type = node?.["@type"];
+        if (typeof type !== "string" || !type.trim()) throw new Error("Expected a schema type");
+        if (types.has(type)) warnings.push(`${route}: repeated top-level JSON-LD type ${type}`);
+        types.add(type);
+        if (["Article", "WebApplication", "CollectionPage"].includes(type)) {
+          const pageUrl = type === "Article" ? node.mainEntityOfPage : node.url;
+          if (URL.parse(pageUrl)?.href !== new URL(route, origin).href) {
+            errors.push(`${route}: ${type} JSON-LD URL does not match the page`);
+          }
+        }
+        inspect(node);
+      }
+    } catch (error) {
+      errors.push(`${route}: invalid JSON-LD (${error.message})`);
+    }
+  }
+  return [...types];
+}
+
+async function checkRobots() {
+  let robots;
+  try {
+    robots = await readFile(join(output, "robots.txt"), "utf8");
+  } catch (error) {
+    errors.push(`Cannot read robots.txt: ${error.message}`);
+    return;
+  }
+  const sitemaps = [...robots.matchAll(/^\s*Sitemap:\s*(\S+)/gmi)].map(([, url]) => url);
+  if (!sitemaps.includes(new URL("/sitemap.xml", origin).href)) errors.push("robots.txt is missing the production sitemap URL");
+  if (sitemaps.some((url) => URL.parse(url)?.origin !== origin)) errors.push("robots.txt references a nonproduction sitemap");
 }
 
 async function audit() {
@@ -202,7 +248,13 @@ async function audit() {
   }
   if (!pages.has("/")) errors.push("Missing homepage. Build the static export first with pnpm build:cloudflare.");
 
+  for (const path of indexablePaths) {
+    if (!pages.has(path)) errors.push(`${path}: expected content page is missing from the export`);
+  }
   for (const [route, page] of pages) {
+    if (indexablePaths.has(route) && page.noindex) errors.push(`${route}: indexable page declares noindex`);
+    if (previewPaths.includes(route) && !page.noindex) errors.push(`${route}: preview is missing noindex`);
+    if (!indexablePaths.has(route) && !page.noindex) errors.push(`${route}: indexable export is absent from the route registry`);
     for (const src of page.missingAlt) errors.push(`${route}: image missing alt (${src})`);
     if (page.headings.length !== 1) {
       errors.push(`${route}: expected one H1, found ${page.headings.length}${page.headings.length ? ` (${page.headings.join(" | ")})` : ""}`);
@@ -212,6 +264,8 @@ async function audit() {
     if (!page.title) errors.push(`${route}: missing page title`);
     if (!page.description) warnings.push(`${route}: missing meta description`);
     const expected = new URL(route, origin).href;
+    if (page.socialUrls.some((url) => URL.parse(url)?.href !== expected)) errors.push(`${route}: Open Graph URL does not match the production canonical`);
+    page.structuredTypes = validateStructuredData(route, page.jsonLd);
     if (!page.canonicals.some(Boolean)) errors.push(`${route}: missing canonical URL`);
     else if (page.canonicals.length !== 1 || URL.parse(page.canonicals[0])?.href !== expected) {
       errors.push(`${route}: expected a single canonical of ${expected}, found ${page.canonicals.join(", ")}`);
@@ -221,11 +275,26 @@ async function audit() {
   checkDuplicates(pages, "description", "meta description");
   const links = checkLinks(pages, pageFiles, files);
   const sitemapEntries = await checkSitemap(pages);
+  await checkRobots();
+  const orphans = checkDiscovery(pages);
+  for (const path of previewPaths) {
+    if (pages.get(path)?.noindex) notices.push(`${path}: preview intentionally excluded from indexing`);
+  }
   const images = [...pages.values()].reduce((total, page) => total + page.images, 0);
+  const summary = { pages: pages.size, images, links, sitemapEntries, excluded, jsonLdBlocks: [...pages.values()].reduce((total, page) => total + page.jsonLd.length, 0) };
+  await mkdir(dirname(reportPath), { recursive: true });
+  await writeFile(reportPath, JSON.stringify({
+    origin, summary, errors, warnings, notices, orphans,
+    pages: [...pages].map(([route, page]) => ({
+      route, title: page.title, description: page.description, headings: page.headings, canonicals: page.canonicals,
+      noindex: page.noindex, inbound: [...page.inbound].sort(), outbound: [...page.outbound].sort(), structuredTypes: page.structuredTypes,
+    })),
+  }, null, 2) + "\n");
+  for (const notice of notices) console.log(`INFO  ${notice}`);
   for (const error of errors) console.error(`ERROR ${error}`);
   for (const warning of warnings) console.warn(`WARN  ${warning}`);
   console.log(`Audited ${pages.size} content pages, ${images} images, ${links} internal links and ${sitemapEntries} sitemap entries (${excluded} non-content HTML files excluded).`);
-  console.log(`${errors.length} errors, ${warnings.length} warnings.`);
+  console.log(`${errors.length} errors, ${warnings.length} warnings. Report: ${relative(process.cwd(), reportPath)}`);
   process.exitCode = errors.length ? 1 : 0;
 }
 

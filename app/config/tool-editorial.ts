@@ -4,12 +4,14 @@ import { developerPath, developerTools } from "./developer-tools";
 type ToolEditorial = {
   example: string;
   limitation: string;
+  nextTool?: { href: string; label: string };
 };
 
 export const toolEditorial: Record<string, ToolEditorial> = {
   "/tools/business/barcode-label-studio": {
-    example: "Map the SKU and barcode columns from an inventory sheet. Use Code 128 for a sample internal code, choose A4 and set the first available label slot. Print one sheet at actual size and scan a proof.",
+    example: "Import an XLSX or CSV inventory sheet and map the barcode and SKU columns. Try Code 128 for an internal SKU, pick an A4 label grid and specify the first unused slot. Export the PDF, print one sheet at 100% scale and scan a proof.",
     limitation: "A valid check digit does not assign or confirm GTIN ownership. Scan results depend on the printer, media, dimensions and scanner. A shipping reference label serves internal workflows.",
+    nextTool: { href: "/tools/data/excel-csv-cleaner", label: "Clean duplicate inventory rows before importing" },
   },
   "/tools/business/document-generator": {
     example: "Create a quotation with a validity date, three items and a percentage discount. Review the individual amounts and total, then download the PDF and store a local editable copy.",
@@ -28,8 +30,9 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     limitation: "Page numbers refer to their position in the file. Printed page labels can differ. The source PDF must be readable and unencrypted.",
   },
   "/tools/pdf/compress": {
-    example: "Start with Basic Optimization when you want to keep document information. Compare the original and exported sizes. Balanced and Maximum clear selected document fields, so keep the original if you need that information.",
+    example: "For a hypothetical 2 MB upload limit, try Basic Optimization first and compare the result with the original. If the output still exceeds the cap and the portal accepts an excerpt, keep only the required pages. Retain the original if you need its metadata.",
     limitation: "The optimizer packs PDF objects into compressed streams. It does not recompress or downsample embedded images. A PDF can get larger, especially when the input is already optimized.",
+    nextTool: { href: "/tools/pdf/split", label: "Extract the required PDF pages" },
   },
   "/tools/pdf/rotate": {
     example: "For a portrait scan with sideways pages 3 and 7, rotate only those pages by 90° in the appropriate direction. Reopen the download and confirm the remaining pages still face the right way.",
@@ -40,8 +43,9 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     limitation: "Each exported image is a raster rendering. Interactive fields, hyperlinks and selectable text do not become interactive in PNG or JPG. High resolution raises memory use.",
   },
   "/tools/pdf/from-image": {
-    example: "Put photos of three receipts in date order with the move arrows. Choose A4 or US Letter to match your printer, and add a 5 mm margin to leave space near the edges. Open the finished PDF and check that dates and totals can be read.",
+    example: "Add JPG, PNG or WebP photos of three receipts. Sort by name or move them into date order, choose A4 or US Letter, and set margins to leave space near the edges. Download the PDF and open it to check the page order, dates and totals.",
     limitation: "This creates image-only pages without searchable text. Animated PNG or WebP is treated as a still image. Large batches use more memory, especially when several images need re-encoding.",
+    nextTool: { href: "/tools/pdf/merge", label: "Merge the new PDF with existing documents" },
   },
   "/tools/pdf/to-text": {
     example: "Select only the pages of a digital report that contain the passage you need. Compare the extracted text against the original, especially where columns, footnotes or hyphenated words meet.",
@@ -58,10 +62,12 @@ export const toolEditorial: Record<string, ToolEditorial> = {
   "/tools/image/background-remover": {
     example: "For a product listing, photograph a shoe against a plain background with room around the edges. Remove the background, zoom in around the laces and download the transparent PNG to place it over the listing design. Choose white if the marketplace requires an opaque background.",
     limitation: "The first run downloads model and runtime assets. Compatible browsers preserve image dimensions within the displayed upload limits. The model can miss or soften fine details in hair, fur and transparent materials.",
+    nextTool: { href: "/tools/image/product-image-studio", label: "Prepare a batch of product photos" },
   },
   "/tools/image/compress": {
-    example: "For a photo, start with a modest JPEG or WebP quality setting and compare the result at full size. Increase quality if faces or letters look smeared. If the destination accepts transparent images, choose PNG or WebP where appropriate.",
-    limitation: "Quality controls affect lossy encoders, while PNG uses lossless encoding. Output size depends on image content, dimensions and browser support.",
+    example: "For a 50 KB application limit, select the format the form accepts, turn on Target Max Size Limit, and choose 50 KB. Compare the actual result with the limit. If it is too large, use smaller dimensions where the form allows and check important details at full size.",
+    limitation: "The target is best effort. PNG uses lossless encoding, so lowering quality only helps lossy outputs. Size depends on the image, dimensions and browser support.",
+    nextTool: { href: "/tools/image/resize", label: "Set the exact pixel dimensions first" },
   },
   "/tools/image/resize": {
     example: "A 2400 × 1600 image scales to 1200 × 800 with aspect-ratio lock. For a 400 × 400 profile image, crop a square first if you want to avoid stretching.",
@@ -151,5 +157,5 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     example: "Use the actual meeting date when converting 9:00 a.m. between cities. A destination may be on the next day, and the offset can change if either location observes daylight saving time.",
     limitation: "Some local times are skipped or occur twice during clock changes. Review the tool’s ambiguity message, then share the destination date, time and zone together.",
   },
-  ...Object.fromEntries(developerTools.map(({ id, slug }) => [developerPath(slug), { example: developerToolContent[id].example, limitation: developerToolContent[id].limitation }])),
+  ...Object.fromEntries(developerTools.map(({ id, slug }) => [developerPath(slug), { example: developerToolContent[id].example, limitation: developerToolContent[id].limitation, nextTool: id === "json-formatter" ? { href: developerPath("json-compare"), label: "Compare two JSON payloads by structure" } : undefined }])),
 };

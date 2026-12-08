@@ -38,6 +38,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { developerPath, developerTools } from "./developer-tools";
+import type { ToolSeo } from "./tool-seo";
 
 export type ToolCategory =
   | "PDF"
@@ -58,7 +59,7 @@ export interface Tool {
   icon: LucideIcon;
   popular?: boolean;
   featured?: boolean;
-  seo?: { title: string; description?: string; locale?: "en-IN" };
+  seo?: ToolSeo;
 }
 
 export const categories = [
@@ -110,7 +111,9 @@ export const tools: Tool[] = [
     description: "Generate product barcodes, QR codes, price tags and printable labels individually or in bulk.",
     seo: {
       title: "Free Barcode Generator & Bulk Barcode Label Maker",
-      description: "Generate product barcodes, QR codes, SKU labels and price tags online. Import Excel data and create printable barcode label sheets in bulk.",
+      description: "Generate Code 128, UPC and other barcodes. Import XLSX or CSV, check each row, and export printable label sheets or individual label images.",
+      audience: "Retailers and inventory teams",
+      features: ["XLSX and CSV import", "Barcode value validation", "Printable PDF label sheets"],
     },
   },
   {
@@ -159,7 +162,12 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/compress",
     icon: FileMinus,
-    seo: { title: "Compress PDF Online Free – Reduce PDF File Size", description: "Optimise a PDF's internal structure and compare the original and new file sizes before downloading. Free and browser-based; best for text-heavy PDFs." },
+    seo: {
+      title: "Compress PDF Online Free – Reduce PDF File Size",
+      description: "Reduce PDF file size with free browser-based structural optimization. Compare the result before downloading. Photo-heavy PDFs may shrink very little.",
+      audience: "Students, applicants and office professionals",
+      features: ["PDF structural optimization", "Original and output size comparison"],
+    },
     popular: true,
   },
   {
@@ -184,7 +192,12 @@ export const tools: Tool[] = [
     id: "image-to-pdf",
     name: "Image to PDF",
     description: "Convert multiple JPG, PNG and WebP images into one PDF online for free. Reorder images, customize page size and margins, and download your PDF securely.",
-    seo: { title: "JPG to PDF – Convert Multiple Images to PDF Free" },
+    seo: {
+      title: "JPG to PDF – Convert Multiple Images to PDF Free",
+      description: "Combine JPG, PNG and WebP images into one PDF. Reorder photos, set page size and margins, and download the finished PDF directly from your browser.",
+      audience: "Students and office professionals",
+      features: ["JPG, PNG and WebP input", "Image reordering", "Page size, orientation and margins"],
+    },
     category: "PDF",
     href: "/tools/pdf/from-image",
     icon: FilePlus,
@@ -216,7 +229,12 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/compress",
     icon: FileImage,
-    seo: { title: "Compress Image to 50KB Online Free", description: "Reduce image file size with adjustable quality, optional maximum dimensions and a target size in KB. Compare sizes before downloading single files or a ZIP." },
+    seo: {
+      title: "Compress Image to 50KB Online Free",
+      description: "Compress JPG, PNG and WebP images in your browser. Set a 50 KB target or another limit, adjust dimensions and check which files meet the target.",
+      audience: "Applicants and designers",
+      features: ["JPG, PNG and WebP compression", "Target file size presets", "Maximum width and height"],
+    },
     popular: true,
     featured: true,
   },
@@ -273,7 +291,12 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/background-remover",
     icon: Eraser,
-    seo: { title: "Free AI Background Remover – Transparent PNG" },
+    seo: {
+      title: "Free AI Background Remover – Transparent PNG",
+      description: "Remove the background from a JPG, PNG or WebP image in your browser. Inspect the edges and download a transparent PNG or add a new background.",
+      audience: "Designers and online sellers",
+      features: ["Local image segmentation", "Transparent PNG export", "Solid or image replacement background"],
+    },
   },
 
   {
@@ -452,8 +475,8 @@ export const tools: Tool[] = [
     seo: { title: "Password Strength Checker – Test Entropy", description: "Estimate password strength from length, character variety and patterns such as sequences, keyboard walks and common passwords. Checked in your browser." },
   },
   // DEVELOPER TOOLS
-  ...developerTools.map(({ id, name, description, slug, icon, seoTitle, seoDescription }): Tool => ({
+  ...developerTools.map(({ id, name, description, slug, icon, seoTitle, seoDescription, seoDetails }): Tool => ({
     id, name, description, category: "Developer", href: developerPath(slug), icon,
-    seo: { title: seoTitle, description: seoDescription },
+    seo: { title: seoTitle, description: seoDescription, ...seoDetails },
   })),
 ];

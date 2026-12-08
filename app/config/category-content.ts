@@ -44,7 +44,7 @@ export const categoryContent = {
       { title: "College assignments", description: "Put a cover sheet, report, and appendices into one file in the required order.", tool: "/tools/pdf/merge", icon: GraduationCap },
       { title: "Business reports", description: "Extract the pages relevant to a meeting instead of distributing the entire report.", tool: "/tools/pdf/split", icon: BriefcaseBusiness },
       { title: "Invoices and records", description: "Combine photos of paper receipts into a PDF for your records.", tool: "/tools/pdf/from-image", icon: Receipt },
-      { title: "Online applications", description: "Try an optimized copy and compare the result with the portal’s size limit.", tool: "/tools/pdf/compress", icon: FileCheck },
+      { title: "Online applications", description: "Optimize a copy, then compare its size and readability with the application’s requirements.", tool: "/tools/pdf/compress", icon: FileCheck },
       { title: "Teaching resources", description: "Fix the orientation of scanned worksheet pages before sharing them with students.", tool: "/tools/pdf/rotate", icon: BookOpen },
     ],
     steps: [
@@ -73,7 +73,7 @@ export const categoryContent = {
     ],
     uses: [
       { title: "Product photo batches", description: "Apply shared dimensions and filenames to a catalogue, then export the batch as a ZIP.", tool: "/tools/image/product-image-studio", icon: Camera },
-      { title: "Website images", description: "Compare compressed versions before replacing a heavy image on a page.", tool: "/tools/image/compress", icon: CodeXml },
+      { title: "Photos for upload forms", description: "Choose a target such as 50 KB and confirm whether the downloaded photo fits the form’s size limit.", tool: "/tools/image/compress", icon: CodeXml },
       { title: "Social media", description: "Crop a photo around the subject to fit your intended post or profile frame.", tool: "/tools/image/crop", icon: LayoutGrid },
       { title: "Application photos", description: "Set the pixel dimensions requested by the form and check the exported size.", tool: "/tools/image/resize", icon: ScanLine },
       { title: "Design handoff", description: "Export a graphic in the format your collaborator’s workflow accepts.", tool: "/tools/image/convert", icon: PencilLine },

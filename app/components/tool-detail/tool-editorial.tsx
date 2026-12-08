@@ -19,6 +19,9 @@ export function ToolEditorial({ path }: { path: string }) {
         <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{content.example}</p>
         <h3 className="mt-5 font-semibold">Limitations to keep in mind</h3>
         <p className="mt-1 max-w-3xl leading-relaxed text-muted-foreground">{content.limitation}</p>
+        {content.nextTool && (
+          <p className="mt-3"><Link className={secondaryLink} href={content.nextTool.href}>{content.nextTool.label}</Link></p>
+        )}
         {related.length > 0 && <div className="mt-5">
           <h3 className="font-semibold">Related guides</h3>
           <ul>{related.slice(0, 3).map(({ slug, title }) => <li key={slug}><Link className={secondaryLink} href={guidePath(slug)}>{title}</Link></li>)}</ul>

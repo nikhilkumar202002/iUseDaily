@@ -1,4 +1,31 @@
-# SEO Baseline Audit — iUseDaily
+# iUseDaily SEO baseline audit
+
+## Baseline for 8 December 2026
+
+Recorded before changing application code for this round. The working tree had the five title edits from the preceding request and the supplied keyword exports. There was no separate CLAUDE.md in the repository. Reviewed AGENTS.md and the bundled Next.js static export and metadata guides.
+
+| Inventory | Count |
+| --- | ---: |
+| Production-ready public tools in the registry | 64 |
+| Category landing pages | 8 |
+| Published guides | 23 |
+| Indexable canonical URLs | 107 |
+| Static content pages including the two product previews | 109 |
+| Exported HTML files including error and verification documents | 112 |
+| Image elements on content pages | 438 |
+| Internal link destinations counted per source route | 3,622 |
+
+The catalog contains 8 PDF, 8 image, 6 text, 7 calculator, 4 everyday, 1 data, 2 business and 28 developer tools. The category index, India collection and Developer Toolkit provide additional discovery routes. The previous two H1 errors and the current export’s alt attributes were checked with the existing audit. It returned zero errors and warnings. The historic Bing count of 117 pages with missing alt attributes did not reproduce against the then-live sitemap. See [the previous technical report](../TECHNICAL_SEO_FIX_REPORT.md).
+
+- The typed catalog, developer registry, category content and guide records already feed metadata, navigation, breadcrumbs and related resources. Shared editorial content is present on all published tools. The homepage already uses the live registry count.
+- The production sitemap is generated from the route registry. Organizer and AI previews declare noindex and stay out of it. Nonpublic Organizer workspace routes are excluded from Cloudflare's static export. Earlier audit fixtures cover the Google verification exception and error documents.
+- All canonicals and the production sitemap use the HTTPS origin. Cloudflare provides clean URLs, a static 404, immutable hashed assets and the configured response headers. Workspace authentication and hosting security were left outside this SEO pass.
+- The home export includes the AdSense verification script; the repository also carries ads.txt, Search Console and Bing verification, and the existing IndexNow key. The reported 107 accepted URLs came from the user's earlier batch. No automated IndexNow submission workflow was present.
+- No optional analytics or session recording tags were found in the application source. A prior production trace observed a Cloudflare-injected Insights beacon. The presence of that beacon is independent of application-level event tracking. AdSense approval and dashboard consent state were unavailable for verification.
+- Existing tool and guide pages already address most requested long tails. The gaps for this round are evidence-backed prioritization, more precise workflow copy and contextual links, an auditable link graph and JSON-LD report, and a safe deployment delta workflow.
+- The [previous production performance report](PRODUCTION_PERFORMANCE_AUDIT.md) provides lab results with FCP, LCP, CLS and TBT. That evidence is historical. No real-user INP data was supplied.
+
+## Historical baseline archived from 6 December 2026
 
 Audit date: 2026-12-06. Recorded **before** any SEO changes in this round.
 Sources: the repository at commit `1f3963b` (working tree clean), a fresh static export (`out/`), an automated crawl of that export, local Lighthouse 13 lab runs and read-only requests to https://iusedaily.app.

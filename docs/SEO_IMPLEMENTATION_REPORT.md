@@ -1,134 +1,73 @@
-# SEO Implementation Report — iUseDaily
+# iUseDaily SEO and organic growth implementation
 
-Date: 2026-12-06. Nothing has been committed, pushed or deployed. The baseline is recorded in `SEO_BASELINE_AUDIT.md`.
+8 December 2026. This release candidate preserves the existing 64 tools, eight categories, 23 guides and 107 indexable URLs. It improves the priority workflows, extends the static audit and prepares notifications for a future approved Cloudflare release.
 
-## 1. Counts
+## Keyword evidence and exclusions
 
-| | Before | After |
-|---|---|---|
-| Tools | 64 | 64 |
-| Categories | 8 | 8 |
-| Guides | 12 | 23 (11 new, 1 rewritten) |
-| Indexable URLs (sitemap) | 96 | 107 |
-| Sitemap URLs with `lastmod` (guides only, real dates) | 12 | 23 |
+| Export suffix | Cluster | Source records | Representative reported impressions |
+| --- | --- | ---: | --- |
+| Original | PDF compression | 142 | “compress pdf” 1,189,554; “pdf compressor” 535,492 |
+| (1) | Image compression to 50 KB | 45 | “image compressor to 50kb” 7,218; “photo compressor 50 kb” 6,255 |
+| (2) | Background removal | 148 | “background remover” 1,332,438; “remove background from image” 66,199 |
+| (3) | JSON formatting | 135 | “json formatter” 300,043; “json viewer” 90,214 |
+| (4) | Barcode generation | 105 | “barcode generator” 585,413; “free barcode generator” 59,640 |
+| (5) | Images to PDF | 142 | “jpg to pdf” 2,146,762; “image to pdf” 504,001 |
 
-## 2. Issues resolved
+All 717 source records passed validation for the keyword, original trend array and nonnegative integer impression fields. One duplicate keyword/impression/trend record appears in both the PDF and images-to-PDF exports. Both filenames are recorded on the retained row. The consolidated CSV contains 716 rows. Geography, reporting period and trend intervals were unavailable. These are Bing research impressions, with no aggregation across exports or conversion to Google search volume or iUseDaily traffic.
 
-| Baseline # | Issue | Resolution |
-|---|---|---|
-| 1 | 29 tools used the generic "Name – Free Online Tool" title | Specific titles of 48 characters or fewer (60 or fewer with " \| iUseDaily") for all 29. A test now fails if any tool falls back to the generic title. |
-| 2 | 26 meta descriptions were 28–46 characters | Task-specific descriptions of 120–158 characters, each checked against the tool's real features. For example, Image Converter's title no longer implies BMP or GIF *output*, and Compress PDF says it works best on text-heavy files. |
-| 3 | The developer guide predated the developer tools | Rewritten at the same URL with `updated: 2026-12-06`. It now links the toolkit and eight developer tools. |
-| 4 | Home metadata and copy were out of date | New title, "Free PDF, Image, Developer & Business Tools \| iUseDaily". New description with a dynamic tool count ("Use 64 free online tools…"). The subtitle and the developer, business and e-commerce audience copy were updated. Layout and H1 are unchanged. |
-| 5 | Image Compressor's target size was silent best effort | It now binary-searches for the highest quality that fits. Each image shows "Within / Above *N* KB target", and a notice explains what to do when the target is missed (PNG can't be reduced by quality; smaller dimensions are needed). Presets for 20, 50, 100, 200 and 500 KB were added. The minimum target is now 5 KB. |
-| 6 | No guides for newer capabilities | 11 new guides (see `SEO_CONTENT_STRATEGY.md`) |
-| 7 | 25 titles over about 60 characters | 0. Developer tool titles were shortened. Guides gained an optional `seoTitle`; the H1 still uses the full headline. |
-| 8 | 5 descriptions over 160 characters | 0 |
-| 9 | "About iUseDaily \| iUseDaily" | "About Us – How iUseDaily's Free Tools Work" |
-| 10 | `/guides` and `/categories` had no structured data | CollectionPage + ItemList added to both |
-| 11 | Generic `/guides` title; featured guide chosen by array index | New title, "Guides – PDF, Image, Data & Developer How-Tos". The featured guide is now chosen by slug. |
-| 13 | Accessibility: heading order and label-in-name | The tool sidebar heading is now `h2`, with unchanged visuals. The upload button's accessible name now comes from its visible text. Lighthouse accessibility is 100 on Image Compressor and the Data Cleaner, with no failing audits. |
-| — | `/tools/india` had 97 words | Added common India tasks (KB-limited photos and signatures, pixel dimensions, PDF upload limits, GST invoices and quotations), six guides and a non-affiliation statement. The CollectionPage items are unchanged. |
+The CSV flags 217 exclusions, including branded navigation such as iLovePDF and Pi7, unrelated searches such as translation and power settings, ambiguous queries, and unsupported or distinct workflows such as barcode scanning and bulk QR. Four standalone QR variants map to QR Generator. Research priority weighs intent and product fit alongside the source values. Excel/CSV data cleaning and quotation generation remain in the external validation backlog. [Consolidated keyword research](SEO_KEYWORD_RESEARCH.csv) · [64-tool keyword map](SEO_KEYWORD_MAPPING.md)
 
-Not resolved in code (manual or infrastructure items, see section 8): HTTP → HTTPS redirect (#14), `workers.dev` host (#15). Item #16 (307 trailing-slash redirect) is acceptable as is.
+## Implementation
 
-## 3. Metadata changes
+| Page | Change |
+| --- | --- |
+| Homepage | Updated the title, H1 and description around free tools for work, study and daily tasks. The displayed tool count still comes from the registry. Added a visible photo-to-PDF workflow link. |
+| PDF Compressor | Explained the difference between structural optimization and photo compression. Added a size-limit example and a link to extract needed pages. |
+| Image Compressor | Clarified the verified 50 KB target and the above-target state. Improved labels, result-heading hierarchy and keyboard access to previews. |
+| JSON Formatter | Retained the exact requested title and the existing feature-specific description. Added visible linkage to structural JSON comparison and expanded repair guidance in the supporting guide. |
+| Barcode Studio | Clarified Excel/CSV import and print proof, described identifier limits and linked to data cleanup. |
+| Images to PDF | Clarified supported formats, page ordering, page settings, download and absence of OCR. Added a link for merging an existing PDF. |
+| Background Remover | Clarified browser-local work, transparent PNG and replacement backgrounds. Linked to the bulk Product Image Studio workflow. |
+| PDF and Image categories | Updated visible use cases with upload-limit and target-preset examples while retaining the eight existing category templates. |
 
-- `app/config/tools.ts`:
-  - `seo.title` and `seo.description` added for 29 tools;
-  - Document Generator title shortened to "Free Invoice & Quotation Generator – PDF";
-  - Image to PDF title shortened to "Image to PDF – Convert Multiple Images to PDF".
-- `app/config/developer-tools.ts`: 24 `seoTitle`s shortened and 5 `seoDescription`s trimmed to 160 characters or fewer.
-- `app/config/site.ts`: `title` and `description` updated. The default description is also used in WebSite JSON-LD.
-- `app/config/guides.ts`: optional `seoTitle`, list sections and FAQs. Nine first-edition guides got short `seoTitle`s; their H1 headlines are unchanged.
-- Updated page metadata: home, about, categories, guides index, Developer Toolkit (now uses the dynamic `developerTools.length`).
-- **Unchanged:** `metadataBase`, canonical logic, the Google verification meta tag, the robots directives and the noindex on previews. No meta keywords tag was added.
+The five titles set in the preceding request were retained. The exact before/after metadata and the feature limitations of each tool are documented in the keyword map. The homepage title changed from “Free PDF, Image, Developer & Business Tools” to “Free Online Tools for Work, Study & Everyday Life”, with the existing brand suffix. The prior homepage description emphasized a list of tools. The new description covers the same 64 tools, browser processing and no sign-up. Guide title changes were limited to visible section headings. The 50 KB guide description now says users can set a target and check the result.
 
-## 4. Structured data
+Seven existing guides were revised. They cover target-size image compression, JPEG-to-PDF, PDF application limits, application photo sizing, JSON validation, barcode print proof and transparent PNG backgrounds. Their actual modification dates flow to the sitemap and Article markup. The other URL and publication data were preserved. There were no new pages. [Content and competitor review](SEO_CONTENT_STRATEGY.md) · [Internal linking](SEO_INTERNAL_LINKING_REPORT.md)
 
-| Page | Before | After |
-|---|---|---|
-| / | Organization + WebSite | unchanged (description refreshed) |
-| /tools, /tools/india, categories | CollectionPage + BreadcrumbList | unchanged |
-| /categories | none | **CollectionPage** (8 categories) |
-| /guides | none | **CollectionPage** (23 guides) |
-| Tool pages | WebApplication + BreadcrumbList | unchanged |
-| Guides | Article + BreadcrumbList | unchanged structure; 11 new Article entries |
+## Before and after metadata
 
-No ratings, reviews, prices, user counts, SearchAction or FAQPage markup was added. All JSON-LD blocks parse as valid JSON (checked by the crawl script and the smoke test). I did not run Google's Rich Results Test, because that requires network submission of the page. Do it after deploying (see the checklist).
+| Route | Field | Before | After |
+| --- | --- | --- | --- |
+| `/` | Title | Free PDF, Image, Developer & Business Tools \| iUseDaily | Free Online Tools for Work, Study & Everyday Life \| iUseDaily |
+| `/` | Description | Use 64 free online tools for PDFs, images, text, calculators, spreadsheets, business documents and developers. No sign-up; files stay in your browser. | Explore 64 free tools for PDFs, images, text, calculations, spreadsheets, code and business documents. Process files in your browser without signing up. |
+| `/tools/pdf/compress` | Title | Compress PDF Online Free – Reduce PDF File Size \| iUseDaily | Retained |
+| `/tools/pdf/compress` | Description | Optimise a PDF's internal structure and compare the original and new file sizes before downloading. Free and browser-based; best for text-heavy PDFs. | Reduce PDF file size with free browser-based structural optimization. Compare the result before downloading. Photo-heavy PDFs may shrink very little. |
+| `/tools/image/compress` | Title | Compress Image to 50KB Online Free \| iUseDaily | Retained |
+| `/tools/image/compress` | Description | Reduce image file size with adjustable quality, optional maximum dimensions and a target size in KB. Compare sizes before downloading single files or a ZIP. | Compress JPG, PNG and WebP images in your browser. Set a 50 KB target or another limit, adjust dimensions and check which files meet the target. |
+| `/tools/developer/json-formatter` | Title | Free JSON Formatter, Validator & Beautifier Online \| iUseDaily | Retained |
+| `/tools/business/barcode-label-studio` | Title | Free Barcode Generator & Bulk Barcode Label Maker \| iUseDaily | Retained |
+| `/tools/business/barcode-label-studio` | Description | Generate product barcodes, QR codes, SKU labels and price tags online. Import Excel data and create printable barcode label sheets in bulk. | Generate Code 128, UPC and other barcodes. Import XLSX or CSV, check each row, and export printable label sheets or individual label images. |
+| `/tools/pdf/from-image` | Title | JPG to PDF – Convert Multiple Images to PDF Free \| iUseDaily | Retained |
+| `/tools/pdf/from-image` | Description | Convert multiple JPG, PNG and WebP images into one PDF online for free. Reorder images, customize page size and margins, and download your PDF securely. | Combine JPG, PNG and WebP images into one PDF. Reorder photos, set page size and margins, and download the finished PDF directly from your browser. |
+| `/tools/image/background-remover` | Title | Free AI Background Remover – Transparent PNG \| iUseDaily | Retained |
+| `/tools/image/background-remover` | Description | Remove image backgrounds automatically with our free AI background remover. Create transparent PNG images from JPG, PNG and WebP directly in your browser. | Remove the background from a JPG, PNG or WebP image in your browser. Inspect the edges and download a transparent PNG or add a new background. |
+| `/guides/compress-image-to-50kb` | Title | Compress an Image to 50 KB Online – Guide \| iUseDaily | Retained |
+| `/guides/compress-image-to-50kb` | Description | Bring a JPG, PNG or WebP photo under a 50 KB (or 20 KB, 100 KB) upload limit, check the result and know what to do when quality alone is not enough. | Set a 50 KB target for a JPG, PNG or WebP photo, check its actual size, and adjust dimensions or format when the first result is too large. |
 
-## 5. Sitemap and robots
+## Validation and release
 
-- The sitemap is still generated from `indexableRoutes`. It now has 107 URLs, all present in the export, with no extra or missing pages (smoke test and crawl).
-- `lastmod` comes only from real guide dates, never from build time.
-- `robots.txt` is unchanged: `Allow: /`, `Disallow: /organizer/`, plus the sitemap. Organizer and AI Assistant previews remain `noindex, follow` and are excluded from the sitemap.
+The expanded audit reports **0 errors, 0 warnings and 0 unreachable indexable pages**. It checked 438 image elements, 3,623 same-host link values counted per source and 198 JSON-LD blocks. Structured markup adds verified features and audiences to the six prioritized WebApplication entries. No new schema blocks, robots exceptions or third-party integrations were added.
 
-## 6. Performance (local lab only)
+Lint, TypeScript, 40 QA audit checks, 93 automated tests, the Cloudflare build and the local Wrangler smoke test passed. The smoke test verified all 107 canonical public routes, HTTP 404 behavior and the preview release gate. A mobile Chrome check exercised the 50 KB compression, keyboard-operated preview and download on a synthetic JPG. Local Lighthouse found performance and accessibility scores of 100 on the sampled homepage and Image Compressor routes. This is local lab evidence. Field INP, Search Console performance, a fresh Bing Site Scan and approval/consent dashboard status remain unverified. The site’s AdSense review is treated as pending based on the project brief. [Technical and performance results](SEO_TECHNICAL_AUDIT_REPORT.md)
 
-Lighthouse 13, mobile emulation, local static server without compression or CDN. These are **not** production or field (CrUX) data.
+The IndexNow dry run compared the local build with production and identified 28 modified URLs, with no additions or deletions. This reflects workflow and related-link changes as well as any preceding local changes absent from the live HTML. The dry run neither sent a POST nor persisted a queue. An isolated fixture also verified that a failed simulated deployment makes no submission, while a failed simulated IndexNow response after a successful deployment leaves URLs queued and preserves deployment success. [IndexNow implementation and commands](INDEXNOW_IMPLEMENTATION_REPORT.md)
 
-| Page | Perf before → after | LCP before → after | CLS | A11y after | SEO after |
-|---|---|---|---|---|---|
-| / | 98 → 99 | 1.7 s → 1.7 s | 0 | 100 | 100 |
-| /categories/pdf | 98 → 98 | 1.8 s → 1.8 s | 0 | 100 | 100 |
-| /tools/image/compress | 97 → 97 | 2.1 s → 2.1 s | 0 | 98 → 100 | 100 |
-| /tools/business/document-generator | 95 → 95 | 2.4 s → 2.4 s | 0 | 100 | 100 |
-| /tools/data/excel-csv-cleaner | 97 → 97 | 2.1 s → 2.1 s | 0 | 100 | 100 |
-| /tools/developer/toolkit | 95 → 95 | 2.4 s → 2.4 s | 0 | 100 | 100 |
-| /tools/india (new content) | — → 97 | — → 2.1 s | 0 | 100 | 100 |
-| /guides/compress-image-to-50kb (new) | — → 100 | — → 1.4 s | 0 | 100 | 100 |
+For an approved release, run `pnpm build:cloudflare`, inspect `pnpm seo:audit`, then run `pnpm indexnow:dry-run` and review the delta. The existing manual entry point `pnpm deploy` builds and audits again, invokes Wrangler and then sends the delta only after a successful production deployment. Preserve the manifest across releases. No deployment, IndexNow submission, new analytics or ad placement was initiated during this work. [90-day measurement plan](SEO_90_DAY_GROWTH_PLAN.md)
 
-No dependency moved between routes. Editors, spreadsheet parsers, barcode and PDF engines still load only on their own pages.
+## Modified files and dependencies
 
-The home page best-practices score (77) is caused by the AdSense verification script's third-party cookies. It is intentionally untouched.
-
-## 7. Tests
-
-| Check | Result |
-|---|---|
-| `npx tsc --noEmit` | pass |
-| `pnpm lint` | pass |
-| `pnpm test` | 89 / 89 pass |
-| `pnpm build:cloudflare` | pass, no warnings |
-| `scripts/smoke.mjs --static` against `out/` | pass: 107 routes, one H1 each, unique titles and descriptions, canonicals, sitemap, robots, ads.txt, AdSense script on `/` only, 404s |
-| Crawl of `out/` | 0 duplicate titles or descriptions, 0 titles over 60 characters, 0 descriptions outside 70–160, 0 broken internal links, 0 orphan pages, no localhost or staging URLs |
-
-**New tests** (`scripts/seo.test.mjs`) cover:
-
-- tool titles: specific, 61 characters or fewer with the suffix, and unique;
-- tool descriptions: 100–160 characters and unique;
-- guides: unique slugs, short titles, valid dates, links only to existing tools, and present in the sitemap;
-- key developer tools: each is linked from a guide.
-
-**Updated tests:** the route count is now 107. The developer tool title and description limits are tightened to 48 and 160 characters.
-
-No pre-existing failures were found.
-
-## 8. Remaining limitations and manual actions
-
-1. **HTTPS redirect (Cloudflare dashboard).** `http://iusedaily.app` serves pages instead of redirecting. Enable SSL/TLS → Edge Certificates → **Always Use HTTPS**. Consider HSTS once you are sure every subdomain is HTTPS-only. I did not change any Cloudflare setting.
-2. **`workers_dev: true`** in `wrangler.jsonc` also serves the site on a `*.workers.dev` host. Canonicals point to production, so the risk is low. If you don't use that host for previews, set it to `false` and redeploy. Left unchanged because it is a deployment decision.
-3. **Search Console, analytics and Rich Results.** I had no access, so nothing has been submitted or verified externally. See the checklist in `SEO_90_DAY_GROWTH_PLAN.md`.
-4. **Keyword data.** All keyword targets are hypotheses until validated with Search Console queries.
-5. **No screenshots** were added to guides (there are no real ones in the repository).
-6. **Live Lighthouse and field data** were not measured; production CWV will come from Search Console's Core Web Vitals report after traffic accumulates.
-7. **AdSense:**
-   - Publisher ID, verification script, ads.txt, robots and canonical URLs are unchanged.
-   - No ad slots or scripts were added, and the review was not touched.
-   - Consent management (Funding Choices) is still not configured in code, so the consent issue is **not** resolved by this work.
-
-## 9. Deployment
-
-```bash
-pnpm lint && pnpm test
-pnpm build:cloudflare
-# optional: serve out/ on a local port, then
-node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/smoke.mjs http://localhost:<port> --static
-pnpm deploy   # builds and runs wrangler deploy; only when you are ready
-```
-
-After deploying:
-
-1. Resubmit `https://iusedaily.app/sitemap.xml` in Search Console.
-2. Request indexing for the 11 new guides and the home page.
-3. Run the Rich Results Test on one tool page, one guide and `/guides`.
+- Metadata and editorial configuration in `app/config/tools.ts`, `developer-tools.ts`, `tool-seo.ts`, `category-content.ts`, `tool-editorial.ts`, `guides.ts` and `guides-expansion.ts`.
+- Page templates in `app/(marketing)/page.tsx`, `app/(marketing)/guides/[slug]/page.tsx`, `app/components/tool-detail/tool-editorial.tsx` and `app/tools/image/compress/page.tsx`. JSON-LD generation in `app/lib/seo.tsx`.
+- Build and notification commands in `package.json`. Static validation and notification implementations in `scripts/seo-audit.mjs`, `seo-sitemap.mjs`, `indexnow.mjs` and `indexnow.test.mjs`.
+- Nine SEO deliverables under `docs/`, reusing the established report locations. Raw research exports were preserved.
+- No project dependencies added. The scripts reuse parse5 and saxes. Lighthouse was executed through pnpm's temporary tool runner.

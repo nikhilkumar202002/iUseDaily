@@ -30,8 +30,13 @@ export default async function GuidePage({ params }: Props) {
   const guide = guides.find((entry) => entry.slug === slug);
   if (!guide) notFound();
 
-  const related = guides.filter((entry) => entry.slug !== slug && (entry.category === guide.category || entry.tools.some((href) => guide.tools.includes(href)))).slice(0, 3);
-  const relatedArticles = related.length ? related : guides.filter((entry) => entry.slug !== slug).slice(0, 2);
+  const relatedArticles = guides
+    .filter((entry) => entry.slug !== slug)
+    .map((entry) => ({ entry, sharedTools: entry.tools.filter((href) => guide.tools.includes(href)).length }))
+    .filter(({ entry, sharedTools }) => sharedTools > 0 || entry.category === guide.category)
+    .sort((a, b) => b.sharedTools - a.sharedTools)
+    .slice(0, 3)
+    .map(({ entry }) => entry);
   const relatedTools = guide.tools.flatMap((href) => tools.find((tool) => tool.href === href) ?? []);
   const modified = guide.updated ?? guide.published;
   const breadcrumbs = [{ name: "Guides", href: "/guides" }, { name: guide.title, href: guidePath(slug) }];
@@ -111,10 +116,10 @@ export default async function GuidePage({ params }: Props) {
             <h2 className="text-xl font-semibold">Try these tools</h2>
             <ul className="mt-2 space-y-2">{relatedTools.map(({ name, href }) => <li key={href}><Link className={link} href={href}>{name}</Link></li>)}</ul>
           </section>
-          <section>
+          {relatedArticles.length > 0 && <section>
             <h2 className="text-xl font-semibold">Related guides</h2>
             <ul className="mt-2 space-y-2">{relatedArticles.map(({ title, slug }) => <li key={slug}><Link className={link} href={guidePath(slug)}>{title}</Link></li>)}</ul>
-          </section>
+          </section>}
         </div>
       </article>
     </div>
