@@ -855,7 +855,7 @@ export default function ImageBase64Page() {
 
             {/* File rows */}
             <div className="divide-y divide-border">
-              {files.map((f) => {
+              {files.map((f, idx) => {
                 const cs = convStates[f.id];
                 return (
                   <div

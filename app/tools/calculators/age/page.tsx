@@ -1,6 +1,5 @@
 "use client";
 
-import { BrowserDateCalculator } from "../browser-date-calculator";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Cake,
@@ -36,6 +35,7 @@ import {
   type AgeResult,
   type DateDifferenceResult,
 } from "@/src/components/tools/processors/calculators/age";
+import { BrowserDateCalculator } from "../browser-date-calculator";
 
 // ---------------------------------------------------------------------------
 // Tool Metadata
@@ -511,9 +511,9 @@ function AgeCalculatorContent() {
                     <Gift className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Next Birthday
-                    </h3>
+                    </h2>
                     <p className="text-sm font-bold text-foreground">
                       {ageResult.formattedNextBirthdayDate} ({ageResult.nextBirthdayDayOfWeek})
                     </p>
@@ -547,253 +547,6 @@ function AgeCalculatorContent() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Lifetime Age Statistics
             </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Completed Years
-                </span>
-                <span className="text-xl font-bold text-foreground">
-                  {ageResult.totalCompletedYears.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Completed Months
-                </span>
-                <span className="text-xl font-bold text-foreground">
-                  {ageResult.totalCompletedMonths.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Total Weeks
-                </span>
-                <span className="text-xl font-bold text-foreground">
-                  {ageResult.totalWeeks.toLocaleString()}
-                </span>
-                <span className="text-[10px] text-muted-foreground">
-                  + {ageResult.remainingDaysInWeek} {ageResult.remainingDaysInWeek === 1 ? "day" : "days"}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Total Days
-                </span>
-                <span className="text-xl font-bold text-foreground">
-                  {ageResult.totalDays.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            {/* Estimated Sub-Day Statistics */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="flex flex-col gap-0.5 rounded-xl border border-border/80 bg-muted/20 p-3">
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  Estimated Hours
-                </span>
-                <span className="text-base font-semibold text-foreground">
-                  {ageResult.estimatedHours.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-0.5 rounded-xl border border-border/80 bg-muted/20 p-3">
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  Estimated Minutes
-                </span>
-                <span className="text-base font-semibold text-foreground">
-                  {ageResult.estimatedMinutes.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-0.5 rounded-xl border border-border/80 bg-muted/20 p-3">
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  Estimated Seconds
-                </span>
-                <span className="text-base font-semibold text-foreground">
-                  {ageResult.estimatedSeconds.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-0.5">
-              <Info className="h-3 w-3 text-muted-foreground shrink-0" />
-              Hours, minutes and seconds are estimates calculated from full calendar days.
-            </p>
-          </div>
-        </div>
-      ) : (
-        /* Error Display */
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 shadow-xs space-y-2">
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle className="h-5 w-5" />
-            <h2 className="text-sm font-semibold">Calculation Notice</h2>
-          </div>
-          <p className="text-xs text-destructive/90 leading-relaxed">
-            {ageResult.error || "Please enter valid dates to calculate your age."}
-          </p>
-        </div>
-      )}
-
-      {/* ── Expandable Date Difference Tool ─────────────────────────────────── */}
-      <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowDateDifference((prev) => !prev)}
-          className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-muted/30"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground">
-              <CalendarDays className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="block text-sm font-semibold text-foreground">
-                Date Difference Calculator
-              </span>
-              <p className="text-xs text-muted-foreground">
-                Compare any two calendar dates to find exact difference in years, months, and days.
-              </p>
-            </div>
-          </div>
-          {showDateDifference ? (
-            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-          )}
-        </button>
-
-        {showDateDifference && (
-          <div className="border-t border-border/80 p-5 sm:p-6 space-y-5 bg-muted/10">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Start Date</label>
-                <input
-                  type="date"
-                  aria-label="Start date"
-                  value={diffDate1}
-                  onChange={(e) => setDiffDate1(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">End Date</label>
-                <input
-                  type="date"
-                  aria-label="End date"
-                  value={diffDate2}
-                  onChange={(e) => setDiffDate2(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
-            </div>
-
-            {diffResult.isValid && (
-              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Exact Difference
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copyDateDifference}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
-                    {copiedDiff ? (
-                      <>
-                        <Check className="h-3 w-3" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>Copy Difference</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="text-xl font-bold text-foreground">
-                  {diffResult.formattedDifference}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1 sm:grid-cols-3">
-                  <div>
-                    <span className="block font-medium text-foreground">
-                      {diffResult.totalDays.toLocaleString()}
-                    </span>
-                    <span>Total Days</span>
-                  </div>
-                  <div>
-                    <span className="block font-medium text-foreground">
-                      {diffResult.totalWeeks.toLocaleString()} weeks, {diffResult.remainingDays} days
-                    </span>
-                    <span>Weeks</span>
-                  </div>
-                  {diffResult.isReversed && (
-                    <div className="col-span-2 sm:col-span-1 text-amber-700 dark:text-amber-400">
-                      <span>(Start date was after end date; interval reversed)</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  return (
-    <ToolPageLayout
-      tool={ageCalculatorMetadata}
-      workspaceContent={workspaceContent}
-      sidebarContent={sidebarContent}
-    />
-  );
-}
-
-export default function AgeCalculatorPage() {
-  return (
-    <BrowserDateCalculator tool={ageCalculatorMetadata}>
-      <AgeCalculatorContent />
-    </BrowserDateCalculator>
-  );
-}
-                    <p className="text-sm font-bold text-foreground">
-                      {ageResult.formattedNextBirthdayDate} ({ageResult.nextBirthdayDayOfWeek})
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Turning <strong className="text-foreground">{ageResult.turningAge}</strong> years old
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl bg-muted/50 px-3.5 py-2">
-                  <Clock className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-semibold text-foreground">
-                    {ageResult.daysUntilNextBirthday}{" "}
-                    {ageResult.daysUntilNextBirthday === 1 ? "day" : "days"} remaining
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Leap Year Note */}
-            {ageResult.leapYearBirthdayNote && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/40 p-2.5 text-xs text-muted-foreground">
-                <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
-                <span>{ageResult.leapYearBirthdayNote}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Lifetime Statistics Grid */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Lifetime Age Statistics
-            </h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
                 <span className="text-[11px] font-medium text-muted-foreground">
