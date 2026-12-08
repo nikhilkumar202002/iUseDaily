@@ -5,7 +5,7 @@ export function AnalyticsBootstrap() {
     <Script id="iusedaily-analytics-consent" strategy="beforeInteractive">
       {`
         (() => {
-          if (window.iusedailyUpdateAnalyticsConsent) return;
+          if (window.iusedailyInitializeGoogleTag) return;
           window.dataLayer = window.dataLayer || [];
           const denied = {
             analytics_storage: "denied",
@@ -15,8 +15,16 @@ export function AnalyticsBootstrap() {
           };
           function gtag() { window.dataLayer.push(arguments); }
           gtag("consent", "default", denied);
-          window.iusedailyUpdateAnalyticsConsent = () => {
+          window.iusedailyInitializeGoogleTag = (id, pageLocation) => {
+            if (document.getElementById("iusedaily-google-tag")) return;
             gtag("consent", "update", { analytics_storage: "granted" });
+            gtag("js", new Date());
+            gtag("config", id, { send_page_view: false, page_location: pageLocation, page_referrer: "" });
+            const script = document.createElement("script");
+            script.id = "iusedaily-google-tag";
+            script.async = true;
+            script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+            document.head.prepend(script);
           };
         })();
       `}

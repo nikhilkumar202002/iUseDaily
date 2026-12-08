@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { access, appendFile, cp, mkdir, mkdtemp, rename, rm, symlink } from "node:fs/promises";
+import { access, appendFile, cp, mkdir, mkdtemp, readFile, rename, rm, symlink } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -10,6 +10,7 @@ import { prepareBackgroundRuntime } from "./prepare-background-runtime.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
 const target = process.argv[2] ?? "apache";
+const requireAnalytics = process.argv.includes("--require-analytics");
 if (target !== "apache" && target !== "cloudflare") {
   throw new Error(`Unknown static export target: ${target}`);
 }
@@ -55,6 +56,15 @@ try {
   const exported = join(staging, "out");
   await access(join(exported, "index.html"));
   await access(join(exported, "404.html"));
+  if (target === "cloudflare" || requireAnalytics) {
+    const home = await readFile(join(exported, "index.html"), "utf8");
+    const mode = /<html\b[^>]*\sdata-analytics-mode="(paused|consent-gated)"/.exec(home)?.[1];
+    if (!mode) throw new Error("The static export is missing its analytics mode.");
+    console.log(`Analytics in the static export: ${mode}.`);
+    if (requireAnalytics && mode !== "consent-gated") {
+      throw new Error("Analytics is paused in this export. Set IUSEDAILY_GTM_MEASUREMENT_READY=true at build time.");
+    }
+  }
   if (target === "apache") {
     await cp(join(root, "deploy", "static", ".htaccess"), join(exported, ".htaccess"));
   }
