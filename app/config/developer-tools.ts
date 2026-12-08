@@ -30,7 +30,7 @@ export const developerTools: DeveloperTool[] = [
   {
     id: "json-formatter", slug: "json-formatter", name: "JSON Formatter & Validator", group: "JSON & Data", icon: Braces, popular: true,
     description: "Beautify, minify and validate JSON with a tree view, key sorting and exact handling of large numbers.",
-    seoTitle: "JSON Formatter & Validator – Beautify Online",
+    seoTitle: "Free JSON Formatter, Validator & Beautifier Online",
     seoDescription: "Format, validate and minify JSON online. See syntax errors by line, explore a collapsible tree, sort keys and keep large integers exact. Runs in your browser.",
     keywords: "json beautifier json validator json lint json viewer minify pretty print tree",
     related: ["json-compare", "json-to-typescript", "json-yaml-converter", "json-csv-converter"],

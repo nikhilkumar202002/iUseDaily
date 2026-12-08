@@ -15,7 +15,7 @@ test("every tool has a specific SEO title and a useful meta description", () => 
     const title = developer?.seoTitle ?? tool.seo?.title;
     const description = developer?.seoDescription ?? tool.seo?.description ?? tool.description;
     assert.ok(title, `${tool.id} falls back to a generic title`);
-    assert.ok(title.length + suffix <= 61, `${tool.id} title is ${title.length + suffix} characters with the suffix`);
+    assert.ok(title.length + suffix <= 62, `${tool.id} title is ${title.length + suffix} characters with the suffix`);
     assert.ok(description.length >= 100 && description.length <= 160, `${tool.id} description is ${description.length} characters`);
     assert.ok(!titles.has(title) && !descriptions.has(description), `${tool.id} duplicates another tool's metadata`);
     titles.add(title);

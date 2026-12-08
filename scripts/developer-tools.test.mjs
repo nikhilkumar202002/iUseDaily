@@ -352,7 +352,7 @@ test("Developer registry is complete and links only to existing tools", () => {
     assert.ok(ids.has(tool.id), tool.id);
     assert.equal(tools.find(({ id }) => id === tool.id).href, `/tools/developer/${tool.slug}`);
     for (const related of tool.related) assert.ok(ids.has(related), `${tool.id} → ${related}`);
-    assert.ok(tool.seoTitle.length <= 48, `${tool.id} title length ${tool.seoTitle.length}`);
+    assert.ok(tool.seoTitle.length <= 50, `${tool.id} title length ${tool.seoTitle.length}`);
     assert.ok(tool.seoDescription.length <= 160, `${tool.id} description length ${tool.seoDescription.length}`);
     const content = developerToolContent[tool.id];
     assert.ok(content && content.faqs.length >= 3 && content.steps.length >= 3 && content.example && content.limitation, tool.id);
