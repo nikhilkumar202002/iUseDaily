@@ -1,9 +1,12 @@
 export const backgroundImageAccept = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
 export const backgroundImageLimits = { fileMB: 15, pixels: 12_000_000, edge: 5_000 };
 export const previewEdge = 960;
-export const modelEdge = 320;
-export const modelBytes = 4_574_861;
-export const modelPath = "/background-remover/u2netp-309c8469/model.onnx";
+export const modelEdge = 1024;
+export const modelBytes = 46_360_717;
+export const modelPath = "/background-remover/isnet-general-f1b1c6f7/model.onnx";
+// ISNet (DIS) input normalization, matching the reference rembg preprocessing.
+export const modelMean = [0.5, 0.5, 0.5] as const;
+export const modelDeviation = [1, 1, 1] as const;
 export const runtimePath = "/background-remover/runtime/1.31.1/";
 
 export type BackgroundChoice =

@@ -1,5 +1,5 @@
 import type * as Ort from "onnxruntime-web";
-import { maskAlpha, modelBytes, modelEdge, modelPath, runtimePath, type RemovalMessage } from "./settings";
+import { maskAlpha, modelBytes, modelDeviation, modelEdge, modelMean, modelPath, runtimePath, type RemovalMessage } from "./settings";
 
 export type SegmentationProgress = Extract<RemovalMessage, { kind: "download" | "initializing" | "segmenting" }>;
 type ProgressCallback = (message: SegmentationProgress) => void;
@@ -81,8 +81,6 @@ function prepareTensor(bitmap: CanvasImageSource) {
     context.imageSmoothingQuality = "high";
     context.drawImage(bitmap, 0, 0, modelEdge, modelEdge);
     const { data } = context.getImageData(0, 0, modelEdge, modelEdge);
-    const mean = [0.485, 0.456, 0.406];
-    const deviation = [0.229, 0.224, 0.225];
     const pixels = modelEdge ** 2;
     let max = 1;
     for (let offset = 0; offset < data.length; offset += 4) {
@@ -91,7 +89,7 @@ function prepareTensor(bitmap: CanvasImageSource) {
     const tensorData = new Float32Array(pixels * 3);
     for (let channel = 0; channel < 3; channel++) {
       for (let pixel = 0; pixel < pixels; pixel++) {
-        tensorData[channel * pixels + pixel] = (data[pixel * 4 + channel] / max - mean[channel]) / deviation[channel];
+        tensorData[channel * pixels + pixel] = (data[pixel * 4 + channel] / max - modelMean[channel]) / modelDeviation[channel];
       }
     }
     return tensorData;
@@ -124,17 +122,7 @@ async function predict(active: Session, data: Float32Array, send: ProgressCallba
 export async function segmentImage(bitmap: CanvasImageSource, send: ProgressCallback) {
   const bytes = await downloadModel(send);
   const input = prepareTensor(bitmap);
-  // JSPI powers the smaller WebGPU build. Other browsers use the independent WASM build.
-  const supportsGpu = "gpu" in navigator && "Suspending" in WebAssembly && "promising" in WebAssembly;
-  if (session?.backend === "WebGPU" || (!session && supportsGpu)) {
-    try {
-      session ??= await initialize("WebGPU", bytes, send);
-      return await predict(session, input, send);
-    } catch {
-      await session?.model.release().catch(() => {});
-      session = undefined;
-    }
-  }
+  // The 8-bit model relies on ConvInteger, which WebGPU cannot run, so it uses the WASM CPU backend.
   session ??= await initialize("WASM", bytes, send);
   return predict(session, input, send);
 }

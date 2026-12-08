@@ -38,7 +38,7 @@ export default function ToolLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          Foreground segmentation uses U²-Net-P by Qin et al. under Apache 2.0. Browser inference uses ONNX Runtime Web.
+          Foreground segmentation uses IS-Net (DIS) by Qin et al. under Apache 2.0. Browser inference uses ONNX Runtime Web.
           {" "}<a className="font-medium underline underline-offset-4" href="/background-remover/THIRD-PARTY.txt">Model attribution and runtime licenses</a>
         </p>
       </section>

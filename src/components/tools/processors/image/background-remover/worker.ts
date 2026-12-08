@@ -42,6 +42,7 @@ async function remove(request: Extract<RemovalRequest, { kind: "remove" }>) {
       mask.context.putImageData(rgba, 0, 0);
       context.drawImage(bitmap, 0, 0);
       context.globalCompositeOperation = "destination-in";
+      context.imageSmoothingQuality = "high";
       context.drawImage(mask.canvas, 0, 0, bitmap.width, bitmap.height);
       const output = await canvas.convertToBlob({ type: "image/png" });
       send({ kind: "done", output, preview: await preview(canvas) });

@@ -10,7 +10,7 @@ import { backgroundFilename, coverRect, defaultBackgroundFilename, maskAlpha, mo
 test("pins the public model and keeps its license alongside the weights", () => {
   const bytes = readFileSync(`public${modelPath}`);
   assert.equal(bytes.length, modelBytes);
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8");
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "f1b1c6f7656e532627697afc989d953be1e7ef8f55a718f3611e8c9fd50cdef7");
   assert.ok(existsSync(`public${modelPath.replace("model.onnx", "LICENSE.txt")}`));
   assert.ok(existsSync("public/background-remover/onnxruntime-LICENSE.txt"));
   assert.ok(existsSync("public/background-remover/onnxruntime-ThirdPartyNotices.txt"));
