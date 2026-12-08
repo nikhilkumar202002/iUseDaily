@@ -1,3 +1,4 @@
+import { AnalyticsTagManager } from "./analytics-consent";
 import { Footer } from "./footer";
 import { Header } from "./header";
 
@@ -10,6 +11,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <Header />
       <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">{children}</main>
       <Footer />
+      <AnalyticsTagManager />
     </>
   );
 }

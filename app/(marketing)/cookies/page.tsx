@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyticsPreferences } from "@/app/components/layout/analytics-consent";
 import { LegalPage, LegalSection, SupportEmail, legalLink } from "@/app/components/layout/legal-page";
 import { pageMetadata } from "@/app/lib/seo";
 
@@ -15,7 +16,10 @@ export default function CookiePolicy() {
         <p>Cloudflare delivers the site. Security features, where applied, can use cookies or similar signals to check whether a browser can access the site. The technologies involved depend on the security features and challenges used for the request.</p>
       </LegalSection>
       <LegalSection title="Analytics and advertising">
-        <p>This release does not start optional analytics or session recording. The homepage makes a Google AdSense verification request. There are no site-managed advertising placements. If ads are activated, Google and other vendors may use cookies or similar technologies as described in the <Link href="/privacy" className={legalLink}>Privacy Policy</Link>.</p>
+        <p>Optional measurement is off by default. If you allow it, Google Tag Manager loads and your preference is saved in this browser. The homepage makes a separate Google AdSense verification request. There are no site-managed advertising placements. If ads are activated, Google and other vendors may use cookies or similar technologies as described in the <Link href="/privacy" className={legalLink}>Privacy Policy</Link>.</p>
+      </LegalSection>
+      <LegalSection title="Optional measurement">
+        <AnalyticsPreferences />
       </LegalSection>
       <LegalSection title="Manage your choices">
         <p>You can review, block or delete cookies and site storage using your browser settings. Clearing site storage can reset your theme preference and delete saved presets, company profiles and document drafts. If advertising consent is offered in your region, use its privacy controls to review, change or withdraw your consent. Google offers separate ad personalization controls in <a className={legalLink} href="https://myadcenter.google.com/">My Ad Center</a>.</p>
