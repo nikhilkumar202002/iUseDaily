@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { guidePath, guides } from "@/app/config/guides";
 import { site } from "@/app/config/site";
 import {
@@ -439,10 +440,10 @@ export default function Home() {
             <h2 id="home-guides-title" className={heading}>
               Educational guides
             </h2>
-            <a href="/guides" className={secondaryLink}>
+            <Link href="/guides" className={secondaryLink}>
               View all guides{" "}
               <ArrowRight aria-hidden="true" className="size-4" />
-            </a>
+            </Link>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {guides.slice(0, 3).map(({ title, slug, description }) => (

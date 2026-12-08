@@ -10,7 +10,8 @@ iUseDaily quantized the weights to 8 bits with ONNX Runtime dynamic quantization
 (QUInt8 weights) and distributes the result under a filename based on its digest.
 Source: https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
 Source SHA-256: 60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a
-Distributed SHA-256: f1b1c6f7656e532627697afc989d953be1e7ef8f55a718f3611e8c9fd50cdef7
+The file is served as model.part0.onnx and model.part1.onnx, which join in order.
+Distributed SHA-256 (joined): f1b1c6f7656e532627697afc989d953be1e7ef8f55a718f3611e8c9fd50cdef7
 
 ONNX Runtime Web 1.31.1
 Copyright (c) Microsoft Corporation.

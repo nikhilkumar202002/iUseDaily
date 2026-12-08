@@ -5,13 +5,19 @@ import { test } from "node:test";
 import { indexableRoutes } from "../app/config/public-routes.ts";
 import { tools } from "../app/config/tools.ts";
 import { findTools } from "../app/lib/tool-search.ts";
-import { backgroundFilename, coverRect, defaultBackgroundFilename, maskAlpha, modelBytes, modelPath, runtimePath } from "../src/components/tools/processors/image/background-remover/settings.ts";
+import { backgroundFilename, coverRect, defaultBackgroundFilename, maskAlpha, modelBytes, modelDirectory, modelParts, runtimePath } from "../src/components/tools/processors/image/background-remover/settings.ts";
 
 test("pins the public model and keeps its license alongside the weights", () => {
-  const bytes = readFileSync(`public${modelPath}`);
+  const parts = modelParts.map(({ path, bytes }) => {
+    const data = readFileSync(`public${path}`);
+    assert.equal(data.length, bytes);
+    assert.ok(data.length < 25 * 1024 * 1024, "each part must fit the Cloudflare Workers asset limit");
+    return data;
+  });
+  const bytes = Buffer.concat(parts);
   assert.equal(bytes.length, modelBytes);
   assert.equal(createHash("sha256").update(bytes).digest("hex"), "f1b1c6f7656e532627697afc989d953be1e7ef8f55a718f3611e8c9fd50cdef7");
-  assert.ok(existsSync(`public${modelPath.replace("model.onnx", "LICENSE.txt")}`));
+  assert.ok(existsSync(`public${modelDirectory}LICENSE.txt`));
   assert.ok(existsSync("public/background-remover/onnxruntime-LICENSE.txt"));
   assert.ok(existsSync("public/background-remover/onnxruntime-ThirdPartyNotices.txt"));
   const { dependencies } = JSON.parse(readFileSync("package.json", "utf8"));

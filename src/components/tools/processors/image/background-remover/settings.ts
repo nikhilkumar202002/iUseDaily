@@ -3,7 +3,12 @@ export const backgroundImageLimits = { fileMB: 15, pixels: 12_000_000, edge: 5_0
 export const previewEdge = 960;
 export const modelEdge = 1024;
 export const modelBytes = 46_360_717;
-export const modelPath = "/background-remover/isnet-general-f1b1c6f7/model.onnx";
+export const modelDirectory = "/background-remover/isnet-general-f1b1c6f7/";
+// Split to stay under the 25 MiB Cloudflare Workers static asset limit. Joined in order.
+export const modelParts = [
+  { path: `${modelDirectory}model.part0.onnx`, bytes: 23_180_359 },
+  { path: `${modelDirectory}model.part1.onnx`, bytes: 23_180_358 },
+] as const;
 // ISNet (DIS) input normalization, matching the reference rembg preprocessing.
 export const modelMean = [0.5, 0.5, 0.5] as const;
 export const modelDeviation = [1, 1, 1] as const;

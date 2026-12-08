@@ -1,5 +1,5 @@
 import type * as Ort from "onnxruntime-web";
-import { maskAlpha, modelBytes, modelDeviation, modelEdge, modelMean, modelPath, runtimePath, type RemovalMessage } from "./settings";
+import { maskAlpha, modelBytes, modelDeviation, modelEdge, modelMean, modelParts, runtimePath, type RemovalMessage } from "./settings";
 
 export type SegmentationProgress = Extract<RemovalMessage, { kind: "download" | "initializing" | "segmenting" }>;
 type ProgressCallback = (message: SegmentationProgress) => void;
@@ -13,32 +13,37 @@ async function downloadModel(send: ProgressCallback) {
   if (weights) return weights;
   send({ kind: "download", received: 0, total: modelBytes });
   try {
-    const response = await fetch(modelPath, { credentials: "same-origin", redirect: "error" });
-    if (!response.ok) throw new Error("Model unavailable");
-    const reader = response.body?.getReader();
-    if (!reader) {
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      if (bytes.length !== modelBytes) throw new Error("Unexpected model length");
-      weights = bytes;
-      send({ kind: "download", received: modelBytes, total: modelBytes });
-      return weights;
-    }
-
     const bytes = new Uint8Array(modelBytes);
     let offset = 0;
-    try {
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        bytes.set(chunk.value, offset);
-        offset += chunk.value.length;
+    for (const part of modelParts) {
+      const start = offset;
+      const response = await fetch(part.path, { credentials: "same-origin", redirect: "error" });
+      if (!response.ok) throw new Error("Model unavailable");
+      const reader = response.body?.getReader();
+      if (!reader) {
+        const chunk = new Uint8Array(await response.arrayBuffer());
+        if (chunk.length !== part.bytes) throw new Error("Unexpected model length");
+        bytes.set(chunk, offset);
+        offset += chunk.length;
         send({ kind: "download", received: offset, total: modelBytes });
+        continue;
       }
-    } catch (error) {
-      await reader.cancel().catch(() => {});
-      throw error;
-    } finally {
-      reader.releaseLock();
+      try {
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          if (offset - start + chunk.value.length > part.bytes) throw new Error("Unexpected model length");
+          bytes.set(chunk.value, offset);
+          offset += chunk.value.length;
+          send({ kind: "download", received: offset, total: modelBytes });
+        }
+      } catch (error) {
+        await reader.cancel().catch(() => {});
+        throw error;
+      } finally {
+        reader.releaseLock();
+      }
+      if (offset - start !== part.bytes) throw new Error("Incomplete model");
     }
     if (offset !== modelBytes) throw new Error("Incomplete model");
     weights = bytes;
