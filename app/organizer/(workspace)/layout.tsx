@@ -6,6 +6,8 @@ import { getReleaseFeatures } from "@/app/config/release";
 
 export const metadata: Metadata = {
   title: "Organizer Workspace",
+  // Next.js resolves this against the current page path and the root metadataBase.
+  alternates: { canonical: "./" },
   robots: { index: false, follow: false },
 };
 
