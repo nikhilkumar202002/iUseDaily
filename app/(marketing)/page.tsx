@@ -4,14 +4,25 @@ import { site } from "@/app/config/site";
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  BriefcaseBusiness,
+  Calculator,
   Check,
+  CodeXml,
+  GraduationCap,
+  LayoutGrid,
   Minus,
+  MonitorSmartphone,
+  Palette,
   Plus,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Workflow,
+  type LucideIcon,
 } from "lucide-react";
+import { developerPath } from "@/app/config/developer-tools";
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
 import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
 import {
@@ -116,36 +127,96 @@ const questions = [
   },
 ];
 
+const benefits = [
+  {
+    label: "Free to use",
+    detail: "Open any tool without an account or subscription.",
+    icon: Check,
+  },
+  {
+    label: "In-browser processing",
+    detail: "Process files and text directly on your device.",
+    icon: ShieldCheck,
+  },
+  {
+    label: "Works across devices",
+    detail: "Use your phone, tablet or computer without installing software.",
+    icon: MonitorSmartphone,
+  },
+  {
+    label: "Guidance built in",
+    detail: "Check instructions, examples and limits before you start.",
+    icon: BookOpen,
+  },
+];
+
 const audiences = [
   {
     label: "Students and educational institutions",
-    use: "Package assignments, check application images and split reading packets into the pages students need.",
+    use: "Package assignments, check application images and split reading packets into the pages you need.",
+    icon: GraduationCap,
+    category: "PDF",
+    action: "Merge PDFs",
+    href: "/tools/pdf/merge",
   },
   {
     label: "Teachers and trainers",
     use: "Merge worksheets, compare lesson instructions and create QR codes for shared class resources.",
+    icon: BookOpen,
+    category: "Text",
+    action: "Create a QR code",
+    href: "/tools/other/qr-generator",
   },
   {
     label: "Developers and IT teams",
-    use: "Format and compare JSON, decode JWTs, test regular expressions and convert timestamps without pasting code into a server-side tool.",
+    use: "Format and compare JSON, decode JWTs and test regular expressions in your browser.",
+    icon: CodeXml,
+    category: "Developer",
+    action: "Format JSON",
+    href: developerPath("json-formatter"),
   },
   {
     label: "Designers and content creators",
     use: "Crop previews, resize visual assets and check caption lengths before publishing.",
+    icon: Palette,
+    category: "Image",
+    action: "Resize an image",
+    href: "/tools/image/resize",
   },
   {
     label: "Businesses and office professionals",
-    use: "Create invoices and quotations as PDFs, clean customer spreadsheets, print barcode labels and combine reports.",
+    use: "Create invoices and quotations, clean spreadsheets, print barcode labels and combine reports.",
+    icon: BriefcaseBusiness,
+    category: "Business",
+    action: "Create an invoice",
+    href: "/tools/business/document-generator",
   },
   {
     label: "Freelancers and e-commerce sellers",
-    use: "Prepare product photos in bulk, remove image backgrounds, send quotations and produce QR codes for public menus or service links.",
+    use: "Prepare product photos in bulk, remove backgrounds, send quotations and make QR codes for menus or services.",
+    icon: ShoppingBag,
+    category: "Other",
+    action: "Open Product Image Studio",
+    href: "/tools/image/product-image-studio",
   },
   {
     label: "Everyday users",
     use: "Check the time in another city, work out a sale price or turn photos of receipts into one PDF.",
+    icon: Calculator,
+    category: "Calculators",
+    action: "Calculate a discount",
+    href: "/tools/calculators/discount",
+    featured: true,
   },
-];
+] satisfies {
+  label: string;
+  use: string;
+  icon: LucideIcon;
+  category: ToolCategory;
+  action: string;
+  href: string;
+  featured?: boolean;
+}[];
 
 const workflows = [
   {
@@ -366,34 +437,87 @@ export default function Home() {
 
         <section
           aria-labelledby="why-title"
-          className="rounded-2xl border bg-muted p-5 sm:p-7"
+          className="grid items-center gap-6 rounded-2xl border bg-linear-to-br from-surface-blue via-muted to-card p-4 shadow-sm sm:gap-8 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-10 lg:p-9"
         >
-          <h2 id="why-title" className={heading}>
-            Why choose iUseDaily?
-          </h2>
-          <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
-            Open a free tool in a current mobile or desktop browser without
-            installing software or creating an account. Find PDF, image, text,
-            calculator, spreadsheet, business and developer tools in one
-            directory, each with its own instructions and limitations. Start
-            with the tool’s instructions and use the examples to check your
-            output.
-          </p>
+          <div className="px-1 sm:px-0">
+            <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <LayoutGrid className="size-5" aria-hidden="true" />
+            </span>
+            <h2 id="why-title" className={`${heading} mt-4`}>
+              Why choose iUseDaily?
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Find {tools.length} tools for PDFs, images, text, calculations,
+              spreadsheets, business documents and code in one place.
+            </p>
+            <a
+              href="/tools"
+              className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-card px-3.5 text-sm font-semibold text-primary-text shadow-sm ring-1 ring-border transition-colors hover:bg-surface-blue ${focus}`}
+            >
+              Explore all tools
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <ul className="grid gap-px overflow-hidden rounded-xl border bg-border shadow-sm sm:grid-cols-2">
+            {benefits.map(({ label, detail, icon: Icon }) => (
+              <li
+                key={label}
+                className="flex items-start gap-3 bg-card p-4 sm:p-5"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-blue text-primary-text">
+                  <Icon className="size-[18px]" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold">{label}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="audiences-title">
           <h2 id="audiences-title" className={heading}>
             Who can use iUseDaily?
           </h2>
-          <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            {audiences.map(({ label, use }) => (
-              <li key={label} className="border-t pt-3">
-                <h3 className="font-semibold">{label}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {use}
-                </p>
-              </li>
-            ))}
+          <ul className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 lg:grid-cols-3">
+            {audiences.map(
+              ({ label, use, icon: Icon, category, action, href, featured }) => (
+                <li
+                  key={label}
+                  className={featured ? "sm:col-span-full" : undefined}
+                >
+                  <a
+                    href={href}
+                    className={`${card} flex h-full flex-col gap-3 p-4 sm:p-5 ${featured ? "bg-linear-to-r from-muted to-card sm:flex-row sm:items-center sm:gap-4" : ""}`}
+                  >
+                    <span
+                      className={`grid size-10 shrink-0 place-items-center rounded-xl ${categoryStyles[category].color}`}
+                    >
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold">{label}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {use}
+                      </p>
+                    </div>
+                    <span
+                      className={`mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary-text group-hover:underline group-hover:underline-offset-4 ${featured ? "sm:mt-0 sm:ml-auto sm:shrink-0" : ""}`}
+                    >
+                      {action}
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
         </section>
 

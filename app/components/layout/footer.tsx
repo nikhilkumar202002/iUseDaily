@@ -18,7 +18,7 @@ const navigation = [
     links: [
       { label: "Guides", href: "/guides" },
       { label: "Popular tools", href: "/#popular-title" },
-      { label: "FAQs", href: "/#faq-title" },
+      { label: "FAQs", href: "/faq" },
     ],
   },
   {
