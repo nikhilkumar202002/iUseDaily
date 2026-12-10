@@ -564,14 +564,12 @@ export default function Home() {
           </ul>
         </section>
 
-        <section
-          aria-labelledby="faq-title"
-          className="rounded-3xl border bg-linear-to-b from-surface-blue to-muted to-60% px-3 py-6 sm:px-6 sm:py-8 lg:p-10"
-        >
+        <section aria-labelledby="faq-title">
           <header className="mx-auto max-w-xl px-2 text-center">
-            <span className="mx-auto grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <CircleHelp className="size-5" aria-hidden="true" />
-            </span>
+            <CircleHelp
+              className="mx-auto size-8 text-primary-text"
+              aria-hidden="true"
+            />
             <h2
               id="faq-title"
               className="mt-4 scroll-mt-32 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
@@ -583,8 +581,8 @@ export default function Home() {
               and what to do if a tool isn’t working.
             </p>
           </header>
-          <div className="mx-auto mt-5 max-w-5xl sm:mt-7">
-            <FaqList entries={homeFaqs} variant="cards" />
+          <div className="mx-auto mt-5 max-w-3xl sm:mt-7">
+            <FaqList entries={homeFaqs} variant="plain" />
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:mt-6">
             <PublicLink

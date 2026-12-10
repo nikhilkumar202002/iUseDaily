@@ -9,15 +9,15 @@ export function FaqList({
 }: {
   entries: readonly FaqEntry[];
   openFirst?: boolean;
-  variant?: "list" | "cards";
+  variant?: "list" | "plain";
 }) {
-  const cards = variant === "cards";
+  const plain = variant === "plain";
 
   return (
     <div
       className={
-        cards
-          ? "grid items-start gap-2.5 sm:grid-cols-2"
+        plain
+          ? "divide-y border-y"
           : "divide-y rounded-2xl border bg-card"
       }
     >
@@ -25,20 +25,16 @@ export function FaqList({
         <details
           key={question}
           open={openFirst && index === 0 ? true : undefined}
-          className={
-            cards
-              ? "group rounded-xl border bg-card shadow-sm open:ring-1 open:ring-primary/25"
-              : "group px-4 sm:px-5"
-          }
+          className={plain ? "group" : "group px-4 sm:px-5"}
         >
           <summary
-            className={`flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden ${cards ? "min-h-16 rounded-xl px-4 py-3 hover:bg-surface-blue/40 focus-visible:-outline-offset-2 group-open:text-primary-text" : "min-h-12 rounded-md py-3.5 focus-visible:outline-offset-2"}`}
+            className={`flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden ${plain ? "min-h-14 rounded-md px-2 py-3 hover:text-primary-text focus-visible:-outline-offset-2 group-open:text-primary-text sm:px-3" : "min-h-12 rounded-md py-3.5 focus-visible:outline-offset-2"}`}
           >
             {question}
-            {cards ? (
+            {plain ? (
               <span
                 aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground group-open:bg-surface-blue group-open:text-primary-text"
+                className="grid size-6 shrink-0 place-items-center text-muted-foreground group-open:text-primary-text"
               >
                 <Plus className="size-4 group-open:hidden" />
                 <Minus className="hidden size-4 group-open:block" />
@@ -51,7 +47,7 @@ export function FaqList({
             )}
           </summary>
           <div
-            className={`pb-4 text-sm leading-relaxed text-muted-foreground ${cards ? "px-4" : ""}`}
+            className={`pb-4 text-sm leading-relaxed text-muted-foreground ${plain ? "px-2 sm:px-3" : ""}`}
           >
             <p>{answer}</p>
             {link && (
