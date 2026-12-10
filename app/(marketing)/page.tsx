@@ -566,7 +566,7 @@ export default function Home() {
 
         <section
           aria-labelledby="faq-title"
-          className="rounded-3xl border bg-linear-to-b from-surface-blue via-muted to-muted px-3 py-6 sm:px-6 sm:py-8 lg:p-10"
+          className="rounded-3xl border bg-linear-to-b from-surface-blue to-muted to-60% px-3 py-6 sm:px-6 sm:py-8 lg:p-10"
         >
           <header className="mx-auto max-w-xl px-2 text-center">
             <span className="mx-auto grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
