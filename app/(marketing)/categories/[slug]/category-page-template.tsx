@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight,
+  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight,
   CircleCheck, Download, Laptop, ListChecks, MousePointer2, ShieldCheck,
 } from "lucide-react";
+import { FaqList } from "@/app/components/layout/faq-list";
 import { PublicLink } from "@/app/components/layout/public-link";
 import { sectionWidth } from "@/app/components/home/launch-content";
 import { categoryContent, categoryThemes } from "./category-content";
@@ -181,17 +182,7 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
 
         <section aria-labelledby="category-faq" className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] lg:gap-12">
           <h2 id="category-faq" className={title}>Frequently asked questions</h2>
-          <div className="divide-y rounded-2xl border bg-card">
-            {content.faqs.map(([question, answer]) => (
-              <details key={question} className="group px-4 sm:px-5">
-                <summary className={`flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 rounded-md py-3 font-semibold [&::-webkit-details-marker]:hidden ${focus}`}>
-                  {question}
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
-                </summary>
-                <p className="pb-4 text-sm leading-relaxed text-muted-foreground">{answer}</p>
-              </details>
-            ))}
-          </div>
+          <FaqList entries={content.faqs.map(([question, answer]) => ({ question, answer }))} />
         </section>
 
         <section aria-labelledby="category-explore" className="border-t pt-7 sm:pt-9">

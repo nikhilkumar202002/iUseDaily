@@ -11,10 +11,8 @@ import {
   CodeXml,
   GraduationCap,
   LayoutGrid,
-  Minus,
   MonitorSmartphone,
   Palette,
-  Plus,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -22,6 +20,9 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
+import { FaqList } from "@/app/components/layout/faq-list";
+import { PublicLink } from "@/app/components/layout/public-link";
+import { homeFaqs } from "@/app/config/faq";
 import { developerPath } from "@/app/config/developer-tools";
 import { categories, tools, type ToolCategory } from "@/app/config/tools";
 import { pageMetadata, SiteStructuredData } from "@/app/lib/seo";
@@ -100,30 +101,6 @@ const upcomingProducts = [
     href: "/ai-assistant",
     icon: Sparkles,
     description: "Get help with writing, translation, summaries, and planning.",
-  },
-];
-
-const questions = [
-  {
-    question: "Are the tools really free?",
-    answer:
-      "Yes. You can use all the current tools without an account or subscription.",
-  },
-  {
-    question: "What happens to my files?",
-    answer:
-      "The tools process your files and text in your browser. If a tool creates a file, you can download it directly from that tool.",
-    href: "/privacy",
-  },
-  {
-    question: "Can I use the tools on my phone?",
-    answer:
-      "Yes. Use a current browser on your phone, tablet, or computer. Large files can require more memory than some devices have available.",
-  },
-  {
-    question: "When will Organizer and AI Assistant be available?",
-    answer:
-      "Both products are planned for future releases. Their preview pages show what’s planned.",
   },
 ];
 
@@ -590,42 +567,15 @@ export default function Home() {
           aria-labelledby="faq-title"
           className="grid items-start gap-5 lg:grid-cols-[1fr_1.65fr] lg:gap-12"
         >
-          <h2 id="faq-title" className={`${heading} scroll-mt-24`}>
-            Frequently asked questions
-          </h2>
-          <div className="divide-y rounded-2xl border bg-card">
-            {questions.map(({ question, answer, href }) => (
-              <details key={question} className="group px-4 sm:px-5">
-                <summary
-                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden ${focus}`}
-                >
-                  {question}
-                  <Plus
-                    className="size-4 shrink-0 text-muted-foreground group-open:hidden"
-                    aria-hidden="true"
-                  />
-                  <Minus
-                    className="hidden size-4 shrink-0 text-muted-foreground group-open:block"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className="pb-4 text-sm leading-relaxed text-muted-foreground">
-                  {answer}
-                  {href && (
-                    <>
-                      {" "}
-                      <a
-                        className={`rounded-sm text-primary underline underline-offset-4 dark:text-blue-300 ${focus}`}
-                        href={href}
-                      >
-                        Read the Privacy Policy
-                      </a>
-                    </>
-                  )}
-                </p>
-              </details>
-            ))}
+          <div>
+            <h2 id="faq-title" className={`${heading} scroll-mt-24`}>
+              Frequently asked questions
+            </h2>
+            <PublicLink href="/faq" className={secondaryLink}>
+              Browse all FAQs <ArrowRight className="size-4" aria-hidden="true" />
+            </PublicLink>
           </div>
+          <FaqList entries={homeFaqs} />
         </section>
 
         <section
