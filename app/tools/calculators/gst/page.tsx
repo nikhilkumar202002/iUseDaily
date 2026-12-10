@@ -119,6 +119,11 @@ const gstCalculatorMetadata: ToolMetadata = {
       answer:
         "No. This calculator is a mathematical estimation tool for general informational purposes. Product classifications, cess charges, and exemptions must be verified against current official GST tax rules before filing returns.",
     },
+    { question: "Should I enter the invoice total or the pre-tax price?", answer: "Use the pre-tax price when adding GST. Use the tax-inclusive amount when finding the price before GST." },
+    { question: "Does the tool automatically look up a rate from a product name?", answer: "No. Select or enter the rate that applies to the transaction yourself." },
+    { question: "Can I estimate GST for an invoice with different rates per item?", answer: "Calculate separately for items with different rates or use the document generator’s per-item tax options to prepare a draft." },
+    { question: "Why can my calculation differ from a supplier’s invoice by a small amount?", answer: "Rounding each line separately can produce a different result from rounding the combined amount. Check the supplier’s method." },
+    { question: "Where can I review examples of inclusive and exclusive pricing?", answer: "Open the Calculate GST in India guide under Guides for worked examples and links to official reference material." },
   ],
 };
 

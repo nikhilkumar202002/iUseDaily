@@ -127,6 +127,11 @@ const qrGeneratorMetadata: ToolMetadata = {
       answer:
         "Smartphone cameras rely on luminance contrast to detect QR grid patterns. Dark foreground patterns on light backgrounds (contrast ratio ≥ 4:1) scan most reliably across different lighting conditions.",
     },
+    { question: "Can I change a QR code after printing it?", answer: "A static QR code keeps the value you encoded. If it points to a URL you control, you can update the destination or its redirect." },
+    { question: "Why does my exported code scan on screen but fail in print?", answer: "Check contrast, print size and the clear margin around the code. Scan a proof at the expected distance before printing a batch." },
+    { question: "Should I share a Wi-Fi QR code publicly?", answer: "Anyone who scans it can read or use the encoded credentials. Share it only with people who should have that access." },
+    { question: "Can I make a code that opens a menu?", answer: "Choose the website URL option and enter the public menu address. Scan it to check both the link and access permissions." },
+    { question: "How can I test that the right content was encoded?", answer: "Scan the exported file with another device. Compare the displayed text or full URL with the intended value." },
   ],
 };
 

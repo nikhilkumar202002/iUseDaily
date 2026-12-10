@@ -121,6 +121,11 @@ const bmiCalculatorMetadata: ToolMetadata = {
       answer:
         "No. Adult BMI categories apply to individuals aged 20 and older. For children and teens (ages 2–19), BMI must be interpreted using age-and-sex-specific growth percentiles.",
     },
+    { question: "Will a pounds-and-inches entry give the same result as metric?", answer: "Equivalent height and weight give the same BMI apart from rounding. Select the units that match your measurements." },
+    { question: "Why might a muscular person have a higher BMI?", answer: "BMI uses height and weight only, so it does not distinguish muscle from body fat." },
+    { question: "Does the calculator directly measure body fat?", answer: "No. It calculates a ratio from the height and weight you enter." },
+    { question: "What should I check if the result looks implausible?", answer: "Check the height and weight units and whether the values were entered in the intended fields." },
+    { question: "Why can two people with the same BMI have different health profiles?", answer: "BMI alone does not describe body composition, medical history or other health measures." },
   ],
 };
 

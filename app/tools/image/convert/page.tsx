@@ -114,6 +114,12 @@ const imageConvertMetadata: ToolMetadata = {
       answer:
         "PNG uses lossless compression to preserve 100% of pixel detail, whereas JPEG uses lossy compression. Converting a photographic JPEG to PNG will often increase file size because PNG encodes every pixel with exact precision.",
     },
+    { question: "Is renaming .jpg to .png enough to convert it?", answer: "No. An extension is only a name. Use the converter to create a file encoded in the required format." },
+    { question: "Which format should I use for small text or a logo?", answer: "Start with PNG if the destination accepts it. Inspect edges after conversion, especially if the logo has transparency." },
+    { question: "Can converting a low-quality JPEG to PNG restore its detail?", answer: "No. PNG preserves the pixels it receives, including visible compression artifacts in the JPEG." },
+    { question: "How do I check that my upload form will accept the download?", answer: "Choose a format listed by the form and verify the downloaded type and file size before you submit it." },
+    { question: "What if the browser offers fewer export options?", answer: "Choose another supported format or try a current browser. The tool depends on the formats your browser can encode." },
+    { question: "Should I keep my original when changing formats?", answer: "Yes, particularly for transparent images and animation. Converting the export back may not recover what was lost." },
   ],
   privacyNote:
     "iUseDaily converts images entirely in local browser memory. No photos, files, or metadata are ever transmitted over the network.",

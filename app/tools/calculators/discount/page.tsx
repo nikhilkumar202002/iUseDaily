@@ -121,6 +121,11 @@ const discountCalculatorMetadata: ToolMetadata = {
       answer:
         "No. The currency selector determines display symbols and formatting conventions only. No currency exchange rates are applied.",
     },
+    { question: "How do I compare a fixed coupon with a percentage discount?", answer: "Convert the percentage offer to an amount off the same starting price. Compare the final prices using the same fees and taxes." },
+    { question: "How can I compare offers with different shipping charges?", answer: "Calculate each discounted subtotal, then include each seller’s shipping and other charges before comparing totals." },
+    { question: "Can I treat 30% off as the same offer as 20% off plus 10% off?", answer: "No. A 20% discount followed by 10% reduces the original price by 28%." },
+    { question: "Where should I include tax or shipping?", answer: "The discount result is based on the values you enter. Apply shipping and tax separately according to the seller’s checkout rules." },
+    { question: "Which price should I enter to calculate savings?", answer: "Start with the advertised original price and compare the result with the checkout price before assuming the difference is a saving." },
   ],
 };
 

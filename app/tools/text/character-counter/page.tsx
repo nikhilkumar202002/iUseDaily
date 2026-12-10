@@ -102,6 +102,13 @@ const characterCounterMetadata: ToolMetadata = {
       answer:
         "X (Twitter) allows 280 characters for standard accounts, a single SMS segment is 160 characters, Instagram captions support up to 2,200 characters, and LinkedIn updates support up to 3,000 characters.",
     },
+    { question: "Why does the destination show a different total?", answer: "It may count bytes, Unicode code points or visible characters differently. Emoji, accents and line breaks make useful test cases." },
+    { question: "Should I include spaces when preparing a character-limited caption?", answer: "Use the total with spaces unless the destination says otherwise. Also check the submitted text in the destination field." },
+    { question: "Can I compare the length of two drafts?", answer: "Measure each version separately, then compare the total that matches the destination’s counting rules." },
+    { question: "What is the difference between characters and bytes?", answer: "Characters are text units, while bytes are the storage units of an encoding. A character may take multiple bytes in UTF-8." },
+    { question: "Why did the count change when I pasted from a rich text editor?", answer: "The pasted text can contain extra line breaks, nonbreaking spaces or invisible characters. Inspect a plain-text copy." },
+    { question: "Will the counter change the text I paste?", answer: "It measures the input as entered. Edit the draft yourself and verify the new totals before publishing." },
+    { question: "Is the text sent to a server?", answer: "The counter calculates the totals in your browser rather than sending the content to a processing server." },
   ],
 };
 

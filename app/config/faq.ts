@@ -589,7 +589,7 @@ export const homeFaqs = [
   "uploads",
   "storage",
   "devices",
-  "installation",
+  "roadmap",
   "troubleshooting",
   "cookie-preferences",
   "support",

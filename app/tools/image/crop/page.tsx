@@ -120,6 +120,12 @@ const imageCropMetadata: ToolMetadata = {
       answer:
         "You can upload JPG, JPEG, PNG, and WebP files up to 25 MB in size.",
     },
+    { question: "Should I crop before or after resizing?", answer: "Crop first when you need a different shape, then resize to the target pixel dimensions." },
+    { question: "Which crop should I use for a square avatar?", answer: "Choose a square aspect ratio and leave room around the subject, in case the site displays the image inside a circle." },
+    { question: "Can I recover the part outside the crop from the export?", answer: "The export only contains pixels within the selection. Keep the original if you might need a wider crop." },
+    { question: "Why is my selected area still too small for the destination?", answer: "After cropping, compare the remaining pixel dimensions with the target. Use a larger source or a wider crop if the requirement allows it." },
+    { question: "How should I check a crop with text near the edges?", answer: "Inspect the entire crop at full size and leave padding so letters are not clipped by the next app or a print margin." },
+    { question: "Does cropping send my image anywhere?", answer: "Cropping and export run in your browser on the file you selected." },
   ],
   privacyNote:
     "iUseDaily crops images entirely inside your local browser memory. No photos are ever transmitted over the network.",

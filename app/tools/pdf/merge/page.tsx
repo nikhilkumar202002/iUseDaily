@@ -105,6 +105,12 @@ const mergePdfMetadata: ToolMetadata = {
       answer:
         "The merger copies pages in order. The bookmark option adds a link to the first page of each source PDF. Review interactive forms and links in the merged download before sharing it.",
     },
+    { question: "Can I merge a password-protected PDF?", answer: "The merger needs readable, unencrypted files. Use an authorized unlocked copy if one of the PDFs requires a password." },
+    { question: "How can I check that no pages were lost?", answer: "Add together the source page counts, then check the combined page count and the first page of each section." },
+    { question: "Can I create bookmarks for the original documents?", answer: "The optional bookmarks point to the first page of each source document in the merged file." },
+    { question: "How can I add just one page from another PDF?", answer: "Extract the page with Split PDF first, then add that extract to the merge list." },
+    { question: "Will merging reduce the file size?", answer: "Merging combines pages and can make shared resources appear more than once. Check the resulting size separately if there is an upload limit." },
+    { question: "What should I do if a large merge fails on my phone?", answer: "Try fewer or smaller PDFs, close other tabs and retry. A desktop browser may handle larger files more reliably." },
   ],
   privacyNote:
     "The merge processor reads your selected files in the browser and generates a local download.",

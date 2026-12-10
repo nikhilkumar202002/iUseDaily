@@ -123,6 +123,11 @@ const textCompareMetadata: ToolMetadata = {
       answer:
         "The comparison engine runs on high-performance native JavaScript structures, easily processing documents with thousands of lines directly inside your browser memory.",
     },
+    { question: "Can I check only the paragraphs that matter?", answer: "Yes. Paste the same section from both versions so unrelated changes elsewhere do not clutter the view." },
+    { question: "Which comparison mode is best for a typo inside a word?", answer: "Character mode highlights individual letters. Word mode works better when you want to scan phrase changes." },
+    { question: "Why do copied lines appear changed when they look the same?", answer: "Text can contain different line endings, tabs, nonbreaking spaces or punctuation. Inspect a character-level view or adjust your whitespace settings." },
+    { question: "Does a high similarity score mean both versions say the same thing?", answer: "No. Even one word can change meaning. Review highlighted changes in context before approving a revision." },
+    { question: "Are pasted drafts uploaded?", answer: "The comparison runs in your browser. Only share a copy or patch when you choose to export or send it." },
   ],
 };
 

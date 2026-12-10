@@ -124,6 +124,11 @@ const ageCalculatorMetadata: ToolMetadata = {
       answer:
         "No. All computations occur entirely inside your browser's JavaScript engine. iUseDaily never transmits, stores, or logs your birth date.",
     },
+    { question: "How can I calculate my age on an application deadline?", answer: "Enter your birth date, then use the application’s cutoff date as the reference date." },
+    { question: "What’s the difference between completed years and a detailed age?", answer: "Completed years count birthdays reached. The detailed result also shows the months and days since the last completed year." },
+    { question: "What if I need the total days between a birth date and another date?", answer: "Use the day-based total and check whether the rules count the reference date inclusively. Date Difference has explicit inclusive and elapsed options." },
+    { question: "What does the calculator need for a time-of-day calculation?", answer: "This tool uses dates. A precise elapsed time also needs the birth time, time zone and reference instant." },
+    { question: "Can I use the result for a legal eligibility cutoff?", answer: "Check the authority’s rules, especially for leap-day birthdays and any cutoff time or date it specifies." },
   ],
 };
 

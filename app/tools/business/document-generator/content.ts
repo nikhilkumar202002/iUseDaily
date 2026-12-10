@@ -18,5 +18,9 @@ export const metadata: ToolMetadata = {
     { question: "Can I save a company profile or draft?", answer: "Yes. Open the local storage controls and save explicitly. Editable JSON is available for backups. Keep these files private if they include banking details or customer contacts." },
     { question: "Does changing currency convert amounts?", answer: "Currency sets the display and decimal precision. Prices and amounts retain the values you enter." },
     { question: "Can a document span multiple pages?", answer: "Yes. Item headings repeat when a table continues, pages are numbered, and the PDF retains selectable text." },
+    { question: "Can I create a quotation as well as an invoice?", answer: "Yes. Choose the document type before entering your items, validity date or other details for that document." },
+    { question: "Can I keep an editable version after downloading the PDF?", answer: "Export an editable JSON backup or save a local draft. Treat the backup as confidential if it includes customer or payment information." },
+    { question: "What happens to a draft on a shared computer?", answer: "A saved draft is kept in that browser profile. Use the tool’s delete controls when you finish on a device you share." },
+    { question: "Does exporting an invoice email it to the customer?", answer: "No. Download the PDF, check it, then share it using your usual workflow." },
   ],
 };

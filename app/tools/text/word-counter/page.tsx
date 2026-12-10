@@ -126,6 +126,11 @@ const wordCounterMetadata: ToolMetadata = {
       answer:
         "No. Text analysis is performed entirely in JavaScript running in your browser tab. Nothing is sent to any server.",
     },
+    { question: "How should I count an assignment with excluded references?", answer: "Paste the body separately from the bibliography and captions if your institution excludes those sections." },
+    { question: "Why does another editor show a different count?", answer: "Word boundaries can differ for hyphenated words, punctuation and languages without spaces. Follow the submission system’s count for strict limits." },
+    { question: "Does Word Counter measure words or character limits for a caption?", answer: "It provides both. If the publishing site counts characters differently, compare the final text in that site’s editor." },
+    { question: "Why do abbreviations affect sentence totals?", answer: "A period in an abbreviation can look like the end of a sentence. Check the source text if you need an exact sentence count." },
+    { question: "Can I count a PDF without copying all its formatting?", answer: "Use PDF to Text if the PDF has selectable text, then paste just the passage you want to count." },
   ],
 };
 

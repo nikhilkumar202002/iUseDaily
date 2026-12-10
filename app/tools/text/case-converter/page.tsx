@@ -120,6 +120,11 @@ const caseConverterMetadata: ToolMetadata = {
       answer:
         "No. All casing conversions happen locally in your browser memory. Nothing is transmitted to external servers or saved in browser storage.",
     },
+    { question: "Which case should I use for a variable name?", answer: "Follow the conventions of your project. camelCase, snake_case and PascalCase serve different language and style rules." },
+    { question: "Can title case preserve abbreviations and brand names automatically?", answer: "Check abbreviations and names by hand. Their preferred spelling can depend on context." },
+    { question: "How should I handle a name with accents or special casing?", answer: "Compare that word with the intended spelling after conversion. Some languages use capitalization rules specific to their locale." },
+    { question: "Will converting to uppercase and back recover the original text?", answer: "No. A conversion can discard information about which letters were capitalized. Keep a copy first." },
+    { question: "Can I use this to change case inside a URL or file path?", answer: "Only change a copy if you intend to change the destination. Server paths and some filesystems distinguish uppercase from lowercase." },
   ],
 };
 

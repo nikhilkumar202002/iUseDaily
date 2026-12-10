@@ -8,6 +8,7 @@ import {
   BriefcaseBusiness,
   Calculator,
   Check,
+  CircleHelp,
   CodeXml,
   GraduationCap,
   LayoutGrid,
@@ -565,17 +566,38 @@ export default function Home() {
 
         <section
           aria-labelledby="faq-title"
-          className="grid items-start gap-5 lg:grid-cols-[1fr_1.65fr] lg:gap-12"
+          className="rounded-3xl border bg-linear-to-b from-surface-blue via-muted to-muted px-3 py-6 sm:px-6 sm:py-8 lg:p-10"
         >
-          <div>
-            <h2 id="faq-title" className={`${heading} scroll-mt-24`}>
+          <header className="mx-auto max-w-xl px-2 text-center">
+            <span className="mx-auto grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <CircleHelp className="size-5" aria-hidden="true" />
+            </span>
+            <h2
+              id="faq-title"
+              className="mt-4 scroll-mt-32 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+            >
               Frequently asked questions
             </h2>
-            <PublicLink href="/faq" className={secondaryLink}>
-              Browse all FAQs <ArrowRight className="size-4" aria-hidden="true" />
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+              Find out how the free tools work, where your files are processed,
+              and what to do if a tool isn’t working.
+            </p>
+          </header>
+          <div className="mx-auto mt-5 max-w-5xl sm:mt-7">
+            <FaqList entries={homeFaqs} variant="cards" />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:mt-6">
+            <PublicLink
+              href="/faq"
+              className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 ${focus}`}
+            >
+              Browse all FAQs
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </PublicLink>
+            <PublicLink href="/contact" className={secondaryLink}>
+              Contact support
             </PublicLink>
           </div>
-          <FaqList entries={homeFaqs} />
         </section>
 
         <section

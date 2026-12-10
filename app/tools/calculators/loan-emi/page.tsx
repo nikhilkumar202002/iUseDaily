@@ -124,6 +124,11 @@ const loanEmiMetadata: ToolMetadata = {
       answer:
         "No. This calculator computes pure mathematical interest and principal amortization. Bank processing fees, documentation charges, GST on fees, and prepayment penalties should be verified with your specific lender.",
     },
+    { question: "Should I enter an annual or monthly interest rate?", answer: "Enter the annual interest rate indicated in the calculator. The reducing-balance calculation converts it to a monthly rate." },
+    { question: "What do total repayment and total interest represent?", answer: "Total repayment is the sum of estimated monthly payments. Total interest is that amount minus the principal." },
+    { question: "Why can two loans with the same EMI cost different amounts?", answer: "They can have different terms or fees. Check total repayments, the interest total and any lender charges." },
+    { question: "Can the schedule predict a future rate change?", answer: "The displayed schedule uses the rate you entered. Compare separate scenarios to see how a different fixed rate would affect the estimate." },
+    { question: "How can I compare two repayment terms fairly?", answer: "Keep principal and rate the same, change the term, then compare both monthly EMI and total interest." },
   ],
 };
 

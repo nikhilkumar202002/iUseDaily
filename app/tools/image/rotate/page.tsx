@@ -119,6 +119,12 @@ const imageRotateMetadata: ToolMetadata = {
       answer:
         "Yes! Each uploaded image maintains its own independent rotation angle and flip settings. You can edit each image separately before batch downloading.",
     },
+    { question: "When should I flip rather than rotate an image?", answer: "Rotate a sideways or upside-down photo. Flip only to reverse a mirror image, and use any visible lettering to check the result." },
+    { question: "Why do I see empty corners after a small rotation?", answer: "A non-right-angle rotation moves the original corners. Depending on your canvas setting, the export can add empty space or crop the image." },
+    { question: "Can I straighten the horizon in a photo?", answer: "Use a small custom angle, then inspect the edges and crop if needed." },
+    { question: "Will a JPEG export keep transparent edges?", answer: "No. Export as PNG or a transparency-capable format when empty areas must stay transparent." },
+    { question: "Does rotating preserve the exact source bytes?", answer: "The browser renders the result and encodes a new image. Keep the original if you need its exact contents or metadata." },
+    { question: "What is a quick way to verify a batch?", answer: "Check a horizontal reference or readable text in each preview. Portrait and landscape photos may need different rotations." },
   ],
   privacyNote:
     "iUseDaily transforms your images entirely inside your local browser memory. No photos or data are ever transmitted to external servers.",

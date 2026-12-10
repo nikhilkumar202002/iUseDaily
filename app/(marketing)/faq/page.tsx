@@ -38,17 +38,17 @@ export default function FaqPage() {
       <div className="mt-7 grid items-start gap-7 sm:mt-9 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
         <nav
           aria-labelledby="faq-topics"
-          className="rounded-2xl border bg-muted p-4 lg:sticky lg:top-20"
+          className="min-w-0 rounded-2xl border bg-muted p-4 lg:sticky lg:top-20"
         >
           <h2 id="faq-topics" className="px-2 font-semibold">
             Browse by topic
           </h2>
-          <ul className="mt-2 grid gap-0.5 sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 lg:grid lg:gap-0.5 lg:overflow-visible lg:p-0">
             {faqGroups.map(({ id, title }) => (
-              <li key={id}>
+              <li key={id} className="shrink-0">
                 <a
                   href={`#${id}`}
-                  className={`block rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground hover:bg-card hover:text-primary-text ${focus}`}
+                  className={`block rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground hover:bg-card hover:text-primary-text max-lg:flex max-lg:min-h-11 max-lg:items-center max-lg:rounded-full max-lg:border max-lg:bg-card max-lg:px-3 max-lg:whitespace-nowrap ${focus}`}
                 >
                   {title}
                 </a>

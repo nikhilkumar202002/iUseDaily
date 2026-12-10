@@ -112,6 +112,12 @@ const imageCompressMetadata: ToolMetadata = {
       answer:
         "You can upload up to 30 images (up to 25 MB each) in a single session. They are processed efficiently one-by-one to avoid freezing your browser tab.",
     },
+    { question: "How do I aim for a 50 KB upload cap?", answer: "Choose an output format accepted by the form, enable the target size limit and compare the actual download size. Reduce dimensions if needed." },
+    { question: "Should I resize or compress first?", answer: "Set the required pixel dimensions first. Adjust compression afterward and inspect the result at full size." },
+    { question: "Why is an attempted export bigger than the original?", answer: "The original may already be tightly compressed, or the selected output format may use more bytes. Keep the smaller version that meets the destination rules." },
+    { question: "Which image details should I inspect after compression?", answer: "Look at small text, faces, edges and color gradients at full size. Compression artifacts are easiest to miss in a thumbnail." },
+    { question: "Can I guarantee an exact number of bytes?", answer: "No. The target size option aims for a maximum rather than an exact byte count. The result depends on image content, dimensions and format." },
+    { question: "Are my images sent for compression?", answer: "The browser decodes and encodes images locally. The download is created on your device." },
   ],
   privacyNote:
     "iUseDaily compresses images entirely in local browser memory. No photos, files, or metadata are ever transmitted to any external server.",

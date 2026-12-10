@@ -128,6 +128,11 @@ const passwordGeneratorMetadata: ToolMetadata = {
       answer:
         "Ambiguous characters are letters and numbers that look nearly identical in many fonts: uppercase 'O' and digit '0', or lowercase 'l', uppercase 'I', and digit '1'. Excluding them prevents transcription errors on paper, mobile keyboards, or terminal screens.",
     },
+    { question: "Why might a generated password be rejected?", answer: "Check the site’s maximum length and accepted symbols. Select allowed characters and generate a fresh password." },
+    { question: "Can I use one generated password for several accounts?", answer: "Use a unique password for each account so a compromise of one account does not affect the others." },
+    { question: "Where should I keep the password I copy?", answer: "Save it in a password manager. Avoid keeping it in a shared clipboard, unprotected notes or screenshots." },
+    { question: "Does a generated password replace multifactor authentication?", answer: "Use multifactor authentication where offered. It provides an additional check during sign-in." },
+    { question: "Can iUseDaily recover a generated password I forgot to save?", answer: "The tool does not retain generated passwords for account recovery. Use the destination service’s recovery process if needed." },
   ],
 };
 

@@ -124,6 +124,12 @@ const imageResizeMetadata: ToolMetadata = {
       answer:
         "Yes! PNG and WebP images retain their alpha channel transparency. If you choose JPEG as the output format, transparent areas are cleanly backed with solid white.",
     },
+    { question: "What should I do if the required ratio is different from the original?", answer: "Crop to the required shape before resizing. Keep the ratio locked to avoid stretching faces, logos or text." },
+    { question: "Can increasing the width recover missing detail?", answer: "Upscaling adds pixels and can soften an image. Use the highest-quality original you have." },
+    { question: "Do changing pixel dimensions and changing file size do the same thing?", answer: "Pixel dimensions control the width and height. The format, image content and quality settings also affect the file size." },
+    { question: "What can I do if a large photo fails to resize on mobile?", answer: "Try fewer images or a smaller original. Decoding a large photo can need much more memory than its file size suggests." },
+    { question: "How can I check exact dimensions before submitting a photo?", answer: "Compare the preview and downloaded image properties with the portal’s width, height and format requirements." },
+    { question: "Should I save the original after resizing?", answer: "Keep the original, especially when reducing its dimensions. Export a new copy for each required size." },
   ],
   privacyNote:
     "iUseDaily resizes images entirely within your browser memory. No photos, files, or dimensions are ever sent over the internet.",

@@ -109,6 +109,12 @@ const compressPdfMetadata: ToolMetadata = {
       answer:
         "Yes, completely. The optimization engine runs entirely within your device's browser memory. No data is transmitted to external servers or third-party APIs.",
     },
+    { question: "Can I hit a 100 KB or 200 KB upload limit?", answer: "An exact size is not guaranteed. Compare the downloaded file with the limit in the receiving portal." },
+    { question: "What can I do if a scanned PDF is still too large?", answer: "Rescan at smaller dimensions if the text stays legible, or extract fewer pages if the recipient accepts them." },
+    { question: "Will the text be blurry after compression?", answer: "The optimizer does not lower image resolution. Open the download to verify that it displays correctly." },
+    { question: "Can I compress an encrypted PDF?", answer: "Use a readable, unencrypted copy that you are authorized to process." },
+    { question: "Can I keep the original and compare both versions?", answer: "Yes. The tool creates a new download. Verify its size and open it before replacing your working copy." },
+    { question: "Do I need a different tool to send only a few pages?", answer: "Use Split PDF if the recipient accepts an excerpt. Removing unnecessary pages can reduce the size when structural optimization has little effect." },
   ],
   privacyNote:
     "iUseDaily optimizes PDF files entirely inside your local browser sandbox. No file data is ever uploaded or stored externally.",

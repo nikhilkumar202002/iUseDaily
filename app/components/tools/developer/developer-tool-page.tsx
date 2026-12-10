@@ -27,7 +27,11 @@ export function DeveloperToolPage({ id }: { id: string }) {
     badge: "",
     features: [],
     instructions: content.steps.map(([title, description], index) => ({ step: index + 1, title, description })),
-    faqs: content.faqs.map(([question, answer]) => ({ question, answer })),
+    faqs: [
+      ...content.faqs.map(([question, answer]) => ({ question, answer })),
+      { question: "What can I try as a practical example?", answer: content.example },
+      { question: "What limits should I check before using the result?", answer: content.limitation },
+    ],
     privacyNote: "Your input is processed in this browser. It is not uploaded, saved or added to the page address.",
     relatedTools: tool.related.map((relatedId) => tools.find((entry) => entry.id === relatedId)).filter((entry) => entry !== undefined),
   };

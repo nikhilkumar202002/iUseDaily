@@ -38,6 +38,8 @@ const metadata: ToolMetadata = {
     { question: "Are my images uploaded to a server?", answer: "No. Your browser reads the images and creates the PDF on your device." },
     { question: "Is the image-to-PDF converter free?", answer: "Yes. You can create and download PDFs without an account or payment." },
     { question: "Can I convert images to PDF on my mobile phone?", answer: "Yes. Use the file picker, tap the arrow controls to arrange pages, and save the downloaded PDF. Choose JPG, PNG or WebP when exporting from your camera or photo library." },
+    { question: "Will the converted PDF have selectable text?", answer: "The converter builds image-only pages. Run OCR separately if you need to search or select text." },
+    { question: "How do I fit a whole receipt without cutting off the edges?", answer: "Use a page size and orientation suited to the receipt, leave enough margin and select a fit that keeps the entire image visible." },
   ],
   privacyNote: "Images, filenames and the generated PDF stay in your browser.",
 };

@@ -118,6 +118,12 @@ const timeConverterMetadata: ToolMetadata = {
       answer:
         "Yes! Switch to the 'Compare' tab or 'Meeting Planner' tab to add up to 8 global locations and see everyone's corresponding local time and business hours compatibility side-by-side.",
     },
+    { question: "How do I schedule a meeting next month?", answer: "Use the actual meeting date so the result reflects seasonal clock changes in each city." },
+    { question: "Why does a city show a different calendar date?", answer: "The time offset can move the local result across midnight. Copy both the local time and the date." },
+    { question: "Can I use a city rather than a three-letter abbreviation?", answer: "Use a named location when available. Abbreviations such as IST can refer to several time zones." },
+    { question: "Why do two cities sometimes have the same offset and sometimes not?", answer: "Their daylight saving rules can differ. Repeat the conversion for the date you will meet." },
+    { question: "How should I share a conversion with someone else?", answer: "Include the date, local time and location or time zone. A time without its zone can be misread." },
+    { question: "Is converting a timestamp the same as planning a local meeting?", answer: "A Unix timestamp represents a particular instant. For a meeting, choose the intended local date, time and source zone before converting." },
   ],
 };
 

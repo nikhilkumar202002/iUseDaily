@@ -139,6 +139,11 @@ const imageBase64Metadata: ToolMetadata = {
       answer:
         "No. All conversion happens in your browser using the FileReader and ArrayBuffer APIs. Nothing is sent to any server.",
     },
+    { question: "When should I copy raw Base64 instead of a data URL?", answer: "Use raw Base64 when the receiving field already supplies the MIME type or data URL prefix. Use a full data URL where an image source expects one." },
+    { question: "Why will an encoded image not display in my HTML?", answer: "Check for the correct MIME prefix and make sure the complete output was copied. A truncated string cannot decode correctly." },
+    { question: "Is Base64 suitable for protecting a private image?", answer: "No. Anyone who receives the encoded text can decode it. Treat it as a copy of the image." },
+    { question: "When is a separate image file preferable?", answer: "Use a separate file for large images or assets shared across several pages. The browser can cache the asset without repeating its encoded contents." },
+    { question: "Will decoding restore quality lost earlier?", answer: "Base64 preserves bytes as supplied. It cannot improve the quality of an image that was already compressed." },
   ],
 };
 

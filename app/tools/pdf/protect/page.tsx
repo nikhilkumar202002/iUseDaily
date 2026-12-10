@@ -118,6 +118,12 @@ const protectPdfMetadata: ToolMetadata = {
       answer:
         "The Open (User) Password is required for anyone to view the PDF. An Owner (Permissions) Password allows an administrator to modify printing, copying, and editing restrictions without changing the view password.",
     },
+    { question: "How can I check that the opening password works?", answer: "Close the file and reopen the downloaded copy in the reader your recipient is likely to use. Confirm that it prompts for the password." },
+    { question: "Can I use an already encrypted PDF as the source?", answer: "Start with an authorized unencrypted copy. Keep that copy somewhere appropriate for your workflow." },
+    { question: "Does password protection hide the filename?", answer: "The operating system and anyone you share the file with may still see the filename. Give confidential documents a neutral name when appropriate." },
+    { question: "How should I share the opening password?", answer: "Send it through a separate channel approved for the document instead of including it with the PDF." },
+    { question: "Do printing and copying restrictions work in every reader?", answer: "Enforcement depends on the reader. Test with the reader your recipient will use." },
+    { question: "Why might an older PDF reader fail to open the result?", answer: "Older readers may not support the selected encryption algorithm. Check compatibility while using the strongest option the recipient can open." },
   ],
   privacyNote:
     "iUseDaily protects your documents entirely in local browser memory. No files, passwords, or cryptographic keys are ever transmitted over the network.",

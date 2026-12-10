@@ -128,6 +128,11 @@ const loremIpsumMetadata: ToolMetadata = {
       answer:
         "No. All placeholder text is generated locally in your browser memory. iUseDaily does not transmit your text or settings to external servers.",
     },
+    { question: "Should I use real sample copy before launching?", answer: "Yes. Test long headings, names, URLs and translations with representative text before publishing a layout." },
+    { question: "How many paragraphs should I generate for a design mockup?", answer: "Match the rough length of the expected content and include a mobile example to check where it wraps." },
+    { question: "Can I use placeholder text to test a short button label?", answer: "Yes, but use a representative final label too. Real button text needs to remain readable and fit at narrow widths." },
+    { question: "Why is my layout fine with placeholder text but broken with real text?", answer: "Placeholder text may lack very long words, links or multi-line headings. A representative content sample exposes those cases." },
+    { question: "Is Lorem Ipsum meant to be a translation or a message users should read?", answer: "It is sample text for layout work. Replace it with meaningful copy before publishing." },
   ],
 };
 

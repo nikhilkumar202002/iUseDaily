@@ -111,6 +111,12 @@ const passwordCheckerMetadata: ToolMetadata = {
       answer:
         "A 4-word random passphrase (like 'correct-horse-battery-staple') has ~77 bits of entropy, which is virtually uncrackable with current hardware, yet vastly easier for humans to type and remember without writing it down.",
     },
+    { question: "Can the checker tell whether a password appeared in a breach?", answer: "No. A strength estimate is different from a breach history check." },
+    { question: "Why can a long password still score poorly?", answer: "Common phrases, repeated characters or predictable patterns can make a long password easier to guess." },
+    { question: "How can I test an idea without using a live password?", answer: "Use an invented example with a similar length and pattern. Do not reuse a tested example as a real password." },
+    { question: "Is the displayed time to guess a prediction?", answer: "It is an estimate based on assumptions about the attack. A real guessing rate and the account’s protections can differ." },
+    { question: "What is a useful next step after a weak result?", answer: "Generate a longer, unique password that the service accepts and save it in a password manager." },
+    { question: "Will changing one character make an old password safe to reuse?", answer: "A small change can still leave a predictable pattern. Generate a fresh password for the account instead." },
   ],
 };
 

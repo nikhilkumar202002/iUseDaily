@@ -18,5 +18,9 @@ export const metadata: ToolMetadata = {
     { question: "Can I check email addresses or phone numbers?", answer: "Yes. The checks cover address syntax and the selected phone format. They cannot verify whether a mailbox or phone is active." },
     { question: "Can I compare two datasets?", answer: "Yes. Select corresponding key columns on both sides. Blank and duplicate keys are reported separately so they can be resolved." },
     { question: "Are all workbook tabs exported?", answer: "The cleaned export contains the selected worksheet. CSV and TSV contain only records and headers, without workbook styles or spreadsheet types." },
+    { question: "Which input and export formats are supported?", answer: "Import XLSX, CSV or TSV, or paste a table. Export the selected worksheet as XLSX, CSV, TSV or JSON." },
+    { question: "How can I check changes before overwriting a data export?", answer: "Preview the affected rows and save the cleaned result as a new file. Keep the original until the receiving system imports the output correctly." },
+    { question: "What limit should I check for a large worksheet?", answer: "The tool supports up to 5 MiB, 10,000 data rows, 80 columns and 240,000 cells per worksheet. Split larger work into smaller imports." },
+    { question: "Will a saved cleaning preset include my customer records?", answer: "Saved cleaning presets contain settings. Keep the input data and exported results in their own files." },
   ],
 };

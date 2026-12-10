@@ -113,6 +113,12 @@ const pdfToImageMetadata: ToolMetadata = {
       answer:
         "Yes, completely. The PDF rendering engine runs entirely within your device's browser memory via WebAssembly and HTML5 Canvas. Nothing is sent over the network.",
     },
+    { question: "Will links or form fields still work in an exported image?", answer: "The export is a picture of the page. Links, form fields and selectable text require the original PDF." },
+    { question: "How can I convert a large PDF without running out of memory?", answer: "Select only the pages you need and start with a modest resolution. Export smaller groups if a full render fails." },
+    { question: "Will this work on image-only scans?", answer: "Yes. It renders how each page looks, so the PDF does not need a searchable text layer." },
+    { question: "How should I check an export before printing?", answer: "Check the pixel dimensions and small text at full size. Increase the resolution for the required pages if details look soft." },
+    { question: "Can I use the resulting images to make another PDF?", answer: "Yes. Use Images to PDF to assemble the images. The resulting pages are pictures and will need OCR if you require searchable text." },
+    { question: "Does changing the resolution change the original PDF?", answer: "No. It controls the generated images. The original PDF stays unchanged." },
   ],
   privacyNote:
     "iUseDaily converts PDF documents into images locally in your browser memory. No files are uploaded or stored externally.",

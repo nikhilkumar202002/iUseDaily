@@ -109,6 +109,12 @@ const splitPdfMetadata: ToolMetadata = {
       answer:
         "For security and privacy, you must unlock or remove password encryption from your document before uploading it for splitting.",
     },
+    { question: "Do I use printed page numbers or PDF page numbers?", answer: "Enter the page position in the file. The first PDF page is 1 even if it is an unnumbered cover." },
+    { question: "Can I share a split extract instead of the entire source PDF?", answer: "Download and check the extracted pages, then share that separate file when the recipient needs only part of the document." },
+    { question: "Can I split a scanned PDF?", answer: "Yes, if the PDF is readable and unencrypted. Splitting uses pages, so the text does not need to be selectable." },
+    { question: "How do I remove a page while keeping the rest?", answer: "Extract the page ranges you want to keep and save them as a combined PDF. Check the resulting order before sharing it." },
+    { question: "Does splitting change the source PDF?", answer: "The split result is a separate download. Keep the source file in case you need another page range." },
+    { question: "How should I check PDFs with bookmarks and forms?", answer: "Reopen the extracts and test any links, bookmarks or interactive fields that the recipient needs. A smaller document may omit pages those features pointed to." },
   ],
   privacyNote:
     "iUseDaily processes all PDF splitting locally in your browser. Sensitive documents never touch external servers or cloud storage.",

@@ -113,6 +113,12 @@ const pdfToTextMetadata: ToolMetadata = {
       answer:
         "Yes! The extracted text area is an interactive, fully selectable text editor where you can highlight and copy any specific paragraph or sentence.",
     },
+    { question: "How do I check if my PDF already has text I can extract?", answer: "Try selecting a sentence in your PDF reader. If you can only select the whole page as an image, you may need OCR." },
+    { question: "Why are columns or footnotes in the wrong order?", answer: "The result follows how the document encodes text, which can differ from the visual reading order. Check columns and notes against the page." },
+    { question: "Can I extract text from only a few pages?", answer: "Use the page selection controls and choose the range that contains the passage you need." },
+    { question: "Why did a hyphenated word get split across two lines?", answer: "The PDF can encode the hyphen and the line break separately. Review the copied passage before reusing it." },
+    { question: "Does the tool preserve tables as a spreadsheet?", answer: "It extracts text rather than a structured worksheet. Check cell order and use a dedicated table workflow if you need rows and columns." },
+    { question: "Do I need to upload the PDF to iUseDaily?", answer: "The text extractor reads the selected PDF in your browser and does not send it to an iUseDaily processing server." },
   ],
   privacyNote:
     "iUseDaily extracts text entirely within your local browser memory. No document contents are ever transmitted to external servers.",

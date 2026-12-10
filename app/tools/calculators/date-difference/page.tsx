@@ -122,6 +122,11 @@ const dateDifferenceMetadata: ToolMetadata = {
       answer:
         "Because calendar date inputs do not specify a time of day, hours and minutes are estimated assuming full 24-hour days starting from midnight.",
     },
+    { question: "Which option gives the nights between check-in and checkout?", answer: "For nights, compare the elapsed calendar dates without counting the checkout day as a separate night." },
+    { question: "Does the calculator remove weekends or local holidays?", answer: "Do not read a calendar-day total as a count of working days. Apply the relevant workday and holiday calendar separately." },
+    { question: "Which dates should I enter for a deadline that includes the last day?", answer: "Enter the dates shown in the instructions and use the inclusive option if they say both endpoints count." },
+    { question: "Why do one month and 30 days give different results?", answer: "Calendar months vary in length. Use the month-based result for calendar anniversaries and days for a fixed-day interval." },
+    { question: "How do I calculate a date a set number of days from now?", answer: "Use the date adjustment controls and check whether the instructions refer to calendar days or business days." },
   ],
 };
 

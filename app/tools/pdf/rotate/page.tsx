@@ -112,6 +112,12 @@ const rotatePdfMetadata: ToolMetadata = {
       answer:
         "You can rotate documents up to 50 MB in size with hundreds of pages without issue, all handled smoothly in your browser sandbox.",
     },
+    { question: "Can rotation straighten a slightly tilted scan?", answer: "Rotation changes the page orientation. Use a scan editor with deskewing to straighten a page that is tilted a few degrees." },
+    { question: "How do I fix an upside-down page?", answer: "Select just that page and rotate it 180°. Check the preview before exporting." },
+    { question: "Can I rotate a scan with no selectable text?", answer: "Yes. Rotation changes orientation and works with scanned pages in a readable PDF." },
+    { question: "Should I check my form fields or links after export?", answer: "Yes. Open the download in the reader your recipient will use and test important links and interactive fields." },
+    { question: "Does rotation replace my original PDF?", answer: "No. The browser downloads a separate PDF and leaves the source file in place." },
+    { question: "What if clockwise turns my page the wrong way?", answer: "Use counterclockwise instead for that page. Preview every changed page before saving a new copy." },
   ],
   privacyNote:
     "iUseDaily processes PDF rotations entirely within your browser memory. Your documents never touch external servers or third-party APIs.",

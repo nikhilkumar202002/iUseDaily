@@ -122,6 +122,11 @@ const percentageCalculatorMetadata: ToolMetadata = {
       answer:
         "Yes! The calculator supports positive and negative numbers as well as arbitrary decimals. Intermediate calculations use full double-precision floating-point arithmetic without premature rounding.",
     },
+    { question: "Which mode should I use to turn a test score into a percentage?", answer: "Use the mode for what percentage one value is of another. A score of 42 out of 50 is 84%." },
+    { question: "Why is going from 100 to 80 a 20% decrease but the reverse a 25% increase?", answer: "The starting value is the denominator. The same difference of 20 is measured against 100 in one direction and 80 in the other." },
+    { question: "How do percentage points differ from percent change?", answer: "A change from 20% to 25% is 5 percentage points. Relative to 20%, the same increase is 25%." },
+    { question: "How can I find a sale price from a discount percentage?", answer: "Calculate the percentage of the original price, then subtract it. Use Discount Calculator for sequential offers." },
+    { question: "When should I round the result?", answer: "Keep the unrounded result for any follow-up calculation and round the displayed value to the precision your task requires." },
   ],
 };
 

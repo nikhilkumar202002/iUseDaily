@@ -124,6 +124,11 @@ const removeDuplicatesMetadata: ToolMetadata = {
       answer:
         "No. All processing happens entirely in your local browser memory using JavaScript. Nothing is saved or sent to any server.",
     },
+    { question: "Can I ignore case when matching repeated lines?", answer: "Use the case-insensitive matching option if differently capitalized entries should count as the same line." },
+    { question: "Can I keep the original order?", answer: "Keep the original ordering option enabled. Review which occurrence will remain before copying the result." },
+    { question: "Does it remove similar but differently spelled lines?", answer: "It matches lines using the selected settings. Review near-matches manually if they should refer to the same item." },
+    { question: "Can I deduplicate a CSV by its email column?", answer: "Use Excel & CSV Data Cleaner when the matching key is a column rather than an entire line." },
+    { question: "What should I check before replacing a source list?", answer: "Review examples that differ only in spaces or capitalization, and keep the original until you confirm no distinct entries were removed." },
   ],
 };
 

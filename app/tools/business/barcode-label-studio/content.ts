@@ -18,5 +18,9 @@ export const metadata: ToolMetadata = {
     { question: "Can I print on a partially used sheet?", answer: "Choose the paper size, label size and gaps. Set the first free position, counting from the top left across each row." },
     { question: "How do I print thermal labels?", answer: "Choose Single label or Continuous roll and matching media dimensions. Print the PDF at Actual size or 100% with printer scaling turned off." },
     { question: "Are shipping-reference labels carrier labels?", answer: "The template is for your own shipping references. Use your carrier's service when you need an official shipping label." },
+    { question: "How can I verify labels before printing a whole batch?", answer: "Print one sheet or a few labels at Actual size, then check alignment and scan several codes with your intended scanner." },
+    { question: "What should I do if some spreadsheet rows fail?", answer: "Review the row errors, fix invalid values or missing mappings, and regenerate only after checking the preview." },
+    { question: "How can I keep zeros at the start of a barcode value?", answer: "Store the source identifier as text before import. A number stored without its leading zeros cannot reliably recover them later." },
+    { question: "Can I reuse a label design for another batch?", answer: "Yes. Save the label design settings as a preset in your browser. Set the sheet margins and starting slot again for the new print job." },
   ],
 };
