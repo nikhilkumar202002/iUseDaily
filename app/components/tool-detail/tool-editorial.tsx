@@ -16,7 +16,7 @@ export function ToolEditorial({ path }: { path: string }) {
     <section aria-labelledby="tool-example" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
       <div className="rounded-2xl border bg-muted p-5 sm:p-6">
         <h2 id="tool-example" className="text-2xl font-semibold tracking-tight">Worked example</h2>
-        <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{content.example}</p>
+        <p className="mt-2 max-w-3xl leading-relaxed wrap-anywhere text-muted-foreground">{content.example}</p>
         <h3 className="mt-5 font-semibold">Limitations to keep in mind</h3>
         <p className="mt-1 max-w-3xl leading-relaxed text-muted-foreground">{content.limitation}</p>
         {content.nextTool && (

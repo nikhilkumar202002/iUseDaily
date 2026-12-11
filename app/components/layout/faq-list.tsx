@@ -47,7 +47,7 @@ export function FaqList({
             )}
           </summary>
           <div
-            className={`pb-4 text-sm leading-relaxed text-muted-foreground ${plain ? "px-2 sm:px-3" : ""}`}
+            className={`pb-4 text-sm leading-relaxed wrap-anywhere text-muted-foreground ${plain ? "px-2 sm:px-3" : ""}`}
           >
             <p>{answer}</p>
             {link && (

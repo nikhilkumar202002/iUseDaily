@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CreateAction } from "../../config/organizer-navigation";
 import { indexedDbStorage } from "../../lib/organizer/indexed-db";
 import { createOrganizerRepositories } from "../../lib/organizer/repositories";
@@ -32,6 +32,7 @@ interface OrganizerContext {
 }
 
 const Context = createContext<OrganizerContext | null>(null);
+const subscribeNoop = () => () => {};
 
 export function OrganizerProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -159,8 +160,10 @@ export function OrganizerProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useOrganizer() {
+export function useOrganizer(): OrganizerContext {
   const context = useContext(Context);
+  // The provider can load browser data before a nested route finishes hydrating.
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   if (!context) throw new Error("OrganizerProvider is required.");
-  return context;
+  return hydrated ? context : { ...context, state: { status: "loading" }, now: null };
 }

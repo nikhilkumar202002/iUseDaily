@@ -63,7 +63,7 @@ const pdfToImageMetadata: ToolMetadata = {
       step: 2,
       title: "Choose format & quality",
       description:
-        "Select PNG (lossless) or JPG, choose your preferred DPI quality level (up to 300 DPI), and select all or specific pages.",
+        "Select PNG (lossless) or JPG, choose a render resolution up to 216 DPI, and select all or specific pages.",
     },
     {
       step: 3,
@@ -76,7 +76,7 @@ const pdfToImageMetadata: ToolMetadata = {
     {
       title: "High-DPI Canvas Rendering",
       description:
-        "Renders vector fonts and graphics up to 300 DPI using pdfjs-dist for crisp presentation and print quality.",
+        "Renders vector fonts and graphics at up to 216 pixels per inch of PDF page size.",
       icon: Sparkles,
     },
     {
@@ -101,7 +101,7 @@ const pdfToImageMetadata: ToolMetadata = {
     {
       question: "What resolution does each quality setting provide?",
       answer:
-        "Standard provides 1.5x scale (~108 DPI, great for screen sharing). High provides 2.0x scale (~150 DPI, sharp for tablets and presentations). Maximum provides 3.0x scale (~300 DPI, print-ready razor-sharp fidelity).",
+        "Standard renders at 1.5× scale (108 pixels per inch of PDF page size). High renders at 2× (144), and Maximum at 3× (216).",
     },
     {
       question: "Can I convert only selected pages from my PDF?",

@@ -30,7 +30,7 @@ pnpm start --port 3100
 
 From another terminal, run `pnpm smoke http://localhost:3100` while the production server is running. Use the same `IUSEDAILY_SITE_URL` in the smoke check environment as in the build when testing a custom origin. The checks cover the production build, catalog routes and canonicals, the sitemap, the development-only Organizer gate, and assets used by PDF tools and site branding.
 
-The standard production build uses Webpack. The Turbopack development configuration is available through `pnpm dev`. When updating `pdfjs-dist`, update `public/pdf.worker.min.mjs` from the same installed version and rerun the production smoke check.
+The standard development and production builds use Turbopack. The static export uses Webpack. When updating `pdfjs-dist`, update `public/pdf.worker.min.mjs` from the same installed version and rerun the production smoke check.
 
 ## Apache deployment
 

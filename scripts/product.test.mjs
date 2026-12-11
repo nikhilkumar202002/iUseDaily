@@ -5,6 +5,50 @@ import { findTools, readToolCategory } from "../app/lib/tool-search.ts";
 import { wallClockToUtcInstant } from "../src/components/tools/processors/other/time-converter.ts";
 import { mergePdfFiles } from "../src/components/tools/processors/pdf/merge-pdf.ts";
 import { compressPdfFile } from "../src/components/tools/processors/pdf/compress-pdf.ts";
+import { QUALITY_PROFILES } from "../src/components/tools/processors/pdf/pdf-to-image.ts";
+import { calculateAge, calculateDateDifference as calculateAgeDateDifference } from "../src/components/tools/processors/calculators/age.ts";
+import { calculateDateDifference, performDateOperation } from "../src/components/tools/processors/calculators/date-difference.ts";
+import { calculateLoanEMI } from "../src/components/tools/processors/calculators/loan-emi.ts";
+
+test("PDF to Image advertises the density each preset renders", () => {
+  for (const { scale, dpiLabel } of Object.values(QUALITY_PROFILES)) {
+    assert.equal(dpiLabel, `~${scale * 72} DPI`);
+  }
+});
+
+test("calendar durations clamp to month end and agree with leap-day birthdays", () => {
+  const start = "2025-01-31";
+  const end = "2025-03-01";
+  const duration = ({ years, months, days }) => [years, months, days];
+  const difference = calculateDateDifference({ startDateStr: end, endDateStr: start });
+  assert.equal(difference.isReversed, true);
+  assert.equal(difference.totalDays, 29);
+  assert.deepEqual(duration(difference), [0, 1, 1]);
+  assert.deepEqual(duration(calculateAgeDateDifference(start, end)), [0, 1, 1]);
+  assert.deepEqual(duration(calculateAge(start, end)), [0, 1, 1]);
+
+  const birthday = calculateAge("2000-02-29", "2001-02-28");
+  assert.equal(birthday.isBirthdayToday, true);
+  assert.equal(birthday.turningAge, 1);
+  assert.deepEqual(duration(birthday), [1, 0, 0]);
+});
+
+test("date operations report out-of-range results without throwing", () => {
+  const startDateStr = "2025-01-01";
+  assert.equal(performDateOperation({ startDateStr, operation: "add", days: 1e9 }).isValid, false);
+  assert.equal(performDateOperation({ startDateStr, operation: "subtract", years: 2000 }).isValid, false);
+  assert.equal(performDateOperation({ startDateStr: "9999-12-31", operation: "add", days: 1 }).isValid, false);
+  assert.equal(performDateOperation({ startDateStr: "2024-01-31", operation: "add", months: 1 }).dateString, "2024-02-29");
+});
+
+test("tiny positive loan rates keep the payment and schedule finite", () => {
+  const result = calculateLoanEMI({ principal: 1000, annualRate: 1e-14, tenureValue: 12, tenureUnit: "months" });
+  assert.equal(result.isValid, true);
+  assert.ok(Math.abs(result.monthlyEMI - 1000 / 12) < 1e-10);
+  assert.ok(result.totalInterest > 0);
+  assert.equal(result.schedule.at(-1).closingBalance, 0);
+  assert.ok(result.schedule.every(({ emi }) => Number.isFinite(emi) && Math.abs(emi - result.monthlyEMI) < 1e-10));
+});
 
 test("catalog search matches task phrases across word order and punctuation", () => {
   assert.equal(findTools("PDF, merge", "all")[0]?.id, "pdf-merge");

@@ -245,15 +245,15 @@ export function calculateLoanEMI(input: LoanInput): LoanCalculationResult {
   let formulaStr = "";
   let substitutedStr = "";
 
-  if (annualRate === 0) {
+  if (monthlyRate === 0) {
     // Zero-interest loan
     monthlyEMI = principal / tenureMonths;
     formulaStr = "EMI = Principal / Number of Payments (0% interest)";
     substitutedStr = `EMI = ${formatLoanCurrency(principal, currency)} / ${tenureMonths} = ${formatLoanCurrency(monthlyEMI, currency)}`;
   } else {
-    // Standard reducing-balance EMI formula
-    const factor = Math.pow(1 + monthlyRate, tenureMonths);
-    monthlyEMI = (principal * monthlyRate * factor) / (factor - 1);
+    // Keep the denominator accurate when adding the monthly rate to 1 would round it away.
+    const discount = -Math.expm1(-tenureMonths * Math.log1p(monthlyRate));
+    monthlyEMI = principal * (monthlyRate / discount);
     formulaStr = "EMI = P × r × (1 + r)^n / ((1 + r)^n - 1)";
     substitutedStr = `EMI = ${formatLoanCurrency(principal, currency)} × ${(monthlyRate).toFixed(6)} × (1 + ${(monthlyRate).toFixed(6)})^${tenureMonths} / (...) = ${formatLoanCurrency(monthlyEMI, currency)}`;
   }

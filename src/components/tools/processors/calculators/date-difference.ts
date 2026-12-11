@@ -10,6 +10,8 @@
  * - Calendar shortcuts (today, yesterday, tomorrow, start/end of month, start/end of year)
  */
 
+import { getCalendarDuration } from "./age";
+
 export interface DateParts {
   year: number;
   month: number; // 1-12
@@ -257,27 +259,7 @@ export function calculateDateDifference(
     end = d1;
   }
 
-  // Exact calendar decomposition: Years, Months, Days
-  let years = end.year - start.year;
-  let months = end.month - start.month;
-  let days = end.day - start.day;
-
-  if (days < 0) {
-    let prevMonth = end.month - 1;
-    let prevYear = end.year;
-    if (prevMonth < 1) {
-      prevMonth = 12;
-      prevYear -= 1;
-    }
-    const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-    days += daysInPrevMonth;
-    months -= 1;
-  }
-
-  if (months < 0) {
-    months += 12;
-    years -= 1;
-  }
+  const { years, months, days } = getCalendarDuration(start, end);
 
   const parts: string[] = [];
   if (years > 0) parts.push(`${years} ${years === 1 ? "Year" : "Years"}`);
@@ -407,13 +389,19 @@ export function performDateOperation(
 
   // 3. Add or subtract days and weeks via exact UTC timestamp
   const totalExtraDays = (duration.days + duration.weeks * 7) * sign;
-  const initialUtc = Date.UTC(newYear, newMonth - 1, newDay);
+  const anchor = new Date(0);
+  const initialUtc = anchor.setUTCFullYear(newYear, newMonth - 1, newDay);
   const msPerDay = 86400000;
   const finalUtc = initialUtc + totalExtraDays * msPerDay;
 
   const finalDateObj = new Date(finalUtc);
+  const finalYear = finalDateObj.getUTCFullYear();
+  if (!Number.isFinite(finalYear) || finalYear < 1000 || finalYear > 9999) {
+    return errorResult("The resulting date must be between years 1000 and 9999.");
+  }
+
   const resultingDate: DateParts = {
-    year: finalDateObj.getUTCFullYear(),
+    year: finalYear,
     month: finalDateObj.getUTCMonth() + 1,
     day: finalDateObj.getUTCDate(),
   };

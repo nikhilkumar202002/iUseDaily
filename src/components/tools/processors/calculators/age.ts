@@ -155,6 +155,29 @@ export function getCalendarDaysBetween(d1: DateParts, d2: DateParts): number {
   return Math.round((t2 - t1) / msPerDay);
 }
 
+/** Decompose an ordered date range using month-end clamping. */
+export function getCalendarDuration(start: DateParts, end: DateParts) {
+  const totalMonths = (end.year - start.year) * 12 + end.month - start.month;
+  const anchor = {
+    ...end,
+    day: Math.min(start.day, getDaysInMonth(end.year, end.month)),
+  };
+
+  let completedMonths = totalMonths;
+  if (compareDates(anchor, end) > 0) {
+    completedMonths -= 1;
+    anchor.year -= Number(end.month === 1);
+    anchor.month = end.month === 1 ? 12 : end.month - 1;
+    anchor.day = Math.min(start.day, getDaysInMonth(anchor.year, anchor.month));
+  }
+
+  return {
+    years: Math.floor(completedMonths / 12),
+    months: completedMonths % 12,
+    days: getCalendarDaysBetween(anchor, end),
+  };
+}
+
 /**
  * Gets today's local date as DateParts
  */
@@ -250,28 +273,7 @@ export function calculateAge(
     };
   }
 
-  // 1. Calculate Exact Calendar Years, Months, Days
-  let years = asOf.year - dob.year;
-  let months = asOf.month - dob.month;
-  let days = asOf.day - dob.day;
-
-  if (days < 0) {
-    // Borrow days from the previous month of asOf
-    let prevMonth = asOf.month - 1;
-    let prevYear = asOf.year;
-    if (prevMonth < 1) {
-      prevMonth = 12;
-      prevYear -= 1;
-    }
-    const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-    days += daysInPrevMonth;
-    months -= 1;
-  }
-
-  if (months < 0) {
-    months += 12;
-    years -= 1;
-  }
+  const { years, months, days } = getCalendarDuration(dob, asOf);
 
   // Format exact age string
   const parts: string[] = [];
@@ -419,26 +421,7 @@ export function calculateDateDifference(
     end = d1;
   }
 
-  let years = end.year - start.year;
-  let months = end.month - start.month;
-  let days = end.day - start.day;
-
-  if (days < 0) {
-    let prevMonth = end.month - 1;
-    let prevYear = end.year;
-    if (prevMonth < 1) {
-      prevMonth = 12;
-      prevYear -= 1;
-    }
-    const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-    days += daysInPrevMonth;
-    months -= 1;
-  }
-
-  if (months < 0) {
-    months += 12;
-    years -= 1;
-  }
+  const { years, months, days } = getCalendarDuration(start, end);
 
   const parts: string[] = [];
   if (years > 0) parts.push(`${years} ${years === 1 ? "year" : "years"}`);

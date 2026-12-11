@@ -39,7 +39,7 @@ export const QUALITY_PROFILES: Record<ImageQualityTier, QualityProfile> = {
     id: "high",
     name: "High",
     scale: 2.0,
-    dpiLabel: "~150 DPI",
+    dpiLabel: "~144 DPI",
     jpegQuality: 0.9,
     description: "Crisp vector curves and sharp text. Recommended for presentations and documents.",
   },
@@ -47,9 +47,9 @@ export const QUALITY_PROFILES: Record<ImageQualityTier, QualityProfile> = {
     id: "maximum",
     name: "Maximum",
     scale: 3.0,
-    dpiLabel: "~300 DPI",
+    dpiLabel: "~216 DPI",
     jpegQuality: 0.96,
-    description: "Print-quality ultra-high resolution with maximum visual fidelity.",
+    description: "The highest resolution available in this tool.",
   },
 };
 

@@ -51,16 +51,16 @@ export default function CssGradientGenerator() {
           </button>
         </div>
         {gradient.stops.map((stop, index) => (
-          <div key={stop.id} className="grid grid-cols-[auto_minmax(0,7rem)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
+          <div key={stop.id} className="grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[auto_minmax(0,7rem)_minmax(0,1fr)_minmax(0,1fr)_auto]">
             <input type="color" aria-label={`Stop ${index + 1} colour`} value={stop.color} onChange={(event) => setStop(stop.id, { color: event.target.value })} className="h-10 w-12 rounded border border-border bg-transparent" />
-            <input aria-label={`Stop ${index + 1} hex`} value={stop.color} onChange={(event) => /^#[0-9a-f]{0,6}$/i.test(event.target.value) && setStop(stop.id, { color: event.target.value })} className={`${fieldClass} font-mono`} />
-            <label className="grid text-xs">Position {stop.position}%
-              <input type="range" min={0} max={100} value={stop.position} onChange={(event) => setStop(stop.id, { position: Number(event.target.value) })} className="accent-[#6366F1]" />
+            <input aria-label={`Stop ${index + 1} hex`} value={stop.color} onChange={(event) => /^#[0-9a-f]{0,6}$/i.test(event.target.value) && setStop(stop.id, { color: event.target.value })} className={`${fieldClass} col-span-2 min-w-0 font-mono sm:col-span-1`} />
+            <label className="col-span-2 grid min-w-0 text-xs sm:col-span-1">Position {stop.position}%
+              <input type="range" min={0} max={100} value={stop.position} onChange={(event) => setStop(stop.id, { position: Number(event.target.value) })} className="w-full min-w-0 accent-[#6366F1]" />
             </label>
-            <label className="grid text-xs">Opacity {Math.round(stop.alpha * 100)}%
-              <input type="range" min={0} max={100} value={Math.round(stop.alpha * 100)} onChange={(event) => setStop(stop.id, { alpha: Number(event.target.value) / 100 })} className="accent-[#6366F1]" />
+            <label className="col-span-2 grid min-w-0 text-xs sm:col-span-1">Opacity {Math.round(stop.alpha * 100)}%
+              <input type="range" min={0} max={100} value={Math.round(stop.alpha * 100)} onChange={(event) => setStop(stop.id, { alpha: Number(event.target.value) / 100 })} className="w-full min-w-0 accent-[#6366F1]" />
             </label>
-            <button type="button" className={smallButton} aria-label={`Remove stop ${index + 1}`} disabled={gradient.stops.length <= 2}
+            <button type="button" className={`${smallButton} col-start-4 row-start-1 sm:col-start-5`} aria-label={`Remove stop ${index + 1}`} disabled={gradient.stops.length <= 2}
               onClick={() => setGradient({ ...gradient, stops: gradient.stops.filter(({ id }) => id !== stop.id) })}><Trash2 aria-hidden="true" className="size-3.5" /></button>
           </div>
         ))}
