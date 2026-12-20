@@ -1,10 +1,11 @@
 "use client";
 
-import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { tools, type Tool, type ToolCategory } from "@/app/config/tools";
+import { ArrowRight } from "lucide-react";
+import { categories, tools, type Tool, type ToolCategory } from "@/app/config/tools";
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 interface RelatedToolsProps {
   currentToolId: string;
@@ -38,66 +39,41 @@ export function RelatedTools({
         ].slice(0, limit));
 
   if (finalTools.length === 0) return null;
+  const categoryLabel = categories.find(({ id }) => id === category)?.name ?? category;
 
   return (
-    <section aria-label="Related tools" className="mt-16 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Related Tools
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Explore other productivity tools you might find useful.
-          </p>
-        </div>
+    <section aria-label="Related tools" className="mt-16">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 sm:mb-4">
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Related tools</h2>
         <Link
           href={`/tools?category=${category}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:underline"
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-primary-text hover:underline ${focus}`}
         >
-          View all {category} tools
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          Browse {categoryLabel}
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {finalTools.map((tool) => {
-          const Icon = tool.icon;
-          return (
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {finalTools.map(({ id, href, name, cardSummary, icon: Icon }) => (
+          <li key={id} className="min-w-0">
             <Link
-              key={tool.id}
-              href={tool.href}
+              href={href}
               prefetch={false}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-5"
+              className={`group grid h-full grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-2 gap-y-2.5 rounded-xl border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-surface-blue/40 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 sm:p-4 ${focus}`}
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-blue text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                </div>
-                <h3 className={`${cardCopy.copy} mt-4 text-sm font-semibold text-foreground group-hover:text-primary`}>
-                  {tool.name}
-                </h3>
-                <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground`}>
-                  {tool.cardSummary}
-                </p>
+              <span className="col-start-1 row-start-1 grid size-9 place-items-center rounded-lg bg-surface-blue text-primary-text">
+                <Icon aria-hidden="true" className="size-[18px]" />
+              </span>
+              <div className="col-span-full row-start-2 min-w-0 wrap-anywhere sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                <h3 className="text-sm font-semibold leading-snug group-hover:text-primary-text">{name}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{cardSummary}</p>
               </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-2">
-                <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                  {tool.category}
-                </span>
-                {(tool.popular || tool.featured) && (
-                  <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-text">
-                    {tool.popular ? "Popular" : "Featured"}
-                  </span>
-                )}
-              </div>
+              <ArrowRight aria-hidden="true" className="col-start-2 row-start-1 mt-2.5 size-4 text-muted-foreground group-hover:text-primary-text sm:col-start-3 sm:mt-0.5" />
             </Link>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
