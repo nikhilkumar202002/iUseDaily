@@ -115,7 +115,7 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     nextTool: { href: "/tools/image/product-image-studio", label: "Prepare a batch of product photos" },
   },
   "/tools/image/compress": {
-    example: "Load the sample JPG cover and make a 50 KB practice export. Record the original and resulting sizes and inspect the reference code and small print. If the output is above target, try smaller maximum dimensions and repeat the readability check.",
+    example: "Choose a JPG from your device and try a 50 KB export. Compare the original and output sizes and inspect small text and fine details at full size. If the output is above target, try smaller maximum dimensions and check again.",
     limitation: "The target is best effort. PNG uses lossless encoding, so lowering quality only helps lossy outputs. Size depends on the image, dimensions and browser support.",
     nextTool: { href: "/tools/image/resize", label: "Set the exact pixel dimensions first" },
     links: [
