@@ -1,6 +1,10 @@
 import Script from "next/script";
 
-export function AnalyticsBootstrap({ measurementId }: { measurementId: string }) {
+export function AnalyticsBootstrap({
+  measurementId,
+}: {
+  measurementId: string;
+}) {
   return (
     <Script id="iusedaily-analytics-consent" strategy="beforeInteractive">
       {`

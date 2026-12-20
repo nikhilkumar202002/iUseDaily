@@ -9,7 +9,12 @@ type DirectoryEntry = {
   card: ReactNode;
 };
 
-export function CategoryDirectory({ categoryName, entries }: { categoryName: string; entries: DirectoryEntry[] }) {
+export function CategoryDirectory({ categoryName, title, description, entries }: {
+  categoryName: string;
+  title: string;
+  description: string;
+  entries: DirectoryEntry[];
+}) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const label = categoryName === "PDF Tools" ? "PDF tools" : categoryName.toLowerCase();
@@ -23,15 +28,11 @@ export function CategoryDirectory({ categoryName, entries }: { categoryName: str
   }
 
   return (
-    <section aria-labelledby="category-directory" className="scroll-mt-24">
-      <div className="mb-4 flex flex-col gap-3.5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 id="category-directory" className="text-2xl font-semibold tracking-tight sm:text-3xl">Browse {label}</h2>
-          <p role="status" className="mt-1.5 text-sm text-muted-foreground">
-            {query.trim() ? `${matches.length} of ${entries.length} tools` : `${entries.length} tools available`}
-          </p>
-        </div>
-        <div role="search" aria-label={`Search ${label}`} className="relative w-full sm:max-w-80">
+    <>
+      <header className="mx-auto max-w-3xl py-[100px] text-center">
+        <h1 className="text-[clamp(2rem,7vw,3.6rem)] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">{title}</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground sm:text-lg">{description}</p>
+        <div role="search" aria-label={`Search ${label}`} className="relative mx-auto mt-5 w-full max-w-md">
           <label htmlFor="category-search" className="sr-only">Search {label}</label>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -56,20 +57,26 @@ export function CategoryDirectory({ categoryName, entries }: { categoryName: str
             <X aria-hidden="true" className="size-4" />
           </button>}
         </div>
-      </div>
-      <ul role="list" hidden={matches.length === 0} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 [&[hidden]]:hidden">
-        {entries.map(({ id, card }) => <li key={id} hidden={!visible.has(id)}>{card}</li>)}
-      </ul>
-      {matches.length === 0 && (
-        <div className="rounded-2xl border border-dashed bg-muted p-6 text-center sm:p-9">
-          <Search aria-hidden="true" className="mx-auto mb-3 size-6 text-muted-foreground" />
-          <h3 className="font-semibold">No matching tools</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Try a tool name or a shorter search.</p>
-          <button type="button" onClick={clearSearch} className="mt-3 min-h-11 rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Clear search
-          </button>
-        </div>
-      )}
-    </section>
+      </header>
+      <section id="category-directory" aria-labelledby="category-directory-title" className="scroll-mt-24">
+        <h2 id="category-directory-title" className="sr-only">Browse {label}</h2>
+        <p role="status" className="sr-only">
+          {query.trim() ? `${matches.length} of ${entries.length} tools` : `${entries.length} tools available`}
+        </p>
+        <ul role="list" hidden={matches.length === 0} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 [&[hidden]]:hidden">
+          {entries.map(({ id, card }) => <li key={id} hidden={!visible.has(id)}>{card}</li>)}
+        </ul>
+        {matches.length === 0 && (
+          <div className="rounded-2xl border border-dashed bg-muted p-6 text-center sm:p-9">
+            <Search aria-hidden="true" className="mx-auto mb-3 size-6 text-muted-foreground" />
+            <h3 className="font-semibold">No matching tools</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Try a tool name or a shorter search.</p>
+            <button type="button" onClick={clearSearch} className="mt-3 min-h-11 rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              Clear search
+            </button>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

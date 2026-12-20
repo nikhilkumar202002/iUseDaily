@@ -1,9 +1,8 @@
-import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight,
-  CircleCheck, Download, Laptop, ListChecks, MousePointer2, ShieldCheck,
+  ArrowRight, ArrowUpRight, BookOpen, ChevronRight,
+  CircleCheck, Download, ListChecks, MousePointer2, ShieldCheck,
 } from "lucide-react";
 import { FaqSection } from "@/app/components/layout/faq-section";
 import { PublicLink } from "@/app/components/layout/public-link";
@@ -13,7 +12,6 @@ import { guidePath, guides, readingTime } from "@/app/config/guides";
 import { categories, tools } from "@/app/config/tools";
 import { BreadcrumbStructuredData, ToolCollectionStructuredData } from "@/app/lib/seo";
 import { CategoryDirectory } from "./category-directory";
-import { CategoryIllustration } from "./category-illustration";
 
 export const toolCategories = categories.filter((category) => category.id !== "all");
 type Category = (typeof toolCategories)[number];
@@ -24,12 +22,11 @@ const title = "text-2xl font-semibold tracking-tight sm:text-3xl";
 const card = `rounded-2xl border bg-card transition-colors hover:border-[var(--category-line)] motion-reduce:transition-none ${focus}`;
 const iconTile = "grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--category-tint)] text-[color:var(--category-ink)]";
 const action = "inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-blue-300";
-const themed = "[--category-ink:var(--category-ink-light)] [--category-line:var(--category-line-light)] [--category-paper:#fff] [--category-tint:var(--category-tint-light)] dark:[--category-ink:var(--category-ink-dark)] dark:[--category-line:var(--category-line-dark)] dark:[--category-paper:#111827] dark:[--category-tint:var(--category-tint-dark)]";
+const themed = "[--category-ink:var(--category-ink-light)] [--category-line:var(--category-line-light)] [--category-tint:var(--category-tint-light)] dark:[--category-ink:var(--category-ink-dark)] dark:[--category-line:var(--category-line-dark)] dark:[--category-tint:var(--category-tint-dark)]";
 const workflowIcons = [MousePointer2, ListChecks, CircleCheck, Download];
 
 function themeStyle(theme: Theme): CSSProperties {
   return {
-    "--category-accent": theme.accent,
     "--category-tint-light": theme.tint,
     "--category-ink-light": theme.ink,
     "--category-line-light": theme.line,
@@ -42,7 +39,6 @@ function themeStyle(theme: Theme): CSSProperties {
 export function CategoryPageTemplate({ category }: { category: Category }) {
   const content = categoryContent[category.id];
   const theme = categoryThemes[category.id];
-  const CategoryIcon = theme.icon;
   const directory = tools.filter(({ category: id }) => id === category.id);
   const relatedGuides = guides
     .map((guide) => ({ guide, related: guide.tools.filter((href) => directory.some((tool) => tool.href === href)).length }))
@@ -54,15 +50,13 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
     id,
     searchText: `${name} ${description} ${cardSummary}`.toLowerCase(),
     card: (
-      <Link href={href} prefetch={false} className={`${card} group flex h-full flex-col p-3 hover:shadow-sm sm:p-5`}>
-        <div className="flex min-w-0 flex-col items-start gap-2.5 sm:flex-row sm:gap-3">
+      <Link href={href} prefetch={false} className={`${card} group flex h-full min-w-0 flex-col p-3 hover:shadow-sm sm:p-5`}>
+        <div className="flex items-start justify-between gap-2">
           <span className={`${iconTile} max-sm:size-9`}><Icon aria-hidden="true" className="size-5" /></span>
-          <div className="w-full min-w-0 flex-1">
-            <h3 className={`${cardCopy.copy} text-sm font-semibold tracking-tight sm:text-base`}>{name}</h3>
-            <p className={`${cardCopy.copy} mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>{cardSummary}</p>
-          </div>
+          <ArrowUpRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-[color:var(--category-ink)]" />
         </div>
-        <span className={`${action} mt-auto pt-3.5`}>Use tool <ArrowUpRight aria-hidden="true" className="size-4" /></span>
+        <h3 className="mt-2.5 text-sm leading-snug font-semibold tracking-tight wrap-anywhere sm:text-base">{name}</h3>
+        <p className="mt-1 line-clamp-3 min-h-[3lh] text-xs leading-relaxed wrap-anywhere text-muted-foreground sm:text-sm">{description}</p>
       </Link>
     ),
   }));
@@ -82,28 +76,9 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
         </ol>
       </nav>
 
-      <header className="relative overflow-hidden rounded-3xl border border-[var(--category-line)] bg-[var(--category-tint)] px-5 py-6 sm:px-8 sm:py-9 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(250px,0.55fr)] lg:items-center lg:gap-5 lg:px-10 lg:py-9">
-        <div className="relative z-10">
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[color:var(--category-ink)] uppercase">
-            <CategoryIcon aria-hidden="true" className="size-4 shrink-0" />{content.eyebrow}
-          </p>
-          <h1 className="mt-3 max-w-2xl text-[clamp(2rem,7vw,3.6rem)] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">{content.title}</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-lg">{content.description}</p>
-          <ul role="list" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-foreground sm:text-sm">
-            <li className="inline-flex items-center gap-1.5"><Check aria-hidden="true" className="size-4 text-[color:var(--category-ink)]" /> Free to use</li>
-            <li className="inline-flex items-center gap-1.5"><Check aria-hidden="true" className="size-4 text-[color:var(--category-ink)]" /> No installation</li>
-            <li className="inline-flex items-center gap-1.5"><Laptop aria-hidden="true" className="size-4 text-[color:var(--category-ink)]" /> Browser-based processing</li>
-          </ul>
-          <a href="#category-directory" className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--category-line)] bg-card px-3.5 text-sm font-semibold text-foreground hover:bg-background ${focus}`}>
-            Explore {directory.length} tools <ArrowDown className="size-4 text-[color:var(--category-ink)]" aria-hidden="true" />
-          </a>
-        </div>
-        <div className="hidden lg:block"><CategoryIllustration category={category.id} /></div>
-      </header>
+      <CategoryDirectory key={category.id} categoryName={category.name} title={content.title} description={content.description} entries={entries} />
 
-      <div className="mt-7 space-y-10 sm:mt-9 sm:space-y-13">
-        <CategoryDirectory key={category.id} categoryName={category.name} entries={entries} />
-
+      <div className="mt-10 space-y-10 sm:mt-13 sm:space-y-13">
         <section aria-labelledby="category-overview" className="grid gap-3 border-t pt-7 sm:pt-9 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] lg:gap-12">
           <h2 id="category-overview" className={`${title} max-w-md text-balance`}>{content.overviewTitle}</h2>
           <div className="max-w-prose space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">

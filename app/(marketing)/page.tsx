@@ -1,4 +1,3 @@
-import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import Link from "next/link";
 import { guidePath, guides } from "@/app/config/guides";
 import { site } from "@/app/config/site";
@@ -85,6 +84,14 @@ const categoryStyles = {
 const toolCategories = categories.filter((category) => category.id !== "all");
 const featuredTools = tools.filter(({ featured }) => featured);
 const popularTools = tools.filter(({ popular }) => popular).slice(0, 6);
+const popularToolDetails: Partial<Record<string, string>> = {
+  "pdf-merge": "Add bookmarks for each source PDF",
+  "pdf-compress": "Compare original and output sizes",
+  "image-compress": "Set a target file size in KB",
+  "word-counter": "Estimate reading and speaking time",
+  percentage: "Find the original value with reverse percentages",
+  "qr-generator": "Share websites, Wi-Fi, or contacts",
+};
 
 const upcomingProducts = [
   {
@@ -380,28 +387,32 @@ export default function Home() {
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {popularTools.map(
               ({ id, href, name, cardSummary, category, icon: Icon }) => (
-                <li key={id}>
+                <li key={id} className="min-w-0">
                   <a
                     href={href}
-                    className={`${card} relative flex h-full flex-col items-start gap-2.5 p-3 sm:flex-row sm:gap-3.5 sm:p-5`}
+                    className={`${card} flex h-full flex-col gap-3 p-3 sm:p-4`}
                   >
-                    <span
-                      className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${categoryStyles[category].color}`}
-                    >
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="w-full min-w-0 flex-1">
-                      <span className={`${cardCopy.copy} text-sm font-semibold sm:text-base`}>
-                        {name}
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3">
+                      <span
+                        className={`col-start-1 row-start-1 grid size-9 place-items-center rounded-lg sm:size-10 ${categoryStyles[category].color}`}
+                      >
+                        <Icon aria-hidden="true" className="size-5" />
                       </span>
-                      <span className={`${cardCopy.copy} mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>
-                        {cardSummary}
-                      </span>
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground group-hover:text-primary max-sm:absolute max-sm:top-4 max-sm:right-3 sm:mt-1 dark:group-hover:text-blue-300"
-                    />
+                      <div className="col-span-full row-start-2 min-w-0 wrap-anywhere sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                        <h3 className="text-sm leading-snug font-semibold sm:text-base">{name}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{cardSummary}</p>
+                      </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="col-start-2 row-start-1 mt-2.5 size-4 text-muted-foreground group-hover:text-primary sm:col-start-3 sm:mt-0.5 dark:group-hover:text-blue-300"
+                      />
+                    </div>
+                    {popularToolDetails[id] && (
+                      <p className="mt-auto flex items-start gap-2 border-t pt-2.5 text-xs leading-snug font-medium text-muted-foreground">
+                        <Check aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
+                        <span>{popularToolDetails[id]}</span>
+                      </p>
+                    )}
                   </a>
                 </li>
               ),

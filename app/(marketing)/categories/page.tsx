@@ -14,8 +14,10 @@ export default function CategoriesPage() {
   return (
     <div className={`${sectionWidth} py-10 sm:py-16`}>
       <ToolCollectionStructuredData page={{ name: "Tool categories", href: "/categories" }} description={description} items={categoryLinks} />
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Tool categories</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{description}</p>
+      <header className="mx-auto max-w-3xl text-center">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Tool categories</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{description}</p>
+      </header>
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {categoryLinks.map(({ id, name, href, icon: Icon }) => (
           <li key={id}>
