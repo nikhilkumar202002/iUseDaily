@@ -80,13 +80,9 @@ const categoryStyles = {
     color:
       "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
   },
-  all: {
-    summary: `Browse all ${tools.length} tools`,
-    color: "bg-muted text-foreground",
-  },
-} satisfies Record<ToolCategory | "all", { summary: string; color: string }>;
+} satisfies Record<ToolCategory, { summary: string; color: string }>;
 
-const categoryOrder = [...categories.slice(1), categories[0]];
+const toolCategories = categories.filter(({ id }) => id !== "all");
 const featuredTools = tools.filter(({ featured }) => featured);
 const popularTools = tools.filter(({ popular }) => popular).slice(0, 6);
 
@@ -336,8 +332,8 @@ export default function Home() {
       </section>
 
       <nav aria-label="Browse tool categories" className={sectionWidth}>
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-          {categoryOrder.map(({ id, name, href, icon: Icon }) => {
+        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
+          {toolCategories.map(({ id, name, href, icon: Icon }) => {
             const { summary, color } = categoryStyles[id];
             return (
               <li key={id}>
@@ -381,16 +377,16 @@ export default function Home() {
             </a>
           </div>
 
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {popularTools.map(
               ({ id, href, name, description, category, icon: Icon }) => (
                 <li key={id}>
                   <a
                     href={href}
-                    className={`${card} flex h-full items-start gap-3.5 p-4 sm:p-5`}
+                    className={`${card} relative flex h-full flex-col items-start gap-2.5 p-3 sm:flex-row sm:gap-3.5 sm:p-5`}
                   >
                     <span
-                      className={`grid size-10 shrink-0 place-items-center rounded-xl ${categoryStyles[category].color}`}
+                      className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${categoryStyles[category].color}`}
                     >
                       <Icon aria-hidden="true" className="size-5" />
                     </span>
@@ -398,13 +394,13 @@ export default function Home() {
                       <span className="block text-sm font-semibold sm:text-base">
                         {name}
                       </span>
-                      <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground sm:text-sm">
                         {description}
                       </span>
                     </span>
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="mt-1 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300"
+                      className="size-4 shrink-0 text-muted-foreground group-hover:text-primary max-sm:absolute max-sm:top-4 max-sm:right-3 sm:mt-1 dark:group-hover:text-blue-300"
                     />
                   </a>
                 </li>

@@ -16,12 +16,12 @@ export function ToolCard({ tool }: ToolCardProps) {
     <Link
       href={tool.href}
       prefetch={false}
-      className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+      className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:p-5"
     >
       <div>
         {/* Top row: Icon and Category label */}
-        <div className="flex items-center justify-between">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-blue text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+        <div className="flex items-center justify-between gap-1">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-blue text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
             <Icon className="h-5 w-5" />
           </div>
 

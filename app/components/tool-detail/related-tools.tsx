@@ -58,7 +58,7 @@ export function RelatedTools({
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {finalTools.map((tool) => {
           const Icon = tool.icon;
           return (
@@ -66,7 +66,7 @@ export function RelatedTools({
               key={tool.id}
               href={tool.href}
               prefetch={false}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-5"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -83,7 +83,7 @@ export function RelatedTools({
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center gap-1.5 pt-2">
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-2">
                 <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                   {tool.category}
                 </span>

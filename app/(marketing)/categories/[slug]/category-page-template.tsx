@@ -53,12 +53,12 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
     id,
     searchText: `${name} ${description}`.toLowerCase(),
     card: (
-      <Link href={href} prefetch={false} className={`${card} group flex h-full flex-col p-4 hover:shadow-sm sm:p-5`}>
-        <div className="flex min-w-0 items-start gap-3">
-          <span className={iconTile}><Icon aria-hidden="true" className="size-5" /></span>
+      <Link href={href} prefetch={false} className={`${card} group flex h-full flex-col p-3 hover:shadow-sm sm:p-5`}>
+        <div className="flex min-w-0 flex-col items-start gap-2.5 sm:flex-row sm:gap-3">
+          <span className={`${iconTile} max-sm:size-9`}><Icon aria-hidden="true" className="size-5" /></span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold tracking-tight sm:text-lg">{name}</h3>
-            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
+            <h3 className="text-sm font-semibold tracking-tight sm:text-lg">{name}</h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
           </div>
         </div>
         <span className={`${action} mt-auto pt-3.5`}>Use tool <ArrowUpRight aria-hidden="true" className="size-4" /></span>
@@ -187,20 +187,20 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
 
         <section aria-labelledby="category-explore" className="border-t pt-7 sm:pt-9">
           <h2 id="category-explore" className={title}>Explore other categories</h2>
-          <ul role="list" className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          <ul role="list" className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {toolCategories.filter(({ id }) => id !== category.id).map(({ id, name, href }) => {
               const otherTheme = categoryThemes[id];
               const Icon = otherTheme.icon;
               const count = tools.filter(({ category }) => category === id).length;
               return (
                 <li key={id} className={themed} style={themeStyle(otherTheme)}>
-                  <Link href={href} className={`${card} flex h-full flex-col p-4`}>
+                  <Link href={href} className={`${card} flex h-full flex-col p-3 sm:p-4`}>
                     <div className="flex items-center justify-between gap-3">
                       <span className={iconTile}><Icon aria-hidden="true" className="size-5" /></span>
                       <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     </div>
-                    <h3 className="mt-3 font-semibold">{name}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{categoryContent[id].description}</p>
+                    <h3 className="mt-3 text-sm font-semibold sm:text-base">{name}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{categoryContent[id].description}</p>
                     <span className="mt-auto pt-3 text-xs font-semibold text-[color:var(--category-ink)]">{count} tools</span>
                   </Link>
                 </li>

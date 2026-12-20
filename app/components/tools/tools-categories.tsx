@@ -16,8 +16,8 @@ export function ToolsCategories({
   categoryCounts,
 }: ToolsCategoriesProps) {
   return (
-    <div className="w-full">
-      <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="w-full max-sm:overflow-x-auto">
+      <div className="flex items-center gap-2 max-sm:w-max max-sm:p-1 sm:flex-wrap sm:justify-center">
         {categories.map((category) => {
           const isSelected = selectedCategory === category.id;
           const count = categoryCounts[category.id] ?? 0;
@@ -29,7 +29,7 @@ export function ToolsCategories({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectCategory(category.id)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:px-4 ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:px-4 ${
                 isSelected
                   ? "bg-foreground text-background shadow-sm"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"

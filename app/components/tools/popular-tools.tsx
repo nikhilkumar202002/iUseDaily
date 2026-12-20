@@ -26,7 +26,7 @@ export function PopularTools() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {featuredTools.map((tool) => {
           const Icon = tool.icon;
           return (
@@ -34,12 +34,12 @@ export function PopularTools() {
               key={tool.id}
               href={tool.href}
               prefetch={false}
-              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:p-6"
             >
               <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-blue text-primary transition-all duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon className="h-6 w-6" />
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-blue text-primary transition-all duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">
+                    <Icon className="size-5 sm:size-6" />
                   </div>
 
                   <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary-text">

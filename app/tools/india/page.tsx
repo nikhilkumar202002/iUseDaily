@@ -47,18 +47,18 @@ export default function IndiaToolsPage() {
         Work out GST in Indian rupees, estimate monthly loan payments, and convert between India Standard Time and time zones around the world.
       </p>
 
-      <ul aria-label="Tools for India" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul aria-label="Tools for India" className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {regionalTools.map(({ href, name, icon: Icon, localDescription }) => (
           <li key={href}>
-            <Link href={href} className="group flex h-full flex-col rounded-2xl border bg-card p-5 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link href={href} className="group flex h-full flex-col rounded-2xl border bg-card p-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:p-5">
               <span className="flex items-center justify-between gap-4">
                 <span className="grid size-10 place-items-center rounded-lg bg-surface-blue text-primary dark:text-blue-300">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-base font-semibold">{name}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{localDescription}</p>
+              <h2 className="mt-4 text-sm font-semibold sm:text-base">{name}</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">{localDescription}</p>
             </Link>
           </li>
         ))}

@@ -57,7 +57,7 @@ export function CategoryDirectory({ categoryName, entries }: { categoryName: str
           </button>}
         </div>
       </div>
-      <ul role="list" hidden={matches.length === 0} className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 [&[hidden]]:hidden">
+      <ul role="list" hidden={matches.length === 0} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 [&[hidden]]:hidden">
         {entries.map(({ id, card }) => <li key={id} hidden={!visible.has(id)}>{card}</li>)}
       </ul>
       {matches.length === 0 && (
