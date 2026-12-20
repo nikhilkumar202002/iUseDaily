@@ -5,7 +5,7 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight,
   CircleCheck, Download, Laptop, ListChecks, MousePointer2, ShieldCheck,
 } from "lucide-react";
-import { FaqList } from "@/app/components/layout/faq-list";
+import { FaqSection } from "@/app/components/layout/faq-section";
 import { PublicLink } from "@/app/components/layout/public-link";
 import { sectionWidth } from "@/app/components/home/launch-content";
 import { categoryContent, categoryThemes } from "./category-content";
@@ -181,10 +181,7 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
           </section>
         )}
 
-        <section aria-labelledby="category-faq" className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] lg:gap-12">
-          <h2 id="category-faq" className={title}>Frequently asked questions</h2>
-          <FaqList entries={content.faqs.map(([question, answer]) => ({ question, answer }))} />
-        </section>
+        <FaqSection id="category-faq" entries={content.faqs.map(([question, answer]) => ({ question, answer }))} />
 
         <section aria-labelledby="category-explore" className="border-t pt-7 sm:pt-9">
           <h2 id="category-explore" className={title}>Explore other categories</h2>

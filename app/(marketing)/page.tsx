@@ -9,7 +9,6 @@ import {
   BriefcaseBusiness,
   Calculator,
   Check,
-  CircleHelp,
   CodeXml,
   GraduationCap,
   LayoutGrid,
@@ -22,7 +21,7 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-import { FaqList } from "@/app/components/layout/faq-list";
+import { FaqSection } from "@/app/components/layout/faq-section";
 import { PublicLink } from "@/app/components/layout/public-link";
 import { homeFaqs } from "@/app/config/faq";
 import { developerPath } from "@/app/config/developer-tools";
@@ -561,26 +560,11 @@ export default function Home() {
           </ul>
         </section>
 
-        <section aria-labelledby="faq-title">
-          <header className="mx-auto max-w-xl px-2 text-center">
-            <CircleHelp
-              className="mx-auto size-8 text-primary-text"
-              aria-hidden="true"
-            />
-            <h2
-              id="faq-title"
-              className="mt-4 scroll-mt-32 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
-            >
-              Frequently asked questions
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Find out how the free tools work, where your files are processed,
-              and what to do if a tool isn’t working.
-            </p>
-          </header>
-          <div className="mx-auto mt-5 max-w-3xl sm:mt-7">
-            <FaqList entries={homeFaqs} variant="plain" />
-          </div>
+        <FaqSection
+          id="faq-title"
+          entries={homeFaqs}
+          description="Find out how the free tools work, where your files are processed, and what to do if a tool isn’t working."
+        >
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:mt-6">
             <PublicLink
               href="/faq"
@@ -593,7 +577,7 @@ export default function Home() {
               Contact support
             </PublicLink>
           </div>
-        </section>
+        </FaqSection>
 
         <section
           aria-labelledby="upcoming-title"

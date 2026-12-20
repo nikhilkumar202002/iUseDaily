@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sectionWidth } from "@/app/components/home/launch-content";
-import { FaqList } from "@/app/components/layout/faq-list";
+import { FaqSection } from "@/app/components/layout/faq-section";
 import { guidePath, guides, readingTime } from "@/app/config/guides";
 import { site } from "@/app/config/site";
 import { tools } from "@/app/config/tools";
@@ -100,10 +100,7 @@ export default async function GuidePage({ params }: Props) {
             );
           })}
           {guide.faqs && (
-            <section aria-labelledby="guide-faqs" className="space-y-4">
-              <h2 id="guide-faqs" className="scroll-mt-24 text-2xl font-semibold tracking-tight">Frequently asked questions</h2>
-              <FaqList entries={guide.faqs.map(([question, answer]) => ({ question, answer }))} />
-            </section>
+            <FaqSection id="guide-faqs" entries={guide.faqs.map(([question, answer]) => ({ question, answer }))} />
           )}
           {guide.sources && <section>
             <h2 className="text-xl font-semibold">Sources</h2>
