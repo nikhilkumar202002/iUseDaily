@@ -4,9 +4,10 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { PublicLink as Link } from "./public-link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Menu, MoonStar, Search, Sun, X } from "lucide-react";
+import { Menu, MoonStar, Sun, X } from "lucide-react";
 import { publicNavigation } from "@/app/config/public-navigation";
 import { BrandLogo } from "./brand-logo";
+import { HeaderToolSearch } from "./header-tool-search";
 import { darkModeEnabled } from "@/app/config/release";
 
 const control =
@@ -89,7 +90,7 @@ export function Header() {
           {links(false)}
         </nav>
         <div className="flex shrink-0 items-center">
-          <Link href="/tools#tool-search" aria-label="Search tools" className={control}><Search className="size-4" aria-hidden="true" /></Link>
+          <HeaderToolSearch className={control} />
           <ThemeToggle />
           <button type="button" ref={menuButton} className={`${control} lg:hidden`} aria-controls="public-navigation"
             aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}
