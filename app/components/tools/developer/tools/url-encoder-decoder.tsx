@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { beginToolOperation } from "@/src/lib/analytics";
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { buildQuery, parseQuery, urlDecode, urlEncode, type QueryParam, type UrlMode } from "@/src/components/tools/processors/developer/encoding";
@@ -17,24 +19,29 @@ export default function UrlEncoderDecoder() {
   const [parseInput, setParseInput] = useState("");
   const [parseError, setParseError] = useState<string>();
 
-  const output = useMemo(() => {
+  const outputObservation = useMemo(() => measureToolResult(() => {
     if (!input) return { text: "" };
     try {
       return { text: direction === "encode" ? urlEncode(input, mode) : urlDecode(input, mode, plus) };
     } catch (error) {
       return { text: "", error: (error as Error).message };
     }
-  }, [input, direction, mode, plus]);
+  }), [input, direction, mode, plus]);
+  const output = outputObservation.value;
+  useToolResult(direction, outputObservation, tab === "text" && input ? (!output.error ? "complete" : "invalid_input") : false);
   const built = buildQuery(base, params, hash);
 
   function importUrl() {
+    const tracking = beginToolOperation("decode");
     try {
       const parsed = parseQuery(parseInput);
       setBase(parsed.base);
       setParams(parsed.params.length ? parsed.params : [{ key: "", value: "" }]);
       setHash(parsed.hash);
       setParseError(undefined);
+      tracking.complete();
     } catch (error) {
+      tracking.error("invalid_input");
       setParseError((error as Error).message);
     }
   }

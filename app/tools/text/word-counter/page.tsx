@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useMemo,
@@ -259,10 +261,12 @@ export default function WordCounterPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Live analysis — recomputed on every change via useMemo
-  const analysis: TextAnalysis = useMemo(
-    () => analyzeText(text, { topN, ignoreStopWords }),
+  const analysisObservation = useMemo(
+    () => measureToolResult(() => analyzeText(text, { topN, ignoreStopWords })),
     [text, topN, ignoreStopWords]
   );
+  const analysis: TextAnalysis = analysisObservation.value;
+  useToolResult("analyze", analysisObservation, text.length > 0 ? "complete" : false);
 
   const { stats, longestWord, averageWordLength, averageWordsPerSentence, topWords } =
     analysis;
@@ -300,7 +304,7 @@ export default function WordCounterPage() {
   const handleCopyText = useCallback(async () => {
     if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedText(true);
       setTimeout(() => setCopiedText(false), 2000);
     } catch {

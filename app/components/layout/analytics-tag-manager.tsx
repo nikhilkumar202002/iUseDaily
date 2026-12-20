@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { syncToolAnalytics, trackToolDownload, type AnalyticsTool } from "@/src/lib/analytics";
 import { hasAnalyticsConsent, readConsent, useConsentChoice } from "./analytics-consent";
 import { CookieConsent } from "./cookie-consent";
 import { useGoogleConsentMode, type GoogleConsentMode } from "./google-privacy-messaging";
@@ -47,11 +48,12 @@ function analyticsAllowed(mode: GoogleConsentMode, choice: ReturnType<typeof rea
   return mode === "granted" || (mode === "local" && hasAnalyticsConsent(choice));
 }
 
-export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths, origin }: {
+export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths, toolsByPath, origin }: {
   gtmId: string;
   measurementId: string;
   enabled: boolean;
   publicPaths: readonly string[];
+  toolsByPath: Record<string, AnalyticsTool>;
   origin: string;
 }) {
   const choice = useConsentChoice();
@@ -62,11 +64,11 @@ export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths
   useEffect(() => {
     const optOutKey = `ga-disable-${measurementId}` as const;
 
-    function sync(pathname: string | null, mode: GoogleConsentMode, consent: ReturnType<typeof readConsent>) {
+    function syncPageView(pathname: string | null, mode: GoogleConsentMode, consent: ReturnType<typeof readConsent>) {
       const allowed = analyticsAllowed(mode, consent);
       const path = canonicalPath(pathname);
       const isPublic = pathname !== null && publicPaths.includes(path);
-      const canMeasure = enabled && allowed && isPublic;
+      const canMeasure = enabled && allowed && isPublic && window.location.origin === origin;
       window[optOutKey] = !canMeasure;
 
       // Pause activity while the CMP is open or resolving, without interrupting its dialog.
@@ -93,6 +95,24 @@ export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths
       lastPageLocation.current = pageLocation;
     }
 
+    function sync(pathname: string | null, mode: GoogleConsentMode, consent: ReturnType<typeof readConsent>) {
+      syncPageView(pathname, mode, consent);
+      const path = canonicalPath(pathname);
+      if (pathname === null || !publicPaths.includes(path)) {
+        syncToolAnalytics();
+        return;
+      }
+      syncToolAnalytics({
+        path,
+        location: new URL(path, origin).href,
+        tool: Object.hasOwn(toolsByPath, path) ? toolsByPath[path] : undefined,
+        canSend: () => enabled
+          && window.location.origin === origin && window[optOutKey] === false
+          && Boolean(document.getElementById(scriptId))
+          && analyticsAllowed(window.iusedailyGoogleConsentMode ?? "unavailable", readConsent()),
+      });
+    }
+
     function pauseCachedDocument(event: PageTransitionEvent) {
       if (event.persisted) window[optOutKey] = true;
     }
@@ -106,11 +126,13 @@ export function AnalyticsTagManager({ gtmId, measurementId, enabled, publicPaths
     sync(pathname, googleMode, choice);
     window.addEventListener("pagehide", pauseCachedDocument);
     window.addEventListener("pageshow", restoreCachedDocument);
+    document.addEventListener("click", trackToolDownload);
     return () => {
       window.removeEventListener("pagehide", pauseCachedDocument);
       window.removeEventListener("pageshow", restoreCachedDocument);
+      document.removeEventListener("click", trackToolDownload);
     };
-  }, [choice, enabled, googleMode, gtmId, measurementId, origin, pathname, publicPaths]);
+  }, [choice, enabled, googleMode, gtmId, measurementId, origin, pathname, publicPaths, toolsByPath]);
 
   return pathname && publicPaths.includes(canonicalPath(pathname))
     ? <CookieConsent enabled={enabled} googleMode={googleMode} />

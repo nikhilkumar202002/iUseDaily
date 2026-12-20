@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { sampleJson, searchJson, stringifyJson } from "@/src/components/tools/processors/developer/json";
 import { JsonTree, JsonWarnings, useParsedJson } from "../json-view";
@@ -19,11 +20,13 @@ export default function JsonFormatter() {
   const parsed = useParsedJson(input);
   const { result } = parsed;
 
-  const output = useMemo(() => {
+  const outputObservation = useMemo(() => measureToolResult(() => {
     if (!result) return "";
     const size = indent === "min" ? 0 : indent === "tab" ? "\t" : Number(indent);
     return stringifyJson(result.root, { indent: size, sortKeys }) + (indent === "min" ? "" : "\n");
-  }, [result, indent, sortKeys]);
+  }), [result, indent, sortKeys]);
+  const output = outputObservation.value;
+  useToolResult("format", outputObservation, output ? "complete" : parsed.error ? "invalid_input" : false);
   const hits = useMemo(() => (result && query.trim() ? searchJson(result.root, query.trim(), 200) : []), [result, query]);
 
   return (
@@ -33,7 +36,7 @@ export default function JsonFormatter() {
           title="JSON input"
           actions={<>
             <ImportButton accept=".json,application/json,text/plain" onLoad={(text) => { setImportError(undefined); setInput(text); }} onError={setImportError} />
-            <SampleButton onClick={() => setInput(sampleJson)} />
+            <SampleButton label="Load sample JSON" onClick={() => { setImportError(undefined); setQuery(""); setInput(sampleJson); }} />
             <ResetButton onClick={() => setInput("")} />
           </>}
           status={input ? `${input.length.toLocaleString("en-US")} characters` : "Paste JSON, import a file or load the sample."}

@@ -8,6 +8,7 @@ import { ToolsHeader } from "@/app/components/tools/tools-header";
 import { ToolsCategories } from "@/app/components/tools/tools-categories";
 import { PopularTools } from "@/app/components/tools/popular-tools";
 import { ToolsGrid } from "@/app/components/tools/tools-grid";
+import { useToolSearch } from "@/src/lib/use-tool-analytics";
 
 const categoryCounts = Object.fromEntries(categories.map(({ id }) => [
   id, id === "all" ? tools.length : tools.filter(({ category }) => category === id).length,
@@ -32,6 +33,7 @@ function ToolsDirectoryContent({ urlQuery, selectedCategory }: { urlQuery: strin
   }
 
   const filteredTools = findTools(searchQuery, selectedCategory);
+  useToolSearch(searchQuery.trim(), filteredTools.length);
   const selectedCategoryName = categories.find(({ id }) => id === selectedCategory)!.name;
   const isDefaultView = !searchQuery.trim() && selectedCategory === "all";
 

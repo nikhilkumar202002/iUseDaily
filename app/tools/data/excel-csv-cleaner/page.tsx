@@ -1,8 +1,11 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { ToolPageLayout } from "@/app/components/tool-detail";
+import { sampleInventoryCsv } from "@/app/config/business-samples";
 import { DataTable } from "@/app/components/tools/business/data-table";
 import { LocalPresets } from "@/app/components/tools/business/local-presets";
 import { TableImporter, type ImportedTable } from "@/app/components/tools/business/table-importer";
@@ -62,6 +65,7 @@ function Validation({ data, ruleset, failures: current, onRules, onResults }: { 
     const controller = new AbortController();
     job.current = controller;
     setBusy(true); setMessage("");
+    const tracking = beginToolOperation("validate");
     try {
       const failures: Failure[] = [];
       for (const item of ruleset) {
@@ -71,8 +75,14 @@ function Validation({ data, ruleset, failures: current, onRules, onResults }: { 
       }
       if (controller.signal.aborted) return;
       onResults(failures);
+      tracking.complete();
       setMessage(`${failures.length} rule failures across ${new Set(failures.map(({ id, column }) => `${id}:${column}`)).size} cells.`);
-    } catch (error) { if (!controller.signal.aborted) setMessage((error as Error).message); }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        tracking.error();
+        setMessage((error as Error).message);
+      }
+    }
     finally { if (!controller.signal.aborted) setBusy(false); }
   }
   const range = rule.kind === "Number range" || rule.kind === "Text length";
@@ -241,11 +251,18 @@ export default function CleanerPage() {
     const job = new AbortController();
     pendingWork.current = job;
     setWorkBusy(true); setNotice("");
+    const tracking = beginToolOperation("clean");
     try {
       const result = await transformTable(base, queue, job.signal);
-      if (!job.signal.aborted) complete(result);
+      if (!job.signal.aborted) {
+        complete(result);
+        tracking.complete();
+      }
     } catch (error) {
-      if (!job.signal.aborted) { setPreview(undefined); setNotice((error as Error).message); }
+      if (!job.signal.aborted) {
+        tracking.error();
+        setPreview(undefined); setNotice((error as Error).message);
+      }
     } finally {
       if (pendingWork.current === job) cancelWork();
     }
@@ -261,6 +278,7 @@ export default function CleanerPage() {
   async function prepare() {
     if (!data || busy) return;
     output.clear(); setBusy(true); setNotice("");
+    const tracking = beginToolOperation("export", analyticsFileFormat(format === "report" ? "json" : format));
     try {
       const rows = scope === "filtered" ? filtered : scope === "selection" ? data.rows.filter(({ id }) => selectedRows.has(id)) : data.rows;
       const matrix = [data.headers, ...rows.map(({ cells }) => cells)];
@@ -272,15 +290,21 @@ export default function CleanerPage() {
       }, null, 2)], { type: "application/json" });
       else blob = new Blob([encodeDelimited(matrix, format === "tsv" ? "\t" : delimiters[delimiter])], { type: "text/plain;charset=utf-8" });
       output.ready(blob, safeFilename(filename + (format === "report" ? "-report" : ""), format === "report" ? "json" : format));
-    } catch (error) { setNotice((error as Error).message); }
+      tracking.complete();
+    } catch (error) {
+      tracking.error();
+      setNotice((error as Error).message);
+    }
     finally { setBusy(false); }
   }
 
   return <ToolPageLayout tool={metadata} workspaceContent={<div className="grid min-w-0 gap-5">
     <section className={cardClass} aria-label="Open worksheet">
-      <TableImporter label="Choose spreadsheet" onImport={load} />
+      <TableImporter label="Choose spreadsheet" onImport={(source) => { load(source); setTab("table"); }}
+        sample={!input ? { label: "Load sample inventory CSV", name: "sample-inventory.csv", csv: sampleInventoryCsv } : undefined} />
       {input && <>
         <p className={hintClass}>{input.name} · {Math.ceil(input.bytes / 1024).toLocaleString("en-US")} KiB</p>
+        {input.name === "sample-inventory.csv" && <p className={hintClass}>Practice with SKU 00123, which appears twice with different prices. In Clean and transform, preview Remove duplicate rows using the SKU column and keep the first row. The result has two products.</p>}
         <SheetOptions input={input} {...selection} onChange={(sheet, header) => load(input, sheet, header)} />
       </>}
     </section>

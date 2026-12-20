@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation, copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useRef,
@@ -252,7 +253,7 @@ function Base64Card({
   const copy = useCallback(
     async (content: string, key: CopiedKey) => {
       try {
-        await navigator.clipboard.writeText(content);
+        await copyToolText(content);
         setCopiedKey(key);
         setTimeout(() => setCopiedKey(null), 2000);
       } catch {
@@ -628,6 +629,7 @@ export default function ImageBase64Page() {
     });
     setConvStates(initialStates);
 
+    const tracking = beginToolOperation("encode");
     try {
       const result = await convertImageBatch(
         validFiles.map((f) => ({ id: f.id, file: f.file })),
@@ -658,8 +660,12 @@ export default function ImageBase64Page() {
       setConvStates(nextStates);
       setBatchResult(result);
       setStatus("success");
+      const hasFailures = result.items.some(({ base64, svgError }) => svgError || base64 === "");
+      if (!hasFailures) tracking.complete();
+      else tracking.error(result.items.some(({ base64, svgError }) => base64 && !svgError) ? "partial_failure" : "processing_failed");
       setProgress(100);
     } catch (err) {
+      tracking.error();
       setStatus("error");
       setErrorMessage(
         err instanceof Error ? err.message : "Conversion failed unexpectedly."
@@ -675,7 +681,7 @@ export default function ImageBase64Page() {
       .map((it) => `/* ${it.name} */\n${it.base64}`)
       .join("\n\n");
     try {
-      await navigator.clipboard.writeText(lines);
+      await copyToolText(lines);
       setCopiedAll(true);
       setTimeout(() => setCopiedAll(false), 2000);
     } catch {

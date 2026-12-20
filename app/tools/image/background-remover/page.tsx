@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { Download, Eraser } from "lucide-react";
 import { ToolPageLayout } from "@/app/components/tool-detail";
@@ -194,8 +196,10 @@ export default function BackgroundRemoverPage() {
 
   function run(request: RemovalRequest) {
     if (operation.current) return;
+    const tracking = beginToolOperation(request.kind === "remove" ? "remove_background" : "render", "png");
     setError(undefined);
     if (typeof Worker !== "function" || typeof OffscreenCanvas !== "function" || typeof createImageBitmap !== "function" || typeof WebAssembly !== "object") {
+      tracking.error();
       setError({ message: "This browser does not support local AI background removal. Try a current version of Chrome, Firefox or Safari." });
       return;
     }
@@ -203,6 +207,7 @@ export default function BackgroundRemoverPage() {
     setStage({ kind: "starting" });
     if (request.kind === "remove") clearResult();
     function onError() {
+      tracking.error();
       stop();
       setError({ message: "Local processing stopped. Check your connection, close unused tabs or try a smaller image.", retry: request.kind });
     }
@@ -211,20 +216,24 @@ export default function BackgroundRemoverPage() {
       runBackgroundWorker(activeWorker, request, (message) => {
         if (worker.current !== activeWorker || operation.current !== request.kind) return;
         if (message.kind === "error") {
+          tracking.error();
           stop();
           setError({ message: message.message, retry: request.kind });
         } else if (message.kind === "done") {
           operation.current = null;
           setStage(undefined);
           if (message.output.type !== "image/png") {
+            tracking.error();
             setError({ message: "The browser could not encode a PNG. Try again with a smaller image.", retry: request.kind });
             return;
           }
           if (request.kind === "remove" && message.preview) {
             setResult({ output: message.output, downloadUrl: makeUrl(message.output), previewUrl: makeUrl(message.preview) });
+            tracking.complete();
           } else if (request.kind === "flatten") {
             release(customized?.url);
             setCustomized({ url: makeUrl(message.output), size: message.output.size });
+            tracking.complete();
           }
         } else {
           setStage(message);

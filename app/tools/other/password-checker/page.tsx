@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -129,9 +130,11 @@ export default function PasswordCheckerPage() {
   const [showPassword, setShowPassword] = useState<boolean>(true);
 
   // Live assessment
-  const assessment = useMemo(() => {
+  const assessmentObservation = useMemo(() => measureToolResult(() => {
     return assessPasswordStrength(password);
-  }, [password]);
+  }), [password]);
+  const assessment = assessmentObservation.value;
+  useToolResult("analyze", assessmentObservation, Boolean(assessment) ? "complete" : false);
 
   // Handlers
   const handleClear = () => {

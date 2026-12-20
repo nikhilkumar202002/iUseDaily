@@ -7,6 +7,7 @@ import type { Guide } from "./guides";
  */
 const published = "2026-12-06";
 const workflowRevision = "2026-12-08";
+const sampleWorkflowRevision = "2026-12-14";
 
 export const expansionGuides: Guide[] = [
   {
@@ -16,7 +17,7 @@ export const expansionGuides: Guide[] = [
     category: "Image editing",
     description: "Set a 50 KB target for a JPG, PNG or WebP photo, check its actual size, and adjust dimensions or format when the first result is too large.",
     published,
-    updated: workflowRevision,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/image/compress", "/tools/image/resize", "/tools/image/crop", "/tools/image/convert"],
     sections: [
       {
@@ -38,6 +39,14 @@ export const expansionGuides: Guide[] = [
           "Turn on Target Max Size Limit and select the 50 KB preset (20 KB, 100 KB, 200 KB and 500 KB are also available).",
           "Compress, then read the badge on the result. “Within 50 KB target” means the file fits. “Above 50 KB target” means it did not, even at the lowest quality tried.",
           "Open the preview at 100% zoom and check faces, text and signatures before you download.",
+        ],
+      },
+      {
+        title: "Practice with the sample application cover",
+        body: ["Load the sample JPG in Image Compressor. Choose JPG, enable Target Max Size Limit and select 50 KB. Compare the original and resulting byte counts. At full size, read the reference DEMO-042 and the line of small print. If the result is over the limit, try smaller maximum dimensions and check the same details again."],
+        links: [
+          { title: "Open Image Compressor and load the sample JPG", href: "/tools/image/compress" },
+          { title: "Combine prepared images into one application PDF", href: "/guides/convert-multiple-images-to-pdf" },
         ],
       },
       {
@@ -78,8 +87,8 @@ export const expansionGuides: Guide[] = [
     category: "PDF workflows",
     description: "Combine JPG, PNG and WebP photos or scans into a single PDF in the right order, with a consistent page size and margins.",
     published,
-    updated: workflowRevision,
-    tools: ["/tools/pdf/from-image", "/tools/image/rotate", "/tools/image/crop", "/tools/pdf/compress", "/tools/pdf/merge"],
+    updated: sampleWorkflowRevision,
+    tools: ["/tools/pdf/from-image", "/tools/image/rotate", "/tools/image/crop", "/tools/image/compress", "/tools/pdf/compress", "/tools/pdf/merge"],
     sections: [
       {
         title: "Before you start",
@@ -100,6 +109,15 @@ export const expansionGuides: Guide[] = [
           "Choose the orientation (Auto per image, Portrait or Landscape), the margins and how each image fits: Fit to page, Fill page (crop) or Original size.",
           "Pick an image quality level, create the PDF and download it.",
           "Open the PDF and check the page count and order before you send it.",
+        ],
+      },
+      {
+        title: "Build a two-page sample application",
+        body: ["Load the sample JPG cover and PNG supporting page. Reverse the list, then sort by filename and check that the 01 cover moves back to the top. Convert with A4 and Fit to page. Open the downloaded PDF and verify the page labels, readable reference code and actual size against the destination's rules."],
+        links: [
+          { title: "Open Image to PDF and load both sample files", href: "/tools/pdf/from-image" },
+          { title: "Reduce source image size before rebuilding", href: "/guides/compress-image-to-50kb" },
+          { title: "Check whether PDF optimization helps", href: "/guides/compress-pdf-for-applications" },
         ],
       },
       {
@@ -188,7 +206,7 @@ export const expansionGuides: Guide[] = [
     category: "Developer workflows",
     description: "Pretty-print or minify JSON, find the exact line of a syntax error, and avoid silent problems such as duplicate keys and rounded large numbers.",
     published,
-    updated: workflowRevision,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/developer/json-formatter", "/tools/developer/json-compare", "/tools/developer/json-to-typescript", "/tools/developer/json-yaml-converter"],
     sections: [
       {
@@ -196,12 +214,13 @@ export const expansionGuides: Guide[] = [
         body: [],
         ordered: true,
         list: [
-          "Open JSON Formatter and paste JSON, import a .json file (up to 5 MB) or load the sample.",
-          "Read the status line. Valid JSON is formatted immediately; invalid JSON shows the line and column of the first error, and the editor marks that position.",
+          "Open JSON Formatter and choose Load sample JSON, paste JSON or import a .json file up to 5 MB.",
+          "Read the status line. Valid JSON is formatted immediately. For practice, remove the comma before status and check the line and column of the reported syntax error.",
           "Choose 2 spaces, 4 spaces, tabs or Minify. Turn on Sort object keys if you want stable, comparable output.",
           "Switch to Tree view to explore nested objects, or search keys and values to find a field by name.",
           "Copy the result or download it as formatted.json or formatted.min.json.",
         ],
+        links: [{ title: "Load the fictional order and validate its syntax", href: "/tools/developer/json-formatter" }],
       },
       {
         title: "Find and fix invalid JSON",
@@ -246,6 +265,7 @@ export const expansionGuides: Guide[] = [
     category: "Developer workflows",
     description: "Read a JSON Web Token’s header and claims, check expiry and audience, and understand why decoding a token is not the same as verifying it.",
     published,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/developer/jwt-decoder", "/tools/developer/timestamp-converter", "/tools/developer/base64-converter", "/tools/developer/json-formatter"],
     sections: [
       {
@@ -260,12 +280,13 @@ export const expansionGuides: Guide[] = [
         body: [],
         ordered: true,
         list: [
-          "Open JWT Decoder and paste the token. A leading “Bearer ” prefix is removed automatically.",
+          "Open JWT Decoder and choose Load demo JWT or paste a sanitized test token. A leading Bearer prefix is removed automatically.",
           "Read the header: alg should be the algorithm your server expects, such as RS256 or HS256.",
           "Read the claims. iat, nbf and exp are shown as dates, and the status tells you whether the token is expired or not yet valid.",
           "Check iss (who issued the token), aud (who it is for) and sub (whom it describes) against what your API expects.",
           "Review the warnings, for example alg “none”, or exp values that look like milliseconds instead of seconds.",
         ],
+        links: [{ title: "Inspect the fictional JWT in the decoder", href: "/tools/developer/jwt-decoder" }],
       },
       {
         title: "Decoding is not verification",
@@ -348,6 +369,7 @@ export const expansionGuides: Guide[] = [
     category: "Business and data",
     description: "Find and remove duplicate rows from an Excel or CSV file using whole rows or key columns, preview the result and keep identifiers such as 00123 intact.",
     published,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/data/excel-csv-cleaner", "/tools/text/remove-duplicates", "/tools/developer/json-csv-converter"],
     sections: [
       {
@@ -367,6 +389,14 @@ export const expansionGuides: Guide[] = [
           "Choose duplicate removal and compare entire rows or select key columns such as Email.",
           "Choose which occurrence to keep and review the preview of rows that would be removed.",
           "Apply the change and export all rows, filtered rows or a selection, together with a separate cleaning report if you need an audit trail.",
+        ],
+      },
+      {
+        title: "Practice with a product inventory",
+        body: ["Load the sample inventory CSV. The two rows for SKU 00123 have different prices, so whole-row matching retains both. Select SKU as the duplicate key, keep the first occurrence and confirm the preview removes the $5.00 record. Export the two remaining rows as XLSX to retain leading zeros as text."],
+        links: [
+          { title: "Load the sample inventory in Excel & CSV Cleaner", href: "/tools/data/excel-csv-cleaner" },
+          { title: "Use cleaned SKUs to make barcode labels", href: "/guides/generate-bulk-barcodes-from-excel" },
         ],
       },
       {
@@ -403,6 +433,7 @@ export const expansionGuides: Guide[] = [
     category: "Business and data",
     description: "Prepare a clear quotation PDF with line items, discounts, taxes and a validity date, then reuse your company details for the next one.",
     published,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/business/document-generator", "/tools/calculators/gst", "/tools/calculators/discount"],
     sections: [
       {
@@ -428,6 +459,14 @@ export const expansionGuides: Guide[] = [
           "Add payment terms, delivery terms and notes.",
           "Choose the Minimal, Modern or Corporate template, a brand colour and A4, A5 or US Letter paper.",
           "Review every page of the preview, then download the PDF or print it.",
+        ],
+      },
+      {
+        title: "Try a sample quotation and invoice",
+        body: ["Load the sample quotation to see a fictional customer, validity date and two inventory items. Review the $11.25 subtotal, then download the practice PDF. After accepting a real quotation, issue a separate invoice with its own number and due date. Keep a copy of the accepted quotation."],
+        links: [
+          { title: "Load the sample quotation in Document Generator", href: "/tools/business/document-generator" },
+          { title: "Clean line-item data before importing it", href: "/guides/remove-duplicate-rows-excel" },
         ],
       },
       {
@@ -459,7 +498,7 @@ export const expansionGuides: Guide[] = [
     category: "Business and data",
     description: "Turn a spreadsheet of SKUs or product codes into printable barcode labels: map columns, validate rows, choose a sheet layout and print a test page.",
     published,
-    updated: workflowRevision,
+    updated: sampleWorkflowRevision,
     tools: ["/tools/business/barcode-label-studio", "/tools/data/excel-csv-cleaner", "/tools/other/qr-generator"],
     sections: [
       {
@@ -485,6 +524,14 @@ export const expansionGuides: Guide[] = [
       {
         title: "Check printable barcode labels before a bulk run",
         body: ["Compare the printed label with its preview. If a test scan fails, verify the encoded value, paper dimensions, print scaling, contrast and clear space around the bars before printing the rest."],
+      },
+      {
+        title: "Print a proof using two sample products",
+        body: ["Open Bulk from spreadsheet and load the sample label spreadsheet. Confirm the SKU and Barcode value columns map correctly. Generate the batch and check that 00123 has two copies and 00456 has one. Export the PDF sheet and print at Actual size with the intended printer and paper."],
+        links: [
+          { title: "Load the sample label spreadsheet", href: "/tools/business/barcode-label-studio" },
+          { title: "Review duplicate SKUs before importing", href: "/guides/remove-duplicate-rows-excel" },
+        ],
       },
       {
         title: "Common mistakes",
@@ -602,8 +649,8 @@ export const developerGuide: Guide = {
   category: "Developer workflows",
   description: "Browser-based tools for everyday development: format and compare JSON, decode JWTs, test regex, convert timestamps and build cURL commands.",
   published: "2026-12-05",
-  updated: published,
-  tools: ["/tools/developer/json-formatter", "/tools/developer/api-response-compare", "/tools/developer/jwt-decoder", "/tools/developer/regex-tester", "/tools/developer/timestamp-converter", "/tools/developer/curl-builder", "/tools/developer/code-diff-checker", "/tools/developer/mock-data-generator"],
+  updated: sampleWorkflowRevision,
+  tools: ["/tools/developer/json-formatter", "/tools/developer/api-response-compare", "/tools/developer/jwt-decoder", "/tools/developer/css-formatter", "/tools/developer/regex-tester", "/tools/developer/timestamp-converter", "/tools/developer/curl-builder", "/tools/developer/code-diff-checker", "/tools/developer/mock-data-generator"],
   sections: [
     {
       title: "Why browser-based tools",
@@ -621,6 +668,14 @@ export const developerGuide: Guide = {
         "JSON to TypeScript: generate interfaces from a sample response.",
         "cURL Command Builder: build a correctly quoted command for Bash or PowerShell. It never sends the request.",
         "HTTP Status Codes: look up what a status means and what usually causes it.",
+      ],
+    },
+    {
+      title: "Review a stylesheet before committing it",
+      body: ["Load the sample CSS and format it for review. Use the reported position to fix parser errors. If you need compact output, switch to Minify after validation and inspect the result. Compare the formatted stylesheet with the original and check the rendered layout in a browser."],
+      links: [
+        { title: "Format and minify the sample stylesheet", href: "/tools/developer/css-formatter" },
+        { title: "Compare original and formatted CSS", href: "/tools/developer/code-diff-checker" },
       ],
     },
     {

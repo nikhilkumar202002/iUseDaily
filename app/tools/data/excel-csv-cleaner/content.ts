@@ -6,7 +6,7 @@ export const metadata: ToolMetadata = {
   categoryHref: "/categories/data", badge: "", features: [],
   instructions: [
     { step: 1, title: "Open a spreadsheet", description: "Drop an XLSX, CSV or TSV file or paste tabular data. Select the worksheet and header row." },
-    { step: 2, title: "Review and clean records", description: "Profile the worksheet, preview cleaning operations, run validation rules or compare against a second dataset." },
+    { step: 2, title: "Preview duplicate removal", description: "In Clean and transform, compare entire rows or use a key such as SKU. Choose which occurrence to keep and review the preview before applying." },
     { step: 3, title: "Export the cleaned rows", description: "Save all rows, filtered rows or a selection and export a separate cleaning report." },
   ],
   privacyNote: "Spreadsheet values and exports stay on this device. Presets are optional and save configuration only.",

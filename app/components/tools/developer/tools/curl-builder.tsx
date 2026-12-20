@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useId, useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { buildCurl, validateRequest, type CurlRequest, type KeyValue, type Shell } from "@/src/components/tools/processors/developer/curl";
@@ -51,7 +52,9 @@ export default function CurlBuilder() {
   const [showSecrets, setShowSecrets] = useState(false);
   const set = <K extends keyof CurlRequest>(key: K, value: CurlRequest[K]) => setRequest((current) => ({ ...current, [key]: value }));
   const problems = useMemo(() => (request.url ? validateRequest(request) : []), [request]);
-  const command = useMemo(() => (request.url && !problems.length ? buildCurl(request, shell) : ""), [request, shell, problems]);
+  const commandObservation = useMemo(() => measureToolResult(() => (request.url && !problems.length ? buildCurl(request, shell) : "")), [request, shell, problems]);
+  const command = commandObservation.value;
+  useToolResult("generate", commandObservation, command ? "complete" : problems.length ? "invalid_input" : false);
   const hasSecret = request.auth.kind !== "none" || request.headers.some(({ key }) => /authorization|api[-_]?key|token|cookie|secret/i.test(key));
 
   return (

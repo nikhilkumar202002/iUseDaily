@@ -36,7 +36,7 @@ function inspectPage(html) {
   const page = {
     title: "", description: "", canonicals: [], headings: [], missingAlt: [],
     images: 0, links: new Map(), anchors: new Set(), noindex: false,
-    socialUrls: [], jsonLd: [], outbound: new Set(), inbound: new Set(),
+    socialUrls: [], jsonLd: [], adsenseAccounts: [], adsenseScripts: [], outbound: new Set(), inbound: new Set(),
   };
   function visit(node, inHead = false) {
     inHead ||= node.tagName === "head";
@@ -46,6 +46,7 @@ function inspectPage(html) {
       if (inHead && node.tagName === "meta") {
         const name = attrs.name?.toLowerCase();
         if (name === "description") page.description ||= cleanText(attrs.content);
+        if (name === "google-adsense-account") page.adsenseAccounts.push(attrs.content ?? "");
         if (attrs.property === "og:url") page.socialUrls.push(attrs.content ?? "");
         if (["robots", "googlebot", "bingbot"].includes(name) && /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(attrs.content ?? "")) {
           page.noindex = true;
@@ -62,6 +63,12 @@ function inspectPage(html) {
         }
       }
       if (node.tagName === "script" && attrs.type?.toLowerCase() === "application/ld+json") page.jsonLd.push(nodeText(node));
+      if (node.tagName === "script" && attrs.src) {
+        const url = URL.parse(attrs.src, origin);
+        if (url?.hostname === "pagead2.googlesyndication.com" && url.pathname === "/pagead/js/adsbygoogle.js") {
+          page.adsenseScripts.push(url.href);
+        }
+      }
       if (["a", "area"].includes(node.tagName) && Object.hasOwn(attrs, "href")) {
         const follow = !attrs.rel?.toLowerCase().split(/\s+/).includes("nofollow");
         page.links.set(attrs.href, follow || page.links.get(attrs.href));
@@ -228,6 +235,34 @@ async function checkRobots() {
   if (sitemaps.some((url) => URL.parse(url)?.origin !== origin)) errors.push("robots.txt references a nonproduction sitemap");
 }
 
+async function checkAdSense(pages) {
+  const id = site.adsensePublisherId;
+  const expectedScript = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${id}`;
+  for (const [route, { adsenseAccounts, adsenseScripts }] of pages) {
+    if (route === "/") {
+      if (adsenseAccounts.length !== 1 || adsenseAccounts[0] !== id) {
+        errors.push("/: expected one matching AdSense account meta tag in the document head");
+      }
+      if (adsenseScripts.length !== 1 || adsenseScripts[0] !== expectedScript) {
+        errors.push("/: expected one AdSense script for the configured publisher");
+      }
+    } else if (adsenseAccounts.length || adsenseScripts.length) {
+      errors.push(`${route}: homepage-only AdSense verification leaked into another page`);
+    }
+  }
+
+  try {
+    const ads = await readFile(join(output, "ads.txt"), "utf8");
+    const expectedRecord = `google.com, ${id.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0`;
+    const records = ads.split(/\r?\n/).map((line) => line.split("#", 1)[0].trim()).filter(Boolean);
+    if (records.filter((record) => record === expectedRecord).length !== 1) {
+      errors.push("ads.txt: expected one matching Google DIRECT seller record");
+    }
+  } catch (error) {
+    errors.push(`Cannot read ads.txt: ${error.message}`);
+  }
+}
+
 async function audit() {
   const exported = await readdir(output, { recursive: true, withFileTypes: true });
   const files = new Set(exported.filter((entry) => entry.isFile())
@@ -240,7 +275,13 @@ async function audit() {
     const route = pagePath(file);
     pageFiles.set(route, file);
     const html = await readFile(join(output, file), "utf8");
-    if (generatedErrors.has(file) || /^google-site-verification:\s+google[0-9a-f]+\.html\s*$/i.test(html.trim())) {
+    if (generatedErrors.has(file)) {
+      const { adsenseAccounts, adsenseScripts } = inspectPage(html);
+      if (adsenseAccounts.length || adsenseScripts.length) errors.push(`${route}: error page contains AdSense verification`);
+      excluded += 1;
+      continue;
+    }
+    if (/^google-site-verification:\s+google[0-9a-f]+\.html\s*$/i.test(html.trim())) {
       excluded += 1;
       continue;
     }
@@ -276,6 +317,7 @@ async function audit() {
   const links = checkLinks(pages, pageFiles, files);
   const sitemapEntries = await checkSitemap(pages);
   await checkRobots();
+  await checkAdSense(pages);
   const orphans = checkDiscovery(pages);
   for (const path of previewPaths) {
     if (pages.get(path)?.noindex) notices.push(`${path}: preview intentionally excluded from indexing`);

@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Percent,
@@ -215,7 +217,7 @@ export default function PercentageCalculatorPage() {
   // ---------------------------------------------------------------------------
   // Active Calculation Result
   // ---------------------------------------------------------------------------
-  const result: CalculationResult = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     switch (mode) {
       case "percentage-of": {
         const pct = parseFloat(m1Percentage);
@@ -248,7 +250,7 @@ export default function PercentageCalculatorPage() {
         });
       }
     }
-  }, [
+  }), [
     mode,
     precision,
     m1Percentage,
@@ -263,6 +265,8 @@ export default function PercentageCalculatorPage() {
     m5Percentage,
     m5ChangeType,
   ]);
+  const result: CalculationResult = resultObservation.value;
+  useToolResult("calculate", resultObservation, result.isValid ? "complete" : "invalid_input");
 
   // ---------------------------------------------------------------------------
   // Action Handlers
@@ -343,7 +347,7 @@ export default function PercentageCalculatorPage() {
   const copyResultToClipboard = useCallback(async () => {
     if (!result.isValid || !result.formattedResult) return;
     try {
-      await navigator.clipboard.writeText(result.formattedResult);
+      await copyToolText(result.formattedResult);
       setCopiedResult(true);
       setTimeout(() => setCopiedResult(false), 2000);
     } catch {
@@ -364,7 +368,7 @@ export default function PercentageCalculatorPage() {
         "",
         `Explanation: ${result.explanation}`,
       ].join("\n");
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedSteps(true);
       setTimeout(() => setCopiedSteps(false), 2000);
     } catch {

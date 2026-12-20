@@ -7,6 +7,7 @@ import { ga4MeasurementId, gtmId, measurementReady } from "./config/analytics";
 import { indexableRoutes, previewPaths } from "./config/public-routes";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { site } from "./config/site";
+import { tools } from "./config/tools";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
 };
 
 const publicAnalyticsPaths = [...indexableRoutes.map(({ path }) => path), ...previewPaths];
+const analyticsTools = Object.fromEntries(tools.map(({ id, name, category, href }) => [href, { id, name, category, href }]));
 
 export default function RootLayout({
   children,
@@ -47,7 +49,7 @@ export default function RootLayout({
         <AnalyticsBootstrap measurementId={ga4MeasurementId} />
         <ThemeProvider>{children}</ThemeProvider>
         <Suspense fallback={null}>
-          <AnalyticsTagManager gtmId={gtmId} measurementId={ga4MeasurementId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} origin={site.productionOrigin} />
+          <AnalyticsTagManager gtmId={gtmId} measurementId={ga4MeasurementId} enabled={measurementReady} publicPaths={publicAnalyticsPaths} toolsByPath={analyticsTools} origin={site.productionOrigin} />
         </Suspense>
       </body>
     </html>

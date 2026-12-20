@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { beginToolOperation } from "@/src/lib/analytics";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { regexExamples, regexLimits, sampleRegexText, supportedFlags, type RegexResult } from "@/src/components/tools/processors/developer/regex";
 import { runRegexInWorker } from "@/src/components/tools/processors/developer/workers";
 import { CheckField, CopyButton, EditorPanel, Notice, ResetButton, StatList, fieldClass, useDebounced } from "../ui";
@@ -18,15 +20,24 @@ export default function RegexTester() {
   const [replacement, setReplacement] = useState("$<day>/$<month>/$<year>");
   const [state, setState] = useState<{ result?: RegexResult; error?: string; running: boolean }>({ running: false });
   const job = useDebounced(useMemo(() => ({ pattern, flags, text, replacement: replaceOn ? replacement : undefined }), [pattern, flags, text, replaceOn, replacement]), 250);
+  const initialJob = useRef(job);
 
   useEffect(() => {
     if (!job.pattern) return;
     const controller = new AbortController();
+    const tracking = job === initialJob.current ? undefined : beginToolOperation("analyze");
     // Mark as running from the async callback so the effect body stays side-effect free.
     const started = setTimeout(() => setState((current) => ({ ...current, running: true })), 0);
     runRegexInWorker(job, controller.signal)
-      .then((result) => setState({ result, running: false }))
-      .catch((error: Error) => { if (!controller.signal.aborted) setState({ error: error.message, running: false }); });
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setState({ result, running: false });
+        tracking?.complete();
+      }).catch((error: Error) => {
+        if (controller.signal.aborted) return;
+        tracking?.error();
+        setState({ error: error.message, running: false });
+      });
     return () => { clearTimeout(started); controller.abort(); };
   }, [job]);
 

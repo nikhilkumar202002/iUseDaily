@@ -34,7 +34,7 @@ export const categoryContent = {
   PDF: {
     title: "Free Online PDF Tools",
     eyebrow: "Your digital PDF toolkit",
-    description: "Merge, split, compress, and convert PDF documents in your browser. Get assignments, applications, and office files ready to share.",
+    description: "Use browser-based PDF utilities to merge, split, compress, rotate and convert documents. Get assignments, applications and office files ready to share.",
     overviewTitle: "Manage PDFs from first page to final submission",
     overview: [
       "Combine separate files into one submission, pull out just the pages a recipient needs, or correct a sideways scan. Choose PDF to Image for a visual preview, Image to PDF to arrange and combine photos or scans, and PDF to Text when you need to reuse selectable text.",
@@ -70,7 +70,7 @@ export const categoryContent = {
   Image: {
     title: "Free Online Image Tools",
     eyebrow: "Your image editing toolkit",
-    description: "Resize, crop, compress and convert images, or remove a photo background to create a transparent PNG for a website, profile or listing.",
+    description: "Use photo editing tools to resize, crop, compress and convert images or remove backgrounds for websites, profiles and product listings.",
     overviewTitle: "Prepare images for the place they’ll be used",
     overview: [
       "Dimensions, file size, and format are separate decisions. Crop to frame the subject, resize to meet pixel requirements, then choose a format and quality setting. For front-end work, Image to Base64 can encode a small asset as text.",
@@ -107,7 +107,7 @@ export const categoryContent = {
   Text: {
     title: "Free Online Text Tools",
     eyebrow: "Your writing and editing toolkit",
-    description: "Count words and characters, compare revisions, clean up lists, and generate placeholder copy for writing, editing, and development.",
+    description: "Use text processing tools to count words and characters, compare revisions, change letter case, remove duplicate lines and generate placeholder copy.",
     overviewTitle: "Handle small text edits with confidence",
     overview: [
       "Use Word Counter for assignment limits, Character Counter for short fields, and Text Compare to see what changed between drafts. Case Converter adjusts capitalization, while Remove Duplicate Lines helps clean one-entry-per-line lists.",
@@ -143,7 +143,7 @@ export const categoryContent = {
   Calculators: {
     title: "Free Online Calculators",
     eyebrow: "Your everyday calculation toolkit",
-    description: "Work out percentages, discounts, date differences, GST, and estimated loan payments with practical calculators for everyday decisions.",
+    description: "Calculate percentages, discounts, age, BMI, date differences, GST and loan payments with free online calculators for everyday decisions.",
     overviewTitle: "Check the numbers behind an everyday decision",
     overview: [
       "Find a percentage for a score, compare the price after a discount, or check the days between two dates. Use GST Calculator with the applicable rate and Loan EMI Calculator to compare estimated repayments based on entered assumptions.",
@@ -177,9 +177,9 @@ export const categoryContent = {
     ],
   },
   Other: {
-    title: "Free Everyday Utilities",
+    title: "Everyday Online Tools",
     eyebrow: "Your everyday digital toolkit",
-    description: "Make a QR code, generate a unique password, check a sample password, or find the right meeting time across time zones.",
+    description: "Use free everyday utilities to make a QR code, generate a strong password, check a sample password or find a meeting time across time zones.",
     overviewTitle: "Get everyday digital tasks done in a few steps",
     overview: [
       "Create a QR code for a public link, generate a password that meets an account’s length and character rules, or convert a meeting time on the actual meeting date. Each utility focuses on one task and gives you an output you can review before using it.",

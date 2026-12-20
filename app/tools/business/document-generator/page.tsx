@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import {
@@ -7,6 +9,7 @@ import {
   Printer, Receipt, RotateCcw, ShoppingCart, Trash2, Truck, type LucideIcon,
 } from "lucide-react";
 import { ToolPageLayout } from "@/app/components/tool-detail";
+import { sampleQuotation } from "@/app/config/business-samples";
 import { ArtField } from "@/app/components/tools/business/art-field";
 import { buttonClass, CheckField, DownloadLink, primaryClass, safeFilename, SelectField, TextField, useFileResult } from "@/app/components/tools/business/controls";
 import { LocalPresets } from "@/app/components/tools/business/local-presets";
@@ -156,12 +159,18 @@ export default function DocumentPage() {
     let cancelled = false;
     let url = "";
     const timer = setTimeout(() => {
+      const tracking = beginToolOperation("generate", "pdf");
       void import("@/src/components/tools/processors/business/document-pdf").then(({ renderDocument }) => renderDocument(doc)).then(({ bytes }) => {
         if (cancelled) return;
         const file = new File([Uint8Array.from(bytes)], name, { type: "application/pdf" });
         url = URL.createObjectURL(file);
         setArtifact({ doc, file, url });
-      }).catch((error: Error) => { if (!cancelled) setFault({ doc, message: error.message }); });
+        tracking.complete();
+      }).catch((error: Error) => {
+        if (cancelled) return;
+        tracking.error();
+        setFault({ doc, message: error.message });
+      });
     }, 300);
     return () => { cancelled = true; clearTimeout(timer); if (url) URL.revokeObjectURL(url); };
   }, [doc, issue, name, revision]);
@@ -192,7 +201,14 @@ export default function DocumentPage() {
   let number = 0;
   const next = () => ++number;
 
-  return <ToolPageLayout tool={metadata} workspaceContent={<div ref={top} className="grid w-full min-w-0 gap-8">
+  return <ToolPageLayout tool={metadata} compactWorkspace workspaceContent={<div ref={top} className="grid w-full min-w-0 gap-8">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <button type="button" className={buttonClass} onClick={() => {
+        if (doc !== blankDocument && !window.confirm("Replace the current document with a fictional sample quotation?")) return;
+        update(sampleQuotation);
+      }}>Load sample quotation</button>
+      <p className="max-w-lg text-sm text-muted-foreground">Try a practice quote, then switch to Invoice to see the due-date field. Use a new document number when issuing a real invoice.</p>
+    </div>
     <FormSection id="doc-type" number={next()} title="Document type" description="Fields below adapt to the document you choose."
       action={<button type="button" onClick={() => setLibrary(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary dark:text-blue-300">
         <FolderOpen aria-hidden="true" className="size-4" />Drafts and files</button>}>
@@ -370,7 +386,7 @@ export default function DocumentPage() {
         <p className="truncate font-semibold tabular-nums">{delivery ? `${doc.items.length} ${doc.items.length === 1 ? "item" : "items"}` : totals ? totals.format(totals.total) : "—"}
           {!ready && missing.length > 0 && <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-300">{missing.length} to complete</span>}</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass} onClick={() => jump("review")}><Eye aria-hidden="true" className="size-4" />Preview</button>
         {ready ? <a className={primaryClass} href={ready.url} download={name}><Download aria-hidden="true" className="size-4" />Download PDF</a>
           : <span aria-disabled="true" className={`${primaryClass} pointer-events-none opacity-50`}><Download aria-hidden="true" className="size-4" />Download PDF</span>}

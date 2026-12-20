@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Wallet,
@@ -175,7 +177,7 @@ export default function LoanEMICalculatorPage() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const result: LoanCalculationResult = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     return calculateLoanEMI({
       principal: parseFloat(principal),
       annualRate: parseFloat(annualRate),
@@ -184,9 +186,11 @@ export default function LoanEMICalculatorPage() {
       startDate: startDate ? `${startDate}-01` : undefined,
       currency,
     });
-  }, [principal, annualRate, tenureValue, tenureUnit, startDate, currency]);
+  }), [principal, annualRate, tenureValue, tenureUnit, startDate, currency]);
+  const result: LoanCalculationResult = resultObservation.value;
+  useToolResult("calculate", resultObservation, result.isValid ? "complete" : "invalid_input");
 
-  const comparisonResult: LoanComparisonResult | null = useMemo(() => {
+  const comparisonResultObservation = useMemo(() => measureToolResult(() => {
     if (!showComparison) return null;
     return compareLoans(
       {
@@ -203,7 +207,7 @@ export default function LoanEMICalculatorPage() {
       },
       currency
     );
-  }, [
+  }), [
     showComparison,
     principal,
     annualRate,
@@ -215,6 +219,8 @@ export default function LoanEMICalculatorPage() {
     compTenureUnit,
     currency,
   ]);
+  const comparisonResult: LoanComparisonResult | null = comparisonResultObservation.value;
+  useToolResult("compare", comparisonResultObservation, showComparison ? (comparisonResult !== null ? "complete" : "invalid_input") : false);
 
   // ---------------------------------------------------------------------------
   // Action Handlers
@@ -238,7 +244,7 @@ export default function LoanEMICalculatorPage() {
   const copyEMIToClipboard = useCallback(async () => {
     if (!result.isValid) return;
     try {
-      await navigator.clipboard.writeText(result.formattedMonthlyEMI);
+      await copyToolText(result.formattedMonthlyEMI);
       setCopiedEMI(true);
       setTimeout(() => setCopiedEMI(false), 2000);
     } catch {
@@ -264,7 +270,7 @@ export default function LoanEMICalculatorPage() {
         "Disclaimer: This calculation provides estimates for informational purposes only.",
       ].join("\n");
 
-      await navigator.clipboard.writeText(summaryText);
+      await copyToolText(summaryText);
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {

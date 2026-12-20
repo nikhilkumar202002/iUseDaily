@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { generateUuids, uuidV7Time } from "@/src/components/tools/processors/developer/crypto";
@@ -15,10 +17,13 @@ export default function UuidGenerator() {
   const { copied, copy } = useCopy();
 
   function generate() {
+    const tracking = beginToolOperation("generate");
     try {
       setIds(generateUuids(Number(version) as 4 | 7, count));
       setError(undefined);
+      tracking.complete();
     } catch (cause) {
+      tracking.error();
       setError((cause as Error).message);
     }
   }

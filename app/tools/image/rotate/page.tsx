@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import {
@@ -421,6 +422,7 @@ export default function ImageRotatePage() {
     setStatusMessage(`Preparing ${validFiles.length} images for transformation...`);
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("rotate", analyticsFileFormat(outputFormat.replace("image/", "")));
     try {
       const rawFiles = validFiles.map((vf) => vf.file);
 
@@ -461,8 +463,10 @@ export default function ImageRotatePage() {
 
       setBatchResult(res);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Image transformation failed.";
       setErrorMessage(msg);
       setStatus("error");

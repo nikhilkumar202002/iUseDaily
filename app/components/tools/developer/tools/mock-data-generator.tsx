@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { Dices, Plus, Trash2 } from "lucide-react";
 import { jsonToCsv } from "@/src/components/tools/processors/developer/csv-json";
@@ -32,7 +33,7 @@ export default function MockDataGenerator() {
   const [table, setTable] = useState("users");
   const settings = useDebounced({ fields, count, seed, format, table }, 250);
 
-  const output = useMemo(() => {
+  const outputObservation = useMemo(() => measureToolResult(() => {
     try {
       const records = generateMockData(settings.fields, settings.count, settings.seed);
       let text: string;
@@ -43,7 +44,9 @@ export default function MockDataGenerator() {
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [settings]);
+  }), [settings]);
+  const output = outputObservation.value;
+  useToolResult("generate", outputObservation, Boolean(output.text) ? "complete" : "invalid_input");
   const update = (id: string, patch: Partial<MockField>) => setFields(fields.map((field) => (field.id === id ? { ...field, ...patch } : field)));
   const extension = format === "sql" ? "sql" : format;
 

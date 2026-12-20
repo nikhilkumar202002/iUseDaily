@@ -5,21 +5,61 @@ type ToolEditorial = {
   example: string;
   limitation: string;
   nextTool?: { href: string; label: string };
+  links?: { href: string; label: string }[];
+  comparison?: { before: string; after: string };
+};
+
+const developerExamples: Record<string, Pick<ToolEditorial, "comparison" | "links">> = {
+  "json-formatter": {
+    comparison: {
+      before: '{"orderId":9007199254740993,"items":[{"sku":"00123","qty":2}],"status":"draft"}',
+      after: '{\n  "orderId": 9007199254740993,\n  "items": [\n    {\n      "sku": "00123",\n      "qty": 2\n    }\n  ],\n  "status": "draft"\n}',
+    },
+    links: [{ href: developerPath("json-compare"), label: "Compare two versions of the JSON response" }],
+  },
+  "jwt-decoder": {
+    comparison: {
+      before: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.…",
+      after: 'alg: HS256\nsub: demo-user\nexp: 2025-12-06T06:46:40.000Z\nSignature: unverified',
+    },
+    links: [
+      { href: developerPath("timestamp-converter"), label: "Compare an expiry timestamp in two time zones" },
+      { href: "/guides/decode-jwt-token-safely", label: "Learn how to read JWT claims safely" },
+    ],
+  },
+  "css-formatter": {
+    comparison: {
+      before: ".card{display:grid;gap:1rem}",
+      after: ".card {\n  display: grid;\n  gap: 1rem;\n}",
+    },
+    links: [{ href: developerPath("code-diff-checker"), label: "Review the stylesheet changes side by side" }],
+  },
 };
 
 export const toolEditorial: Record<string, ToolEditorial> = {
   "/tools/business/barcode-label-studio": {
-    example: "Import an XLSX or CSV inventory sheet and map the barcode and SKU columns. Try Code 128 for an internal SKU, pick an A4 label grid and specify the first unused slot. Export the PDF, print one sheet at 100% scale and scan a proof.",
+    example: "In Bulk from spreadsheet, load the two sample products. Their Code 128 barcode values match SKUs 00123 and 00456. Confirm the column mapping, generate three label copies and review the PDF sheet. Print it at Actual size to check spacing and scan a proof.",
     limitation: "A valid check digit does not assign or confirm GTIN ownership. Scan results depend on the printer, media, dimensions and scanner. A shipping reference label serves internal workflows.",
     nextTool: { href: "/tools/data/excel-csv-cleaner", label: "Clean duplicate inventory rows before importing" },
+    links: [{ href: "/guides/generate-bulk-barcodes-from-excel", label: "Walk through a bulk label print job" }],
   },
   "/tools/business/document-generator": {
-    example: "Create a quotation with a validity date, three items and a percentage discount. Review the individual amounts and total, then download the PDF and store a local editable copy.",
+    example: "Load the sample quotation for two notebooks and one pack of cable ties. The sample line items total $11.25 before any adjustments. Download the quotation PDF and check its validity date. For a practice invoice, switch the document type, give it a different number and check the due date before exporting again.",
     limitation: "Confirm document numbering, tax rates, shipping treatment and required fields for your jurisdiction. Currency selection does not convert amounts. PDF font coverage focuses on Latin and Devanagari.",
+    links: [
+      { href: "/tools/data/excel-csv-cleaner", label: "Clean product rows before importing line items" },
+      { href: "/tools/pdf/compress", label: "Compare sizes if a finished PDF exceeds an attachment limit" },
+      { href: "/guides/create-quotation-online", label: "Follow the quotation-to-invoice workflow" },
+    ],
   },
   "/tools/data/excel-csv-cleaner": {
-    example: "Import a product list, select the SKU column and preview duplicate removal. Export XLSX to preserve identifiers such as 00123 as text.",
+    example: "Load the synthetic inventory. SKU 00123 appears at two prices, so whole-row matching keeps both rows. Use Remove duplicate rows with SKU as the key and keep the first occurrence to retain the $4.50 record. Preview the change and export two product rows. XLSX keeps 00123 as text.",
     limitation: "Select one worksheet to clean and export. CSV and TSV contain plain text. Check date formats and ambiguous comparison keys before using the result.",
+    links: [
+      { href: "/tools/business/barcode-label-studio", label: "Turn cleaned SKUs into printable product labels" },
+      { href: developerPath("json-csv-converter"), label: "Convert tabular data between CSV and JSON" },
+      { href: "/guides/remove-duplicate-rows-excel", label: "Choose the right worksheet duplicate rule" },
+    ],
   },
   "/tools/pdf/merge": {
     example: "For a submission with a one-page cover, eight-page report and two-page appendix, arrange the three files in that order. The combined PDF should contain 11 pages, with the appendix starting on page 10. Optional bookmarks point to the first page of each source.",
@@ -30,9 +70,14 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     limitation: "Page numbers refer to their position in the file. Printed page labels can differ. The source PDF must be readable and unencrypted.",
   },
   "/tools/pdf/compress": {
-    example: "For a hypothetical 2 MB upload limit, try Basic Optimization first and compare the result with the original. If the output still exceeds the cap and the portal accepts an excerpt, keep only the required pages. Retain the original if you need its metadata.",
+    example: "Optimize the sample text PDF and then the sample scan PDF with the Basic profile. Both contain the same two pages, but the scan stores the text as images. Compare the original and output sizes for each. Open the results at full size and check the reference code and small print before choosing which file to keep.",
     limitation: "The optimizer packs PDF objects into compressed streams. It does not recompress or downsample embedded images. A PDF can get larger, especially when the input is already optimized.",
     nextTool: { href: "/tools/pdf/split", label: "Extract the required PDF pages" },
+    links: [
+      { href: "/tools/image/compress", label: "Reduce the size of the original scan images" },
+      { href: "/tools/pdf/from-image", label: "Rebuild the PDF from the smaller images" },
+      { href: "/guides/compress-pdf-for-applications", label: "Check a PDF against an application size limit" },
+    ],
   },
   "/tools/pdf/rotate": {
     example: "For a portrait scan with sideways pages 3 and 7, rotate only those pages by 90° in the appropriate direction. Reopen the download and confirm the remaining pages still face the right way.",
@@ -43,9 +88,14 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     limitation: "Each exported image is a raster rendering. Interactive fields, hyperlinks and selectable text do not become interactive in PNG or JPG. High resolution raises memory use.",
   },
   "/tools/pdf/from-image": {
-    example: "Add JPG, PNG or WebP photos of three receipts. Sort by name or move them into date order, choose A4 or US Letter, and set margins to leave space near the edges. Download the PDF and open it to check the page order, dates and totals.",
+    example: "Load the sample JPG cover and PNG supporting page. Reverse the order, then sort by filename to put the cover first again. Use A4 and Fit to page. Open the two-page PDF and verify the DEMO-042 reference and small print before checking the download size.",
     limitation: "This creates image-only pages without searchable text. Animated PNG or WebP is treated as a still image. Large batches use more memory, especially when several images need re-encoding.",
     nextTool: { href: "/tools/pdf/merge", label: "Merge the new PDF with existing documents" },
+    links: [
+      { href: "/tools/image/compress", label: "Compress source images before building the PDF" },
+      { href: "/tools/pdf/compress", label: "Compare the PDF size after structural optimization" },
+      { href: "/guides/convert-multiple-images-to-pdf", label: "Follow the multiple-image PDF guide" },
+    ],
   },
   "/tools/pdf/to-text": {
     example: "Select only the pages of a digital report that contain the passage you need. Compare the extracted text against the original, especially where columns, footnotes or hyphenated words meet.",
@@ -65,9 +115,14 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     nextTool: { href: "/tools/image/product-image-studio", label: "Prepare a batch of product photos" },
   },
   "/tools/image/compress": {
-    example: "For a 50 KB application limit, select the format the form accepts, turn on Target Max Size Limit, and choose 50 KB. Compare the actual result with the limit. If it is too large, use smaller dimensions where the form allows and check important details at full size.",
+    example: "Load the sample JPG cover and make a 50 KB practice export. Record the original and resulting sizes and inspect the reference code and small print. If the output is above target, try smaller maximum dimensions and repeat the readability check.",
     limitation: "The target is best effort. PNG uses lossless encoding, so lowering quality only helps lossy outputs. Size depends on the image, dimensions and browser support.",
     nextTool: { href: "/tools/image/resize", label: "Set the exact pixel dimensions first" },
+    links: [
+      { href: "/tools/pdf/from-image", label: "Combine the prepared images into one PDF" },
+      { href: "/tools/pdf/compress", label: "Optimize a finished PDF and compare sizes" },
+      { href: "/guides/compress-image-to-50kb", label: "Work through a 50 KB application example" },
+    ],
   },
   "/tools/image/resize": {
     example: "A 2400 × 1600 image scales to 1200 × 800 with aspect-ratio lock. For a 400 × 400 profile image, crop a square first if you want to avoid stretching.",
@@ -157,5 +212,7 @@ export const toolEditorial: Record<string, ToolEditorial> = {
     example: "Use the actual meeting date when converting 9:00 a.m. between cities. A destination may be on the next day, and the offset can change if either location observes daylight saving time.",
     limitation: "Some local times are skipped or occur twice during clock changes. Review the tool’s ambiguity message, then share the destination date, time and zone together.",
   },
-  ...Object.fromEntries(developerTools.map(({ id, slug }) => [developerPath(slug), { example: developerToolContent[id].example, limitation: developerToolContent[id].limitation, nextTool: id === "json-formatter" ? { href: developerPath("json-compare"), label: "Compare two JSON payloads by structure" } : undefined }])),
+  ...Object.fromEntries(developerTools.map(({ id, slug }) => [developerPath(slug), {
+    example: developerToolContent[id].example, limitation: developerToolContent[id].limitation, ...developerExamples[id],
+  }])),
 };

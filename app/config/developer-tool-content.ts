@@ -13,7 +13,7 @@ export type DeveloperToolContent = {
 
 export const developerToolContent: Record<string, DeveloperToolContent> = {
   "json-formatter": {
-    steps: [["Paste or import JSON", "Paste a payload, import a .json file or load the sample."], ["Choose formatting", "Pick 2 spaces, 4 spaces, tabs or minified output and optionally sort object keys."], ["Review and export", "Fix any reported error, explore the tree, then copy or download the result."]],
+    steps: [["Load or paste JSON", "Choose Load sample JSON to open a fictional order, paste JSON, or import a .json file."], ["Check syntax and formatting", "The formatter validates as you type. Pick 2 spaces, 4 spaces, tabs or Minify. Switch to Tree to expand items and inspect nested values."], ["Review and export", "Fix reported line and column errors. Review duplicate-key or large-number warnings before copying or downloading."]],
     faqs: [
       ["Will formatting change my numbers?", "No. Numbers are kept exactly as written, so 9007199254740993 or 0.1000000000000000055 are not rounded the way JSON.parse would round them."],
       ["What happens with duplicate keys?", "The formatter keeps every member and warns you. Most JSON parsers keep only the last value, so duplicates can silently lose data in other systems."],
@@ -22,9 +22,10 @@ export const developerToolContent: Record<string, DeveloperToolContent> = {
       ["Can I format an array or a single JSON value?", "Yes. Valid JSON can have an array or a primitive value at the top level. Use the shape the receiving application expects."],
       ["Why does the validator complain about single quotes?", "JSON requires double quotes around strings and object property names."],
       ["What should I check near the syntax error?", "Look at the reported position and the preceding line for a missing comma, unclosed quote or bracket."],
+      ["Does Valid JSON mean it matches my API schema?", "Valid JSON confirms syntax. Compare the field types and required keys with the schema used by your API."],
       ["When should I minify JSON?", "Minify it when you need compact output for transport or storage. Keep an indented copy when people need to review it."],
     ],
-    example: "Paste an API response with an order ID of 9007199254740993. JSON.parse would turn it into 9007199254740992, but the formatter keeps the original digits and flags that the value is beyond JavaScript's safe integer range.",
+    example: "Load sample JSON to turn a compact order into readable, indented output. The order ID 9007199254740993 keeps its exact digits, and the SKU stays the string 00123. Remove the comma before status to see the syntax error.",
     limitation: "Input is limited to 5 MB and 256 levels of nesting. The tree view renders large arrays in pages. JSON5, comments and other JSON supersets are not accepted.",
   },
   "json-compare": {
@@ -118,10 +119,11 @@ export const developerToolContent: Record<string, DeveloperToolContent> = {
     limitation: "Text and files are limited to 10 MB. Decoded data is never opened or run; binary results are offered as a download.",
   },
   "jwt-decoder": {
-    steps: [["Paste a token", "Paste a JWT. A leading “Bearer ” prefix is removed automatically."], ["Review the claims", "Read the header, payload, algorithm and standard claims with readable dates."], ["Check the time window", "See whether the token is expired or not yet valid on this device's clock."]],
+    steps: [["Load a demo JWT", "Use Load demo JWT to open a fictional token, or paste a sanitized test token. A leading Bearer prefix is removed automatically."], ["Inspect the decoded sections", "Read the header and payload. Check the issuer, audience and dates, then compare the signature segment with the verification notice."], ["Check the time window", "The device clock determines whether the displayed dates are past or future. Use your application’s trusted verification code before accepting a token."]],
     faqs: [
       ["Does decoding prove a token is valid?", "No. Anyone can create a token with any claims. Only verifying the signature with the correct key, on your server, proves a token is authentic."],
-      ["Is it safe to paste a production token?", "The token is decoded in your browser and is not sent, logged or stored. A live token still grants access, so prefer test tokens and clear the field when you are done."],
+      ["What does the decoder check?", "It reads the token structure, Base64URL data, JSON header and payload, and timestamp fields. It cannot establish that a token is authentic or authorized."],
+      ["What should I use for a shared example?", "Use the demo or a sanitized test token. Live tokens can grant account access, so keep them out of screenshots, tickets and shared devices."],
       ["Why is the expiry shown as relative time?", "The exp, iat and nbf claims are seconds since 1970. The decoder converts them to UTC and local time and compares them with your device's clock."],
       ["What are the three parts of a typical signed JWT?", "The dot-separated segments carry the header, payload and signature. A decoder can display the first two without proving who sent them."],
       ["Does Base64URL mean the claims are encrypted?", "No. Readable encoded claims can be seen by anyone holding a typical signed token."],
@@ -129,7 +131,7 @@ export const developerToolContent: Record<string, DeveloperToolContent> = {
       ["How should I share a token example in a support ticket?", "Use an invented or sanitized example. Avoid including a live token, user identifiers or unrelated claims."],
       ["Can I feed the entire Authorization header to the decoder?", "If the input is rejected, paste only the token value, without the Bearer prefix or surrounding quotes."],
     ],
-    example: "A token with exp 1765003600 shows Expires 2025-12-06T06:46:40Z. If your clock is past that time, the status shows Expired. That reflects the time window only, not authenticity.",
+    example: "Load the demo token to see algorithm HS256, subject demo-user and an expiry in UTC. Its signature segment is a placeholder. The expiry status follows your device clock and the header and payload are untrusted.",
     limitation: "Signatures are not verified and encrypted JWE tokens cannot be read. Expiry status depends on your device clock.",
   },
   "url-encoder-decoder": {
@@ -223,10 +225,11 @@ export const developerToolContent: Record<string, DeveloperToolContent> = {
     limitation: "Invalid markup that Prettier cannot parse is reported rather than repaired. Template syntax such as Handlebars or Jinja may not be supported.",
   },
   "css-formatter": {
-    steps: [["Paste CSS", "Paste a stylesheet or import a .css file."], ["Format or minify", "Choose Prettier formatting or minification and the indentation."], ["Copy or download", "Copy the output or save it."]],
+    steps: [["Load or paste CSS", "Start with Load sample CSS or paste a stylesheet. You can also import a .css file."], ["Choose Format or Minify", "Use Format to read declarations and get parser errors for invalid CSS. Use Minify to remove comments and collapsible whitespace."], ["Review and export", "Compare selectors and values, then copy or download the result. Check the rendered page separately."]],
     faqs: [
       ["How does the minifier work?", "It removes comments and whitespace that CSS never needs, such as spaces around braces and semicolons. It does not rename, merge or reorder rules."],
       ["Does it support SCSS or Less?", "The formatter uses the CSS parser. Simple SCSS can work, but SCSS- and Less-specific syntax is not guaranteed."],
+      ["Does CSS formatting validate how the page looks?", "Format mode can flag parser errors, such as an unclosed block. It does not check that selectors match your markup or that the cascade produces your intended layout. Minify is a text operation and does not fully validate CSS."],
       ["Why is my file only slightly smaller?", "Whitespace removal is a safe, small saving. Most sites get more from server compression, such as gzip or Brotli, and from removing unused rules."],
       ["Will formatting fix a selector that targets the wrong element?", "No. Check the target and matched rules in browser developer tools."],
       ["Does putting two rules in a different order preserve the result?", "Rule order can affect the cascade. Review any reorderings when specificity and origin are otherwise equal."],
@@ -234,7 +237,7 @@ export const developerToolContent: Record<string, DeveloperToolContent> = {
       ["Should I keep the readable stylesheet after minifying?", "Yes. Keep the source for edits and generate a minified copy for distribution if needed."],
       ["How can I verify that a formatted stylesheet still works?", "Compare the file with the original and check key layouts, breakpoints and interaction states in the browser."],
     ],
-    example: "A 1,200-line stylesheet with comments minifies to one line. Selectors such as a :hover keep their meaningful space, and strings like content: \"a  b\" are unchanged.",
+    example: "Load sample CSS and choose Format to put display and gap on separate lines. Switch to Minify to compare the compact output. The space in a :hover and the two spaces in the generated content string are meaningful.",
     limitation: "Minification is conservative and does not shorten colours or values. Inputs are limited to 2 MB.",
   },
   "javascript-formatter": {

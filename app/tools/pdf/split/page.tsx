@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Scissors,
@@ -282,6 +283,7 @@ export default function SplitPdfPage() {
     setStatusMessage("Preparing document for splitting...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("split", "pdf");
     try {
       const splitResult = await splitPdfFile(file.file, {
         mode: splitMode,
@@ -311,8 +313,10 @@ export default function SplitPdfPage() {
 
       setResult(splitResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to split PDF document.";
       setErrorMessage(msg);
       setStatus("error");

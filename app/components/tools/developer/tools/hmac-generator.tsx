@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { hmac, hmacAlgorithms, keyBytes, normalizeChecksum, timingSafeEqual, type HmacAlgorithm, type KeyFormat } from "@/src/components/tools/processors/developer/crypto";
@@ -23,11 +25,18 @@ export default function HmacGenerator() {
       return () => { cancelled = true; };
     }
     (async () => {
+      const tracking = beginToolOperation("sign");
       try {
         const digest = await hmac(algorithm, keyBytes(debouncedKey, format), debouncedMessage);
-        if (!cancelled) setResult(digest);
+        if (!cancelled) {
+          setResult(digest);
+          tracking.complete();
+        }
       } catch (error) {
-        if (!cancelled) setResult({ hex: "", base64: "", error: (error as Error).message });
+        if (!cancelled) {
+          tracking.error();
+          setResult({ hex: "", base64: "", error: (error as Error).message });
+        }
       }
     })();
     return () => { cancelled = true; };

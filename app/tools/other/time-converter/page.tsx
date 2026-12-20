@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   Clock,
@@ -199,15 +201,19 @@ export default function TimeConverterPage() {
   }, [dateInput, timeInput]);
 
   // Conversions Output for Convert Mode
-  const conversionResult = useMemo(() => {
+  const conversionResultObservation = useMemo(() => measureToolResult(() => {
     return convertTimeZone(sourceWallClock, sourceZone, targetZone, workingHours);
-  }, [sourceWallClock, sourceZone, targetZone, workingHours]);
+  }), [sourceWallClock, sourceZone, targetZone, workingHours]);
+  const conversionResult = conversionResultObservation.value;
+  useToolResult("convert", conversionResultObservation, activeMode === "convert" ? (conversionResult.target ? "complete" : "invalid_input") : false);
 
   // Multi-zone Comparison Output for Compare & Meeting Modes
-  const multiComparisonResult = useMemo(() => {
+  const multiComparisonResultObservation = useMemo(() => measureToolResult(() => {
     const combinedZones = Array.from(new Set([sourceZone, ...comparedZones]));
     return compareMultipleTimeZones(sourceWallClock, sourceZone, combinedZones, workingHours);
-  }, [sourceWallClock, sourceZone, comparedZones, workingHours]);
+  }), [sourceWallClock, sourceZone, comparedZones, workingHours]);
+  const multiComparisonResult = multiComparisonResultObservation.value;
+  useToolResult("compare", multiComparisonResultObservation, activeMode !== "convert" ? (multiComparisonResult.comparisonResults?.length ? "complete" : "invalid_input") : false);
 
   // ---------------------------------------------------------------------------
   // Action Handlers
@@ -259,7 +265,7 @@ export default function TimeConverterPage() {
 
   const handleCopyText = async (text: string, key: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 2000);
     } catch {

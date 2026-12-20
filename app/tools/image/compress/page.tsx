@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import {
@@ -38,12 +39,14 @@ import {
   type ImageInspection,
 } from "@/src/components/tools/processors/image/compress-image";
 import { formatBytes, triggerDownload } from "@/src/components/tools/processors/other/other-utils";
+import { applicationSamples } from "@/app/config/application-samples";
 
 const imageCompressMetadata: ToolMetadata = {
   id: "image-compress",
   name: "Image Compressor",
+  heading: "Compress Images Online",
   description:
-    "Compress JPG, PNG, and WebP images by up to 80% with real-time quality control, custom dimension limits, and optional ZIP bulk download.",
+    "Reduce the size of JPG, PNG and WebP files in your browser. Try a 50 KB target, then check the actual size and readability.",
   category: "Image",
   categoryHref: "/tools?category=Image",
   icon: FileImage,
@@ -95,7 +98,7 @@ const imageCompressMetadata: ToolMetadata = {
     {
       question: "How does PNG compression differ from JPEG and WebP?",
       answer:
-        "PNG is a lossless format designed for crisp vector graphics, text, and transparent layers. Reducing the quality slider has the largest effect on lossy formats like JPEG and WebP. For PNG files, our compressor optimizes color indexing and deflate streams, or you can convert PNG to WebP for massive file size savings while keeping transparent backgrounds intact.",
+        "PNG is a lossless raster format often used for screenshots and transparency. The quality slider applies to JPEG and WebP. Choose smaller dimensions or another supported format when a PNG is too large.",
     },
     {
       question: "What happens to transparent backgrounds if I select JPEG?",
@@ -105,7 +108,7 @@ const imageCompressMetadata: ToolMetadata = {
     {
       question: "Can I compress images without changing their pixel dimensions?",
       answer:
-        "Yes! By default, 'Maintain Original Dimensions' is checked, which ensures your photos retain their exact original width and height while shrinking file weight.",
+        "Keep Maintain Original Dimensions selected to preserve width and height. File size may stay the same or increase depending on the original and the output format.",
     },
     {
       question: "Is there a limit to how many images I can compress at once?",
@@ -292,6 +295,7 @@ export default function ImageCompressPage() {
     setStatusMessage(`Preparing ${validFiles.length} images for compression...`);
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("compress", analyticsFileFormat(outputFormat.replace("image/", "")));
     try {
       const rawFiles = validFiles.map((vf) => vf.file);
       const res = await compressImageBatch(
@@ -321,8 +325,10 @@ export default function ImageCompressPage() {
 
       setBatchResult(res);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Image compression failed.";
       setErrorMessage(msg);
       setStatus("error");
@@ -349,7 +355,7 @@ export default function ImageCompressPage() {
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Processed {batchResult.items.length}{" "}
-                    {batchResult.items.length === 1 ? "image" : "images"} offline in your browser.
+                    {batchResult.items.length === 1 ? "image" : "images"} in your browser. Check the actual size and zoom in on small text or fine details before submitting.
                   </p>
                 </div>
               </div>
@@ -567,7 +573,10 @@ export default function ImageCompressPage() {
           isReading={isReadingFiles}
           title="Drop your images here"
           supportingText="or browse to select from your device"
-          acceptedTypesLabel="JPG, PNG, or WebP (up to 30 files, 25MB each)"
+          acceptedTypesLabel="JPG, JPEG, PNG, WebP"
+          browseLabel="Choose images"
+          compact
+          samples={[applicationSamples.image]}
           className="flex-1"
         />
       ) : (
@@ -630,6 +639,8 @@ export default function ImageCompressPage() {
                   isReading={isReadingFiles}
                   title="Add more images"
                   supportingText="Drop additional JPG, PNG, or WebP files"
+                  acceptedTypesLabel="JPG, JPEG, PNG, WebP"
+                  compact
                   className="py-4"
                 />
               </div>
@@ -723,7 +734,7 @@ export default function ImageCompressPage() {
           ))}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          80% delivers significant file size reduction with virtually no perceptible visual loss.
+          Start at 80%, then compare the actual output size and inspect important details.
         </p>
       </div>
 
@@ -870,7 +881,7 @@ export default function ImageCompressPage() {
                 onClick={() => setTargetMaxKB(kb)}
                 disabled={status === "processing"}
                 aria-pressed={targetMaxKB === kb}
-                className={`h-7 rounded-lg border px-2 text-[11px] font-semibold ${targetMaxKB === kb ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:bg-muted"}`}
+                className={`min-h-11 rounded-lg border px-3 text-xs font-semibold ${targetMaxKB === kb ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:bg-muted"}`}
               >
                 {kb} KB
               </button>
@@ -942,6 +953,7 @@ export default function ImageCompressPage() {
     <ToolPageLayout
       tool={imageCompressMetadata}
       layout="stacked"
+      compactWorkspace
       workspaceContent={workspaceContent}
       sidebarContent={sidebarContent}
     />

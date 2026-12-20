@@ -398,16 +398,4 @@ export function searchJson(root: JsonNode, query: string, limit = 500): JsonSear
   return hits;
 }
 
-export const sampleJson = `{
-  "id": 9007199254740993,
-  "name": "iUseDaily sample order",
-  "createdAt": "2026-12-06T09:30:00Z",
-  "paid": true,
-  "total": 1499.50,
-  "coupon": null,
-  "customer": { "id": "c_1024", "email": "asha@example.com", "tags": ["vip", "beta"] },
-  "items": [
-    { "sku": "00123", "title": "USB-C cable", "qty": 2, "price": 249.75 },
-    { "sku": "00456", "title": "Laptop stand", "qty": 1, "price": 1000 }
-  ]
-}`;
+export const sampleJson = '{"orderId":9007199254740993,"items":[{"sku":"00123","qty":2}],"status":"draft"}';

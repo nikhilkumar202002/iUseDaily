@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { copyToolText } from "@/src/lib/analytics";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -37,7 +38,7 @@ export function ResultPanel({
 
   const handleCopy = () => {
     if (result.textOutput) {
-      navigator.clipboard.writeText(result.textOutput);
+      void copyToolText(result.textOutput).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

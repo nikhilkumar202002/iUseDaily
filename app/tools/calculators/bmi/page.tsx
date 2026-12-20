@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Scale,
@@ -195,7 +197,7 @@ export default function BMICalculatorPage() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const bmiResult: BMIResult = useMemo(() => {
+  const bmiResultObservation = useMemo(() => measureToolResult(() => {
     if (unit === "metric") {
       const w = parseFloat(weightKg);
       const h = parseFloat(heightCm);
@@ -215,7 +217,9 @@ export default function BMICalculatorPage() {
         heightInches: inc,
       });
     }
-  }, [unit, weightKg, heightCm, weightLb, heightFeet, heightInches]);
+  }), [unit, weightKg, heightCm, weightLb, heightFeet, heightInches]);
+  const bmiResult: BMIResult = bmiResultObservation.value;
+  useToolResult("calculate", bmiResultObservation, bmiResult.isValid ? "complete" : "invalid_input");
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -251,7 +255,7 @@ export default function BMICalculatorPage() {
   const copyBmiResult = useCallback(async () => {
     if (!bmiResult.isValid) return;
     try {
-      await navigator.clipboard.writeText(
+      await copyToolText(
         `BMI: ${bmiResult.formattedBmi} (${bmiResult.categoryLabel})`
       );
       setCopiedBmi(true);
@@ -289,7 +293,7 @@ export default function BMICalculatorPage() {
         "Disclaimer: BMI is a general screening guide, not a medical diagnosis.",
       ].join("\n");
 
-      await navigator.clipboard.writeText(summary);
+      await copyToolText(summary);
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {

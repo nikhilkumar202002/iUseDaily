@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { csvToJson, delimiters, jsonToCsv, type Delimiter } from "@/src/components/tools/processors/developer/csv-json";
 import { fromJs, stringifyJson } from "@/src/components/tools/processors/developer/json";
@@ -32,7 +33,7 @@ export default function JsonCsvConverter() {
   const parsed = useParsedJson(direction === "json-csv" ? input : "");
   const csvInput = useDebounced(direction === "csv-json" ? input : "", 250);
 
-  const result = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     try {
       if (direction === "json-csv") {
         if (!parsed.result) return undefined;
@@ -49,7 +50,9 @@ export default function JsonCsvConverter() {
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [direction, parsed.result, csvInput, delimiter, autoDelimiter, arrays, flatten, header, inferTypes, emptyAsNull, unflatten]);
+  }), [direction, parsed.result, csvInput, delimiter, autoDelimiter, arrays, flatten, header, inferTypes, emptyAsNull, unflatten]);
+  const result = resultObservation.value;
+  useToolResult("convert", resultObservation, result ? (!result.error ? "complete" : "invalid_input") : false);
 
   const download = result?.text ? (direction === "json-csv" && bom ? "﻿" + result.text : result.text) : "";
 

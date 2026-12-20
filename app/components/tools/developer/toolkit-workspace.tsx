@@ -7,9 +7,15 @@ import { developerGroups, developerPath, developerTools, type DeveloperTool } fr
 import { developerComponents } from "./components";
 import { useDeveloperPrefs } from "./prefs";
 import { ToolFrame, focusRing, smallButton } from "./ui";
+import { selectAnalyticsTool } from "@/src/lib/analytics";
+import { useToolSearch } from "@/src/lib/use-tool-analytics";
 
 const defaultTool = "json-formatter";
 const byId = new Map(developerTools.map((tool) => [tool.id, tool]));
+
+function recordToolSelection({ id, name, slug }: DeveloperTool) {
+  selectAnalyticsTool({ id, name, category: "Developer", href: developerPath(slug) });
+}
 
 function matches(tool: DeveloperTool, query: string) {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -43,6 +49,7 @@ function CommandPalette({ open, onClose, onSelect }: { open: boolean; onClose: (
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const results = useMemo(() => search(query), [query]);
+  useToolSearch(open ? query.trim() : "", results.length);
   const index = Math.min(active, Math.max(results.length - 1, 0));
 
   useEffect(() => {
@@ -102,10 +109,13 @@ export function DeveloperToolkit() {
   const tool = byId.get(selected) ?? byId.get(defaultTool)!;
   const Component = developerComponents[tool.id];
   const results = useMemo(() => search(query), [query]);
+  useToolSearch(query.trim(), results.length);
 
   // Only the tool id is kept in the address (#json-formatter); inputs never are.
   const select = useCallback((id: string) => {
-    if (!byId.has(id)) return;
+    const next = byId.get(id);
+    if (!next) return;
+    recordToolSelection(next);
     setSelected(id);
     setNavOpen(false);
     recordVisit(id);
@@ -116,7 +126,9 @@ export function DeveloperToolkit() {
   useEffect(() => {
     const fromHash = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      if (byId.has(id)) { setSelected(id); recordVisit(id); }
+      const next = byId.get(id);
+      recordToolSelection(next ?? byId.get(defaultTool)!);
+      if (next) { setSelected(id); recordVisit(id); }
     };
     const timer = setTimeout(fromHash, 0);
     window.addEventListener("hashchange", fromHash);

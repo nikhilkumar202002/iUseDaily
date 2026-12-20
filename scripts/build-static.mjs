@@ -62,7 +62,7 @@ try {
     if (!mode) throw new Error("The static export is missing its analytics mode.");
     console.log(`Analytics in the static export: ${mode}.`);
     if (requireAnalytics && mode !== "consent-gated") {
-      throw new Error("Analytics is paused in this export. Set IUSEDAILY_GTM_MEASUREMENT_READY=true at build time.");
+      throw new Error("Analytics is paused in this export. Set IUSEDAILY_GTM_MEASUREMENT_READY=true at build time, or remove the pause override for a Cloudflare build.");
     }
   }
   if (target === "apache") {

@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import {
@@ -303,6 +304,7 @@ export default function ImageConvertPage() {
     setStatusMessage(`Preparing ${validFiles.length} images for conversion...`);
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("convert", analyticsFileFormat(outputFormat.replace("image/", "")));
     try {
       const rawFiles = validFiles.map((vf) => vf.file);
       const res = await convertImageBatch(
@@ -330,8 +332,10 @@ export default function ImageConvertPage() {
 
       setBatchResult(res);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Image conversion failed.";
       setErrorMessage(msg);
       setStatus("error");

@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useEffect, useMemo, useState } from "react";
 import { cronPresets, describeCron, nextRuns, parseCron } from "@/src/components/tools/processors/developer/cron";
 import { commonZones, formatInZone, isValidZone } from "@/src/components/tools/processors/developer/time";
@@ -30,7 +31,9 @@ export default function CronBuilder() {
       return { error: (error as Error).message };
     }
   }, [expression]);
-  const runs = useMemo(() => (parsed.schedule && now !== undefined ? nextRuns(parsed.schedule, now, zone, 10) : []), [parsed, now, zone]);
+  const runsObservation = useMemo(() => measureToolResult(() => (parsed.schedule && now !== undefined ? nextRuns(parsed.schedule, now, zone, 10) : [])), [parsed, now, zone]);
+  const runs = runsObservation.value;
+  useToolResult("calculate", runsObservation, runs.length > 0 ? "complete" : parsed.error ? "invalid_input" : false);
   const fields = expression.trim().startsWith("@") ? undefined : expression.trim().split(/\s+/);
   const setField = (index: number, value: string) => {
     const next = [...(fields?.length === 5 ? fields : ["*", "*", "*", "*", "*"])];

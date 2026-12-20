@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useEffect, useMemo, useState } from "react";
 import { Clock } from "lucide-react";
 import {
@@ -40,21 +41,25 @@ export default function TimestampConverter() {
 
   const suggestion = detectTimestampUnit(raw);
   const effectiveUnit = unit || undefined;
-  const converted = useMemo(() => {
+  const convertedObservation = useMemo(() => measureToolResult(() => {
     if (!raw.trim() || !effectiveUnit) return undefined;
     try {
       return { ms: timestampToMs(raw, effectiveUnit) };
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [raw, effectiveUnit]);
+  }), [raw, effectiveUnit]);
+  const converted = convertedObservation.value;
+  useToolResult("convert", convertedObservation, converted ? (converted.ms !== undefined ? "complete" : "invalid_input") : false);
 
-  const fromWall = useMemo(() => {
+  const fromWallObservation = useMemo(() => measureToolResult(() => {
     const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(wall);
     if (!match) return undefined;
     const [, y, mo, d, h, mi, s = "0"] = match;
     return zonedToUtc({ year: +y, month: +mo, day: +d, hour: +h, minute: +mi, second: +s }, wallZone);
-  }, [wall, wallZone]);
+  }), [wall, wallZone]);
+  const fromWall = fromWallObservation.value;
+  useToolResult("convert", fromWallObservation, fromWall ? (fromWall.kind === "exact" ? "complete" : "invalid_input") : false);
 
   const zoneSelect = (value: string, onChange: (zone: string) => void, label: string) => (
     <label className="grid gap-1 text-sm font-medium">{label}

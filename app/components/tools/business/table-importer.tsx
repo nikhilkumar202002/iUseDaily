@@ -8,8 +8,9 @@ import { SelectField, TextField, buttonClass, hintClass } from "./controls";
 
 export type ImportedTable = { name: string; bytes: number; sheets: TableSheet[] };
 
-export function TableImporter({ label, onImport, allowXlsx = true }: {
+export function TableImporter({ label, onImport, allowXlsx = true, sample }: {
   label: string; onImport: (table: ImportedTable) => void; allowXlsx?: boolean;
+  sample?: { label: string; name: string; csv: string };
 }) {
   const [delimiter, setDelimiter] = useState("auto");
   const [text, setText] = useState("");
@@ -19,7 +20,7 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
   const accept = useRef(onImport);
   useEffect(() => { accept.current = onImport; }, [onImport]);
   useEffect(() => () => job.current?.abort(), []);
-  async function read(file?: File) {
+  async function read(file?: File, separator = delimiters[delimiter as keyof typeof delimiters] as Delimiter | undefined) {
     if (!file || job.current) return;
     const controller = new AbortController();
     job.current = controller;
@@ -27,7 +28,7 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
     setError("");
     try {
       if (!allowXlsx && /\.xlsx$/i.test(file.name)) throw new Error("Choose a CSV or TSV file.");
-      const sheets = await importTable(file, delimiters[delimiter as keyof typeof delimiters] as Delimiter | undefined, controller.signal);
+      const sheets = await importTable(file, separator, controller.signal);
       if (!controller.signal.aborted) accept.current({ name: file.name, bytes: file.size, sheets });
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not read the table.");
@@ -48,6 +49,8 @@ export function TableImporter({ label, onImport, allowXlsx = true }: {
           acceptedTypesLabel={allowXlsx ? "XLSX, CSV or TSV" : "CSV or TSV"} onFilesSelected={([file]) => void read(file)} />
       </div>
       <p className={hintClass}>Up to 5 MiB, 10,000 data rows, 80 columns and 240,000 cells. XLSX files can contain up to 16 worksheets and expand to 24 MiB.</p>
+      {sample && <button className={buttonClass} type="button" disabled={busy}
+        onClick={() => void read(new File([sample.csv], sample.name, { type: "text/csv" }), ",")}>{sample.label}</button>}
     </div>
     <div className="min-w-0 space-y-2">
       <SelectField label="Import delimiter" value={delimiter} choices={[

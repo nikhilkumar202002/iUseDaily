@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Receipt,
@@ -161,7 +163,7 @@ export default function GSTCalculatorPage() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const result: GSTCalculationResult = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     const parsedAmount = parseFloat(amount);
 
     if (mode === "add-gst") {
@@ -179,7 +181,9 @@ export default function GSTCalculatorPage() {
         currency: "INR",
       });
     }
-  }, [mode, amount, activeRate, taxType]);
+  }), [mode, amount, activeRate, taxType]);
+  const result: GSTCalculationResult = resultObservation.value;
+  useToolResult("calculate", resultObservation, result.isValid ? "complete" : "invalid_input");
 
   // ---------------------------------------------------------------------------
   // Action Handlers
@@ -208,7 +212,7 @@ export default function GSTCalculatorPage() {
         mode === "add-gst"
           ? result.formattedFinalGrossAmount
           : result.formattedTaxableAmount;
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedAmount(true);
       setTimeout(() => setCopiedAmount(false), 2000);
     } catch {
@@ -250,7 +254,7 @@ export default function GSTCalculatorPage() {
         "Verify applicable rates with tax authorities before business or filing use."
       );
 
-      await navigator.clipboard.writeText(reportLines.join("\n"));
+      await copyToolText(reportLines.join("\n"));
       setCopiedReport(true);
       setTimeout(() => setCopiedReport(false), 2000);
     } catch {

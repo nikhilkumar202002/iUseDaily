@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import { createImageArchive } from "@/src/components/tools/processors/image/archive";
 import { catalogueKey, makeStudioCsv, plannedName, readCatalogueCsv, reserveImageName, type CatalogueFields } from "@/src/components/tools/processors/image/product-studio/business";
@@ -280,6 +282,7 @@ export function useStudio() {
     setItems((current) => current.map((item) => target.has(item.id)
       ? { ...item, result: undefined, status: "Pending", error: undefined } : item));
     setProgress({ done: 0, total: queue.length, name: queue[0].input.file.name, stage: { text: "Starting batch…" } });
+    const tracking = beginToolOperation("render");
     try {
       for (const item of queue) {
         if (abort.signal.aborted || !live.current) break;
@@ -314,6 +317,10 @@ export function useStudio() {
         finished++;
       }
       if (!live.current) return;
+      if (!abort.signal.aborted) {
+        if (success === queue.length) tracking.complete();
+        else tracking.error(success ? "partial_failure" : "processing_failed");
+      }
       if (abort.signal.aborted) setItems((current) => current.map((item) => target.has(item.id) && (item.status === "Pending" || item.status === "Processing")
         ? { ...item, status: "Cancelled" } : item));
       setAnnouncement(abort.signal.aborted ? `Batch cancelled. ${success} ${success === 1 ? "result is" : "results are"} available.` : `Batch finished. ${success} of ${queue.length} images completed.`);
@@ -332,6 +339,7 @@ export function useStudio() {
     setPackaging(true);
     setError("");
     clearArchive();
+    const tracking = beginToolOperation("export", "zip");
     try {
       const entries: [string, Blob][] = rows.map(({ result }) => [result!.filename, result!.blob]);
       if (includeOriginals) {
@@ -344,8 +352,12 @@ export function useStudio() {
         throw new Error(`The ZIP exceeds ${studioLimits.archiveMiB} MB. Download a smaller selection or leave out the originals.`);
       }
       const blob = await createImageArchive(entries);
-      if (live.current) setArchive({ url: urlFor(blob), name: selectedOnly ? "iusedaily-selected-product-images.zip" : "iusedaily-product-images.zip" });
+      if (live.current) {
+        setArchive({ url: urlFor(blob), name: selectedOnly ? "iusedaily-selected-product-images.zip" : "iusedaily-product-images.zip" });
+        tracking.complete();
+      }
     } catch (cause) {
+      if (live.current) tracking.error();
       if (live.current) setError(cause instanceof Error ? cause.message : "Could not build the ZIP archive.");
     } finally {
       locked.current = null;

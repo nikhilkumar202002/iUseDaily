@@ -3,12 +3,13 @@ import type { ToolMetadata } from "@/app/components/tool-detail";
 
 export const metadata: ToolMetadata = {
   ...tools.find(({ id }) => id === "barcode-label-studio")!,
+  heading: "Bulk Barcode & Product Label Maker",
   categoryHref: "/categories/business", badge: "", features: [],
   privacyNote: "Products, SKUs, logos and labels stay in your browser. Saved presets hold label settings only.",
   relatedTools: tools.filter(({ id }) => ["document-generator", "excel-csv-cleaner", "qr-generator", "product-image-studio"].includes(id)),
   instructions: [
     { step: 1, title: "Enter a code or import products", description: "Choose a barcode format and enter your product identifier, or map columns from a workbook, CSV, TSV or paste." },
-    { step: 2, title: "Design your label", description: "Choose a template and physical size. Review barcode width, proof contrast and optional product details." },
+    { step: 2, title: "Design and check a product label", description: "Confirm each SKU maps to the intended barcode value and copies. Choose a template and physical size, then check barcode width, contrast and text." },
     { step: 3, title: "Export and check the result", description: "Download individual SVG or PNG labels, a batch ZIP, or an actual-size vector PDF. Print and scan a proof." },
   ],
   faqs: [

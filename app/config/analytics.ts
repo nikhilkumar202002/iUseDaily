@@ -7,5 +7,10 @@ if (!/^GTM-[A-Z0-9]+$/.test(gtmId)) {
   throw new Error("NEXT_PUBLIC_GTM_ID must be a Google Tag Manager container ID.");
 }
 
-// Enable after publishing and validating the consent-gated GTM tags and GA4 stream settings.
-export const measurementReady = process.env.IUSEDAILY_GTM_MEASUREMENT_READY === "true";
+export function isAnalyticsMeasurementReady(env: NodeJS.ProcessEnv) {
+  return env.IUSEDAILY_GTM_MEASUREMENT_READY === undefined
+    ? env.IUSEDAILY_STATIC_TARGET === "cloudflare"
+    : env.IUSEDAILY_GTM_MEASUREMENT_READY === "true";
+}
+
+export const measurementReady = isAnalyticsMeasurementReady(process.env);

@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { sampleJson } from "@/src/components/tools/processors/developer/json";
 import { jsonToTypeScript, type TsOptions } from "@/src/components/tools/processors/developer/json-to-typescript";
@@ -16,9 +17,11 @@ export default function JsonToTypeScript() {
   const [exportTypes, setExportTypes] = useState(true);
   const [importError, setImportError] = useState<string>();
   const parsed = useParsedJson(input);
-  const output = useMemo(() => parsed.result
+  const outputObservation = useMemo(() => measureToolResult(() => parsed.result
     ? jsonToTypeScript(parsed.result.root, { rootName: rootName.trim() || "Root", declaration, naming, readonly, allOptional, exportTypes })
-    : "", [parsed.result, rootName, declaration, naming, readonly, allOptional, exportTypes]);
+    : ""), [parsed.result, rootName, declaration, naming, readonly, allOptional, exportTypes]);
+  const output = outputObservation.value;
+  useToolResult("convert", outputObservation, output ? "complete" : parsed.error ? "invalid_input" : false);
 
   return (
     <div className="grid min-w-0 gap-5">

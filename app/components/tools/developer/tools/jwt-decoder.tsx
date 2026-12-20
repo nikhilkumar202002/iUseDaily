@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useEffect, useMemo, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import { decodeJwt, jwtStatus, relativeTime, sampleJwt } from "@/src/components/tools/processors/developer/jwt";
@@ -19,14 +20,16 @@ export default function JwtDecoder() {
     return () => clearInterval(timer);
   }, []);
 
-  const decoded = useMemo(() => {
+  const decodedObservation = useMemo(() => measureToolResult(() => {
     if (!token.trim()) return undefined;
     try {
       return { value: decodeJwt(token) };
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [token]);
+  }), [token]);
+  const decoded = decodedObservation.value;
+  useToolResult("decode", decodedObservation, decoded ? (Boolean(decoded.value) ? "complete" : "invalid_input") : false);
   const jwt = decoded?.value;
   const status = jwt && now !== undefined ? jwtStatus(jwt, now) : undefined;
 
@@ -37,7 +40,7 @@ export default function JwtDecoder() {
         Anyone can create a token with any claims. Only a signature check with the expected algorithm and key, done by your server, proves a token is authentic.
         The token stays in this page: it is not sent, logged, stored or put in the address bar.
       </Notice>
-      <EditorPanel title="Encoded token" actions={<><SampleButton onClick={() => setToken(sampleJwt)} /><ResetButton onClick={() => setToken("")} label="Clear token" /></>}>
+      <EditorPanel title="Encoded token" actions={<><SampleButton label="Load demo JWT" onClick={() => setToken(sampleJwt)} /><ResetButton onClick={() => setToken("")} label="Clear token" /></>}>
         <label htmlFor="jwt-input" className="sr-only">JWT</label>
         <textarea id="jwt-input" value={token} onChange={(event) => setToken(event.target.value)} rows={4} spellCheck={false} autoComplete="off" maxLength={65536}
           placeholder="eyJhbGciOi… (a leading “Bearer ” is ignored)" className={`${fieldClass} resize-y break-all font-mono text-[13px]`} />

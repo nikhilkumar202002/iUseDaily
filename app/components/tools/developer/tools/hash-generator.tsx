@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import { FileUp } from "lucide-react";
 import { cryptoLimits, hashAlgorithms, hashBytes, hashText, normalizeChecksum, timingSafeEqual, type Digest, type HashAlgorithm } from "@/src/components/tools/processors/developer/crypto";
@@ -25,12 +27,18 @@ export default function HashGenerator() {
       return source === "text" ? hashText(algorithm, text) : hashBytes(algorithm, await file!.arrayBuffer());
     };
     const timer = setTimeout(() => {
+      const tracking = (source === "text" ? text.length > 0 : Boolean(file)) ? beginToolOperation("hash") : undefined;
       setBusy(true);
       run().then((value) => {
         if (cancelled) return;
         setDigest(value ? { value, algorithm } : undefined);
         setError(undefined);
-      }).catch((cause: Error) => { if (!cancelled) setError(cause.message); })
+        if (value) tracking?.complete();
+      }).catch((cause: Error) => {
+        if (cancelled) return;
+        tracking?.error();
+        setError(cause.message);
+      })
         .finally(() => { if (!cancelled) setBusy(false); });
     }, source === "text" ? 150 : 0);
     return () => { cancelled = true; clearTimeout(timer); };

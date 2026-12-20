@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FileLock,
@@ -294,6 +295,7 @@ export default function ProtectPdfPage() {
     setStatusMessage("Preparing document for encryption...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("protect", "pdf");
     try {
       const protectResult = await protectPdfFile(file.file, {
         userPassword,
@@ -314,6 +316,7 @@ export default function ProtectPdfPage() {
       activeUrlRef.current = protectResult.downloadUrl || null;
       setResult(protectResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
 
       // Security practice: wipe in-memory form passwords after successful encryption
@@ -321,6 +324,7 @@ export default function ProtectPdfPage() {
       setConfirmPassword("");
       setOwnerPassword("");
     } catch (err: unknown) {
+      tracking.error();
       const msg =
         err instanceof Error ? err.message : "Failed to encrypt and protect PDF document.";
       setErrorMessage(msg);

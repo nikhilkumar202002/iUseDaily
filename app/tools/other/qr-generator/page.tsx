@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation, copyToolText, recordToolAction } from "@/src/lib/analytics";
 import Image from "next/image";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
@@ -269,19 +270,27 @@ export default function QRCodeGeneratorPage() {
       },
     };
 
-    Promise.all([
-      generateQRPNGDataUrl(activePayloadInfo.payload, options),
-      generateQRSVGString(activePayloadInfo.payload, options),
-    ])
-      .then(([png, svg]) => {
-        if (!isCancelled) {
+    let tracking: ReturnType<typeof beginToolOperation> | undefined;
+    Promise.resolve().then(() => {
+      if (isCancelled) return;
+      tracking = beginToolOperation("generate");
+      return Promise.all([
+        generateQRPNGDataUrl(activePayloadInfo.payload, options),
+        generateQRSVGString(activePayloadInfo.payload, options),
+      ]);
+    })
+      .then((images) => {
+        if (!isCancelled && images) {
+          const [png, svg] = images;
           setGeneratedPng(png);
           setGeneratedSvg(svg);
           setGenerationError(null);
+          tracking?.complete();
         }
       })
       .catch((err: unknown) => {
         if (!isCancelled) {
+          tracking?.error();
           const message =
             err instanceof Error ? err.message : "Failed to synthesize QR code.";
           setGenerationError(
@@ -313,7 +322,7 @@ export default function QRCodeGeneratorPage() {
   const handleCopyPayload = useCallback(async () => {
     if (!activePayloadInfo.payload) return;
     try {
-      await navigator.clipboard.writeText(activePayloadInfo.payload);
+      await copyToolText(activePayloadInfo.payload);
       setCopiedPayload(true);
       setTimeout(() => setCopiedPayload(false), 2000);
     } catch {
@@ -323,12 +332,14 @@ export default function QRCodeGeneratorPage() {
 
   const handleCopyImage = useCallback(async () => {
     if (!activeQrPng) return;
+    const copied = recordToolAction("copy_result");
     try {
       const response = await fetch(activeQrPng);
       const blob = await response.blob();
       await navigator.clipboard.write([
         new ClipboardItem({ "image/png": blob }),
       ]);
+      copied();
       setCopiedImage(true);
       setTimeout(() => setCopiedImage(false), 2000);
     } catch {

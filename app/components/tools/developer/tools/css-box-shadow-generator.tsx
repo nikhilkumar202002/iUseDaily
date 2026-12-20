@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { shadowCss, type ShadowLayer } from "@/src/components/tools/processors/developer/css-tools";
@@ -17,9 +18,11 @@ export default function CssBoxShadowGenerator() {
   const [radius, setRadius] = useState(16);
   const [surface, setSurface] = useState("#ffffff");
   const [canvas, setCanvas] = useState("#f1f5f9");
-  const css = useMemo(() => {
+  const cssObservation = useMemo(() => measureToolResult(() => {
     try { return { value: shadowCss(layers) }; } catch (error) { return { error: (error as Error).message }; }
-  }, [layers]);
+  }), [layers]);
+  const css = cssObservation.value;
+  useToolResult("generate", cssObservation, Boolean(css.value) ? "complete" : "invalid_input");
   const update = (id: string, patch: Partial<ShadowLayer>) => setLayers(layers.map((layer) => (layer.id === id ? { ...layer, ...patch } : layer)));
   const declaration = css.value ? `box-shadow: ${css.value};` : "";
 

@@ -51,8 +51,8 @@ export function minifyCss(css: string) {
   }
   flush();
   // Spaces around these punctuation marks are never significant in CSS.
-  const out = parts.map((part) => part.string ? part.text : part.text.replace(/ *([{};,>]) */g, "$1")).join("");
-  return out.replace(/;}/g, "}").trim();
+  const out = parts.map((part) => part.string ? part.text : part.text.replace(/ *([{};,>]) */g, "$1").replace(/;}/g, "}")).join("");
+  return out.trim();
 }
 
 export async function runFormat(job: FormatJob): Promise<string> {

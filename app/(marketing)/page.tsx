@@ -33,11 +33,11 @@ import {
 } from "@/app/components/home/launch-content";
 import { HomeSearchInput } from "./home-search-input";
 
-const homeDescription = `Explore ${tools.length} free tools for PDFs, images, text, calculations, spreadsheets, code and business documents. Process files in your browser without signing up.`;
+const homeDescription = "Discover free online tools for PDFs, images, text, development, calculations and everyday tasks. Simplify your workflow and save time with iUseDaily.";
 export const metadata = {
   ...pageMetadata(
     "/",
-    "Free Online Tools for Work, Study & Everyday Life",
+    "Free Online Tools for Everyday Tasks",
     homeDescription,
   ),
   other: { "google-adsense-account": site.adsensePublisherId },
@@ -266,8 +266,8 @@ export default function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-            Merge PDFs, resize images, format JSON, clean spreadsheets and
-            create invoices right in your browser.
+            Use browser-based tools to merge PDFs, resize images, format JSON,
+            clean spreadsheets and create invoices without signing up.
           </p>
 
           <form

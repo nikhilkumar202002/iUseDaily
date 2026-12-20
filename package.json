@@ -16,7 +16,8 @@
     "indexnow:dry-run": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --dry-run",
     "indexnow:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --seed",
     "indexnow:submit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --submit",
-    "deploy": "pnpm build:cloudflare && pnpm seo:audit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --deploy",
+    "indexnow:deploy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs --deploy",
+    "deploy": "pnpm build:cloudflare && pnpm seo:audit && pnpm indexnow:deploy",
     "test": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs ./scripts/qa-audit.mjs && node --experimental-strip-types --loader ./scripts/ts-loader.mjs --test ./scripts/*.test.mjs"
   },
   "dependencies": {

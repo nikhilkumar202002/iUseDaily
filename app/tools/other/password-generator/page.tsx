@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation, copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import {
   ShieldCheck,
@@ -215,8 +216,10 @@ export default function PasswordGeneratorPage() {
   // ---------------------------------------------------------------------------
 
   const triggerGenerate = useCallback(
-    (opts: PasswordOptions, count: number) => {
+    (opts: PasswordOptions, count: number, initial = false) => {
+      const tracking = initial ? undefined : beginToolOperation("generate");
       if (!isSecureRandomAvailable()) {
+        tracking?.error();
         setErrorMessage(
           "Cryptographically secure randomness is not supported in this browser. Generation aborted."
         );
@@ -234,7 +237,9 @@ export default function PasswordGeneratorPage() {
           setActivePasswordIndex(0);
         }
         setErrorMessage(null);
+        tracking?.complete();
       } catch (err: unknown) {
+        tracking?.error();
         const msg = err instanceof Error ? err.message : "Failed to generate password.";
         setErrorMessage(msg);
       }
@@ -245,7 +250,7 @@ export default function PasswordGeneratorPage() {
   // Initial client generation on mount
   useEffect(() => {
     const timer = setTimeout(() => {
-      triggerGenerate(DEFAULT_PASSWORD_OPTIONS, 1);
+      triggerGenerate(DEFAULT_PASSWORD_OPTIONS, 1, true);
     }, 0);
     return () => clearTimeout(timer);
   }, [triggerGenerate]);
@@ -346,7 +351,7 @@ export default function PasswordGeneratorPage() {
   const handleCopySingle = async (text: string, id: string) => {
     if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedId(id);
       setCopyFeedback("Copied to clipboard!");
       setTimeout(() => {
@@ -363,7 +368,7 @@ export default function PasswordGeneratorPage() {
     if (passwords.length === 0) return;
     try {
       const allText = passwords.map((p) => p.password).join("\n");
-      await navigator.clipboard.writeText(allText);
+      await copyToolText(allText);
       setCopiedId("all");
       setCopyFeedback(`All ${passwords.length} passwords copied!`);
       setTimeout(() => {

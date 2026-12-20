@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useMemo,
@@ -207,12 +209,14 @@ export default function TextComparePage() {
   );
 
   // ── Comparison Execution ──────────────────────────────────────────────────
-  const result: CompareResult = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     if (!originalText && !modifiedText) {
       return EMPTY_COMPARE_RESULT;
     }
     return compareTexts(originalText, modifiedText, settings);
-  }, [originalText, modifiedText, settings]);
+  }), [originalText, modifiedText, settings]);
+  const result: CompareResult = resultObservation.value;
+  useToolResult("compare", resultObservation, originalText.length > 0 || modifiedText.length > 0 ? "complete" : false);
 
   const { stats, alignedRows, inlineChunks, unifiedPatch } = result;
 
@@ -302,7 +306,7 @@ Additions: ${stats.addedCount}
 Removals: ${stats.removedCount}
 Changed Lines: ${stats.changedLines}`;
     try {
-      await navigator.clipboard.writeText(summary);
+      await copyToolText(summary);
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {

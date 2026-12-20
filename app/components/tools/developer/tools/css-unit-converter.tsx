@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { convertCssUnit, cssUnits, defaultUnitContext, formatCssNumber, type CssUnit, type UnitContext } from "@/src/components/tools/processors/developer/css-tools";
 import { CopyButton, Notice, Segmented, fieldClass } from "../ui";
@@ -18,7 +19,7 @@ export default function CssUnitConverter() {
   const [context, setContext] = useState<Record<keyof UnitContext, string>>(
     () => Object.fromEntries(Object.entries(defaultUnitContext).map(([key, number]) => [key, String(number)])) as Record<keyof UnitContext, string>,
   );
-  const result = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     try {
       const numbers = Object.fromEntries(Object.entries(context).map(([key, text]) => [key, Number(text)])) as UnitContext;
       if (!value.trim()) return undefined;
@@ -26,7 +27,9 @@ export default function CssUnitConverter() {
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [value, from, context]);
+  }), [value, from, context]);
+  const result = resultObservation.value;
+  useToolResult("convert", resultObservation, result ? (Boolean(result.values) ? "complete" : "invalid_input") : false);
 
   return (
     <div className="grid min-w-0 gap-5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FileImage,
@@ -269,6 +270,7 @@ export default function PdfToImagePage() {
     setStatusMessage("Initializing canvas renderer...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("convert", analyticsFileFormat(format));
     try {
       const conversionResult = await convertPdfToImages(file.file, {
         format,
@@ -299,8 +301,10 @@ export default function PdfToImagePage() {
 
       setResult(conversionResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to convert PDF pages to images.";
       setErrorMessage(msg);
       setStatus("error");

@@ -3,11 +3,12 @@ import type { ToolMetadata } from "@/app/components/tool-detail";
 
 export const metadata: ToolMetadata = {
   ...tools.find(({ id }) => id === "document-generator")!,
+  heading: "Invoice & Quotation PDF Generator",
   categoryHref: "/categories/business", badge: "", features: [],
   privacyNote: "Document details stay in your browser. Save a draft or company profile only if you want this browser to keep a local copy.",
   relatedTools: tools.filter(({ id }) => ["barcode-label-studio", "excel-csv-cleaner", "pdf-merge", "pdf-protect"].includes(id)),
   instructions: [
-    { step: 1, title: "Choose the document", description: "Select an invoice, quotation, estimate, purchase order, delivery note, receipt or proforma invoice." },
+    { step: 1, title: "Choose the document", description: "Choose Quotation to set a validity date or Invoice to record an amount due. Load the fictional quotation if you want to practice first." },
     { step: 2, title: "Enter details and review totals", description: "Add parties, line items and any discounts or taxes you have determined are applicable. Choose a template and paper size." },
     { step: 3, title: "Review the PDF", description: "Check each page, then download, print or export your editable draft." },
   ],

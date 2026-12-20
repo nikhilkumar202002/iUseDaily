@@ -1,24 +1,38 @@
-# iUseDaily IndexNow implementation
+# iUseDaily IndexNow
 
-The existing verification file is preserved at the production site root. The previously reported batch of 107 accepted URLs is treated as user-supplied history. An HTTP acknowledgment confirms receipt and gives no guarantee of indexing. [IndexNow protocol](https://www.indexnow.org/documentation)
+IndexNow uses the existing production sitemap and the existing root verification file. Keep the filename and contents identical apart from the `.txt` suffix. The Cloudflare build copies the file from `public/` into the root of `out/`. The script checks that the deployed key matches before notifying the official endpoint. Keep one matching key file in the root. [IndexNow protocol](https://www.indexnow.org/documentation)
 
-## Workflow
+## Production deployment
+
+Run `pnpm deploy` to build the static site, audit it, and deploy with Wrangler. A release compares the public sitemap and meaningful page content against the last deployed manifest. On the first release, the command seeds its baseline from the current live site. Once Wrangler succeeds, it saves the pending revisions, checks the live sitemap and pages, and submits only revisions it can verify. A failed deployment sends no notifications. Notification failures remain queued for manual retry and are logged separately from the deployment result.
+
+For Cloudflare Workers Builds targeting `iusedaily.app`, set the build command to `pnpm build:cloudflare && pnpm seo:audit` and the deploy command to `pnpm indexnow:deploy`. Use the Wrangler Worker and custom domain already declared in `wrangler.jsonc`. The deploy command expects the prebuilt `out/` directory. [Cloudflare Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+The manifest defaults to `build/indexnow-state.json`. Set `IUSEDAILY_INDEXNOW_STATE` or pass `--state /path/to/indexnow-state.json` to use another location. Keep it on a durable release runner or restore and save it across CI runs. An ephemeral runner can compare against the current live site before deployment. Only durable storage retains pending retries and accepted revisions across runs. The lock serializes operations that share the same manifest. If a killed process leaves a stale lock, confirm the process has exited before removing the lock.
+
+## Manual commands
 
 | Command | Effect |
 | --- | --- |
-| `pnpm indexnow:dry-run` | Validates the export key, compares `out/sitemap.xml` and meaningful page content with the saved production manifest, and prints the delta. With no manifest, reads the live sitemap and its pages as the baseline. No POST or state changes. |
-| `pnpm indexnow:seed` | Initializes the persistent manifest from the current live site. Existing state is retained. No POST. |
-| `pnpm deploy` | Builds and audits the export, computes the delta, runs Wrangler, then queues and submits IndexNow only if Wrangler succeeds. This is an explicit production deployment command. |
-| `pnpm indexnow:submit` | Retries the pending queue. |
-| `pnpm indexnow:submit --urls /path/to/changed-urls.txt` | Adds and submits an explicit one-URL-per-line list of newly published, changed or deleted URLs. |
-| `pnpm indexnow:dry-run --urls /path/to/changed-urls.txt` | Validates the explicit list and prints the queue without submitting it. |
+| `pnpm indexnow:dry-run` | Compares the existing export with the saved production baseline or the live site and prints the proposed delta. |
+| `pnpm indexnow:seed` | Initializes the baseline from the live site and verifies the key. Existing baseline history is retained. |
+| `pnpm indexnow:submit` | Retries verified pending revisions after the retry window. |
+| `pnpm indexnow:submit --url https://iusedaily.app/tools/pdf/merge` | Checks and queues one explicit URL if eligible. Use `--url` multiple times for several URLs. |
+| `pnpm indexnow:submit --urls /path/to/changed-urls.txt` | Checks a batch of one fully qualified production canonical URL per line. |
+| `pnpm indexnow:dry-run --url https://iusedaily.app/tools/pdf/merge` | Checks the same explicit submission and prints its queue result without saving state or notifying IndexNow. Also supports `--urls`. |
 
-The fingerprint covers initial main content, headings, links, image alternatives, selected controls, canonical metadata, JSON-LD, title and description. It ignores build hashes, styles, runtime scripts and variable input values. Changes that only affect the client engine, decorative assets or fields outside the fingerprint can be notified via the explicit list when they materially affect a published workflow.
+Use manual submissions for published changes outside the normal Wrangler release workflow. Live pages must be in the public sitemap, return HTTP 200, and declare themselves canonical and indexable. Deletions require a known former public URL absent from the current sitemap and returning HTTP 404 or 410. A first-time manual submission for a currently eligible public URL relies on the operator choosing a recently added or changed page. Unchanged baseline or already accepted revisions are skipped. Existing manifests migrate automatically. A legacy queue entry without a known revision must still appear as a live, indexable sitemap page to be retried.
 
-The ignored manifest defaults to `build/indexnow-state.json` with an optional `IUSEDAILY_INDEXNOW_STATE` or `--state` override. Keep the manifest and pending queue on a durable runner or restore them from durable storage before deploying on a fresh runner. A first deployment with no state reads the current site before Wrangler runs, so the previously submitted catalog does not get blindly resubmitted. Key or baseline preflight failures prevent the combined command from deploying. Confirm the baseline with `pnpm indexnow:dry-run` before an approved release. The lock file serializes state changes for runners that share the same file. After an interrupted run, remove a stale lock only once the deployment process is confirmed to have stopped.
+The fingerprint includes meaningful initial content such as text, headings, links, image alternatives, selected controls, canonical metadata, JSON-LD, title, and description. It ignores build hashes, styles, executable scripts, and variable form values. A change limited to client-side logic with identical rendered content does not change the fingerprint. Organizer and other private or preview routes, API endpoints, non-production hosts, and URLs containing queries or fragments are ineligible.
 
-The command validates HTTPS canonicals on `iusedaily.app`, deduplicates the queue, checks the deployed key and sends batches of at most 10,000 URLs to the global endpoint. HTTP 200 and 202 clear accepted batches. HTTP 400, 403 and 422 retain the batch for review. Rate limits, timeouts and temporary server errors receive up to three attempts. A longer Retry-After leaves the batch queued. The new deployment state and pending queue are saved before the first POST. A failed notification is reported separately from a successful deployment. An interruption immediately after an accepted POST can cause that batch to be retried.
+## Response and retry behavior
+
+One queued URL uses an encoded GET. Multiple URLs use a JSON POST with up to 10,000 unique canonical URLs per batch. HTTP 200 and 202 clear accepted revisions, with 202 indicating that key validation is pending. Neither response guarantees indexing. Invalid requests and permanent failures remain queued for review. Timeouts, rate limits, and temporary server errors receive up to three attempts. Longer `Retry-After` windows are saved in the manifest. Pending URLs that cannot yet be verified live are left for a later run. A process interruption between server acceptance and saving the acknowledgment can cause a repeat notification. [IndexNow response codes](https://www.indexnow.org/documentation#response-format)
 
 ## Verification
 
-Tests inject a mock request function for status handling and make no submission. The production dry run reads only public GET endpoints. No deployment, IndexNow POST or production state change was made during implementation.
+1. Run `pnpm build:cloudflare && pnpm seo:audit`.
+2. Run `pnpm indexnow:dry-run` and review the added, modified, deleted, and queued totals. Test a specific URL with `--url` or a batch with `--urls`.
+3. Confirm that the key file exists in `public/`, that its copy in `out/` matches, and that the same file is served from the live HTTPS root.
+4. Run `pnpm test`. The IndexNow tests mock deployment and network calls. They cover single and batch formats, private URL rejection, published revisions and deletions, duplicate suppression, failed deployment ordering, and persistent rate-limit handling.
+5. During an authorized production release, run `pnpm deploy` and verify that Wrangler reports success before any IndexNow response. Check the queue output and saved manifest afterward.

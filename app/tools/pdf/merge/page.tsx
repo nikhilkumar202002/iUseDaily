@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FileText,
@@ -250,6 +251,7 @@ export default function MergePdfPage() {
     setStatusMessage("Initializing merged document container...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("merge", "pdf");
     try {
       const nativeFiles = validFiles.map((f) => f.file);
       const mergeResult = await mergePdfFiles(nativeFiles, {
@@ -264,8 +266,10 @@ export default function MergePdfPage() {
       downloadUrlRef.current = mergeResult.downloadUrl || null;
       setResult(mergeResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to merge PDF files.";
       setErrorMessage(msg);
       setStatus("error");

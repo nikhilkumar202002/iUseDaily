@@ -1,10 +1,13 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlignCenter, AlignLeft, AlignRight, Barcode, Download, FileSpreadsheet, Gem, Package, Plus, QrCode, ShoppingCart, Tag, Trash2, Truck, Warehouse, type LucideIcon,
 } from "lucide-react";
 import { ToolPageLayout } from "@/app/components/tool-detail";
+import { sampleLabelRows } from "@/app/config/business-samples";
 import { ArtField } from "@/app/components/tools/business/art-field";
 import { buttonClass, CheckField, DownloadLink, fieldClass, primaryClass, safeFilename, SelectField, TextField, useFileResult } from "@/app/components/tools/business/controls";
 import { DataTable } from "@/app/components/tools/business/data-table";
@@ -166,9 +169,17 @@ export default function BarcodePage() {
     if (mode !== "single" || !(config.symbol ? product.value.trim() : (product.qr || product.value).trim())) return;
     let stopped = false;
     const timer = setTimeout(() => {
+      const tracking = beginToolOperation("generate");
       const source = { row: 1, name: product.name, sku: product.sku };
-      void makeLabel(product, config, logo).then((made) => { if (!stopped) setSingle({ ...source, label: made }); })
-        .catch((cause: Error) => { if (!stopped) setSingle({ ...source, error: cause.message }); });
+      void makeLabel(product, config, logo).then((made) => {
+        if (stopped) return;
+        setSingle({ ...source, label: made });
+        tracking.complete();
+      }).catch((cause: Error) => {
+        if (stopped) return;
+        tracking.error();
+        setSingle({ ...source, error: cause.message });
+      });
     }, 200);
     return () => { stopped = true; clearTimeout(timer); };
   }, [config, logo, mode, product]);
@@ -201,6 +212,7 @@ export default function BarcodePage() {
     const job = new AbortController();
     controller.current = job;
     setProcessing(true);
+    const tracking = beginToolOperation("generate");
     try {
       if (data && data.rows.length && Number(mapping.barcode_value ?? -1) < 0) throw new Error("Choose which column holds the barcode value.");
       const records: Entry[] = [
@@ -237,8 +249,16 @@ export default function BarcodePage() {
         }
       }
       setBatch(results);
+      const generated = results.filter((row) => row.label).length;
+      if (generated === results.length) tracking.complete();
+      else tracking.error(generated ? "partial_failure" : "processing_failed");
       setProgress(`${results.filter((row) => row.label).length} labels ready from ${results.length} records.`);
-    } catch (cause) { if (!job.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not check the products."); }
+    } catch (cause) {
+      if (!job.signal.aborted) {
+        tracking.error();
+        setError(cause instanceof Error ? cause.message : "Could not check the products.");
+      }
+    }
     finally { if (controller.current === job) { controller.current = null; setProcessing(false); } }
   }
   async function exportFile() {
@@ -246,6 +266,8 @@ export default function BarcodePage() {
     clearExport(); setProcessing(true);
     const job = new AbortController();
     controller.current = job;
+    const tracking = beginToolOperation("export");
+    let partial = false;
     try {
       const { labelsPdf, labelPng, labelSvg, labelsZip } = await import("@/src/components/tools/processors/business/label-export");
       let blob: Blob, ext: string;
@@ -268,6 +290,7 @@ export default function BarcodePage() {
         const zip = await labelsZip(outcomes, format === "png-zip" ? "png" : "svg", Number(dpi), safeFilename,
           (done, total) => setProgress(`Prepared ${done} of ${total} labels…`), job.signal);
         setExportErrors(zip.failures);
+        partial = zip.failures.length > 0;
         setProgress(`${zip.exported} files ready${zip.failures.length ? `. ${zip.failures.length} could not be exported.` : "."}`);
         blob = zip.blob;
       } else {
@@ -277,7 +300,14 @@ export default function BarcodePage() {
       }
       job.signal.throwIfAborted();
       output.ready(blob, safeFilename(filename, ext));
-    } catch (cause) { if (!job.signal.aborted) setError((cause as Error).message); }
+      if (partial) tracking.error("partial_failure");
+      else tracking.complete(analyticsFileFormat(ext));
+    } catch (cause) {
+      if (!job.signal.aborted) {
+        tracking.error();
+        setError((cause as Error).message);
+      }
+    }
     finally { if (controller.current === job) { controller.current = null; setProcessing(false); } }
   }
 
@@ -332,7 +362,9 @@ export default function BarcodePage() {
           </FormSection>
         </> : <FormSection id="label-import" number={next()} title="Products" description="Import a spreadsheet, map its columns, then check every row.">
           {!input && <>
-            <TableImporter label="Choose product spreadsheet" onImport={(source) => updateFrom(source, 0, 0)} />
+            <TableImporter label="Choose product spreadsheet" onImport={(source) => updateFrom(source, 0, 0)}
+              sample={{ label: "Load sample label spreadsheet", name: "sample-label-products.csv", csv: encodeDelimited(sampleLabelRows) }} />
+            <p className="text-sm text-muted-foreground">The sample has two cleaned product rows and three label copies. Generate the labels, then check the PDF sheet and print one at Actual size.</p>
             <p className="text-sm text-muted-foreground">Need a starting point? Download a sample with every supported column:{" "}
               <button type="button" className="font-medium text-primary hover:underline dark:text-blue-300" onClick={() => sample.ready(new Blob([encodeDelimited(sampleRows)], { type: "text/csv;charset=utf-8" }), "barcode-import-template.csv")}>Prepare sample CSV</button>{" · "}
               <button type="button" className="font-medium text-primary hover:underline dark:text-blue-300" onClick={() => void import("@/src/components/tools/processors/tabular/xlsx").then(({ writeXlsx }) => writeXlsx(sampleRows)).then((blob) => sample.ready(blob, "barcode-import-template.xlsx")).catch((cause: Error) => setError(cause.message))}>Prepare sample XLSX</button>

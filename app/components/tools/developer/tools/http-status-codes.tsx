@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { httpClasses, searchStatuses } from "@/src/components/tools/processors/developer/http-status";
 import { CopyButton, Segmented, fieldClass } from "../ui";
@@ -11,7 +12,9 @@ export default function HttpStatusCodes() {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("all");
   const [showUnofficial, setShowUnofficial] = useState<"yes" | "no">("yes");
-  const results = useMemo(() => searchStatuses(query, group).filter((status) => showUnofficial === "yes" || status.status !== "unofficial"), [query, group, showUnofficial]);
+  const resultsObservation = useMemo(() => measureToolResult(() => searchStatuses(query, group).filter((status) => showUnofficial === "yes" || status.status !== "unofficial")), [query, group, showUnofficial]);
+  const results = resultsObservation.value;
+  useToolResult("search", resultsObservation, query.trim() || group !== "all" || showUnofficial !== "yes" ? "complete" : false);
 
   return (
     <div className="grid min-w-0 gap-5">

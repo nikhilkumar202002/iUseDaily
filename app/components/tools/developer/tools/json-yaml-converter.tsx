@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useState } from "react";
 import { jsonToYaml, yamlToJson, type YamlIssue } from "@/src/components/tools/processors/developer/yaml-json";
 import { JsonWarnings, useParsedJson } from "../json-view";
@@ -36,14 +38,25 @@ export default function JsonYamlConverter() {
 
   useEffect(() => {
     let cancelled = false;
+    const format = direction === "json-yaml" ? "yaml" : "json";
+    const hasInput = direction === "json-yaml" ? Boolean(parsed.result) : Boolean(yamlInput.trim());
+    const tracking = hasInput ? beginToolOperation("convert", format) : undefined;
     const run = async (): Promise<Output> => {
       if (direction === "json-yaml") return parsed.result ? { text: await jsonToYaml(parsed.result.root, Number(indent)) } : {};
       if (!yamlInput.trim()) return {};
       const result = await yamlToJson(yamlInput, Number(indent));
       return "error" in result && result.error ? { error: result.error } : { text: result.json, issues: result.issues, warnings: result.warnings, documents: result.documents };
     };
-    run().then((value) => { if (!cancelled) setOutput(value); })
-      .catch((error: Error) => { if (!cancelled) setOutput({ error: { message: error.message } }); });
+    run().then((value) => {
+      if (cancelled) return;
+      setOutput(value);
+      if (value.error) tracking?.error("invalid_input");
+      else if (value.text !== undefined) tracking?.complete();
+    }).catch((error: Error) => {
+      if (cancelled) return;
+      tracking?.error();
+      setOutput({ error: { message: error.message } });
+    });
     return () => { cancelled = true; };
   }, [direction, parsed.result, yamlInput, indent]);
 

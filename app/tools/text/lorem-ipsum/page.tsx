@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation, copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useMemo,
@@ -200,9 +201,16 @@ export default function LoremIpsumPage() {
   const handleGenerate = useCallback(
     (overrideOpts?: Partial<LoremIpsumOptions>) => {
       const merged = { ...currentOptions, ...overrideOpts };
-      const generated = generateLoremIpsum(merged);
-      setOutputText(generated);
-      setCopied(false);
+      const tracking = beginToolOperation("generate");
+      try {
+        const generated = generateLoremIpsum(merged);
+        setOutputText(generated);
+        setCopied(false);
+        tracking.complete();
+      } catch (error) {
+        tracking.error();
+        throw error;
+      }
     },
     [currentOptions]
   );
@@ -281,7 +289,7 @@ export default function LoremIpsumPage() {
   const handleCopy = useCallback(async () => {
     if (!outputText) return;
     try {
-      await navigator.clipboard.writeText(outputText);
+      await copyToolText(outputText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

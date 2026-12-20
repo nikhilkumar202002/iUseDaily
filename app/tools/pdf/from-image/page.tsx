@@ -1,10 +1,13 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, FilePlus, GripVertical, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { ToolPageLayout, ToolSidebar, type ToolMetadata } from "@/app/components/tool-detail";
 import { tools } from "@/app/config/tools";
+import { applicationSamples } from "@/app/config/application-samples";
 import { FileUpload, ProcessingButton, ResultPanel, ToolError, type ProcessingResult } from "@/src/components/tools/shared";
 import { formatBytes } from "@/src/components/tools/processors/other/other-utils";
 import { imagePdfAccept, imagePdfLimits, inspectImageFile, type InspectedImage } from "@/src/components/tools/processors/pdf/image-input";
@@ -20,7 +23,8 @@ const { maxFiles, maxFileMB, maxTotalMB, maxImagePixels, maxTotalPixels, maxEdge
 const tool = tools.find(({ id }) => id === "image-to-pdf")!;
 const metadata: ToolMetadata = {
   ...tool,
-  heading: "Convert Multiple Images to PDF",
+  heading: "JPG to PDF — Combine Multiple Images",
+  description: "Combine JPG, PNG and WebP images into one PDF. Arrange the pages, choose a layout and check the downloaded file before submitting it.",
   categoryHref: "/tools?category=PDF",
   badge: "",
   instructions: [
@@ -40,6 +44,7 @@ const metadata: ToolMetadata = {
     { question: "Can I convert images to PDF on my mobile phone?", answer: "Yes. Use the file picker, tap the arrow controls to arrange pages, and save the downloaded PDF. Choose JPG, PNG or WebP when exporting from your camera or photo library." },
     { question: "Will the converted PDF have selectable text?", answer: "The converter builds image-only pages. Run OCR separately if you need to search or select text." },
     { question: "How do I fit a whole receipt without cutting off the edges?", answer: "Use a page size and orientation suited to the receipt, leave enough margin and select a fit that keeps the entire image visible." },
+    { question: "Why is the PDF larger than expected?", answer: "Each page includes image data, and the PDF adds document structure. Try a lower quality setting or compress oversized source images first. Open the PDF and check the smallest lettering before using it." },
   ],
   privacyNote: "Images, filenames and the generated PDF stay in your browser.",
 };
@@ -243,6 +248,7 @@ export default function ImageToPdfPage() {
     setProgress({ percent: 0, message: "Loading the PDF converter…" });
     const controller = new AbortController();
     activeConversion.current = controller;
+    const tracking = beginToolOperation("convert", "pdf");
     try {
       const next = await convertImagesToPdf(images, {
         ...settings,
@@ -256,7 +262,9 @@ export default function ImageToPdfPage() {
       }
       if (next.downloadUrl) urls.current.add(next.downloadUrl);
       setResult(next);
+      tracking.complete();
     } catch (error) {
+      if (!controller.signal.aborted) tracking.error();
       if (mounted.current) setConversionError(error instanceof Error ? error.message : "Could not create the PDF.");
     } finally {
       operation.current = false;
@@ -273,13 +281,14 @@ export default function ImageToPdfPage() {
           maxSizeMB={maxFileMB}
           maxFiles={maxFiles}
           validateSelection={false}
-          compact={images.length > 0}
+          compact
           disabled={progress !== null}
           isReading={reading}
           onFilesSelected={addImages}
           title="Drop your images here"
-          browseLabel={images.length ? "Add more images" : "Browse images"}
+          browseLabel={images.length ? "Add more images" : "Choose JPG, PNG or WebP images"}
           acceptedTypesLabel="JPG, JPEG, PNG, WebP"
+          samples={images.length === 0 ? [applicationSamples.images] : undefined}
         />
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
@@ -298,6 +307,7 @@ export default function ImageToPdfPage() {
         <section aria-labelledby="image-page-order" className="space-y-3">
           <h2 id="image-page-order" className="text-base font-semibold">Page order</h2>
           <p className="text-sm text-muted-foreground">{images.length} of {maxFiles} images · {formatBytes(totalBytes)}</p>
+          <p className="text-sm text-muted-foreground">Page 1 appears first in the PDF. Use the arrow buttons on a phone or sort the numbered sample files by name.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={toolbarButton} disabled={busy || images.length < 2} onClick={() => {
               updateImages([...images].sort((a, b) => byFilename.compare(a.file.name, b.file.name)), "Sorted images by filename.");
@@ -451,6 +461,7 @@ export default function ImageToPdfPage() {
     <ToolPageLayout
       tool={metadata}
       layout="stacked"
+      compactWorkspace
       workspaceContent={workspace}
       sidebarContent={sidebar}
       resultContent={result && (
@@ -458,7 +469,7 @@ export default function ImageToPdfPage() {
           <ResultPanel
             result={result}
             title="Your PDF is ready"
-            subtitle={`${result.itemCount} ${result.itemCount === 1 ? "image converted" : "images converted"} into ${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}.`}
+            subtitle={`${result.itemCount} ${result.itemCount === 1 ? "image converted" : "images converted"} into ${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}. Open the PDF to verify page order and readability, then compare the file size with your upload limit.`}
             downloadLabel="Download PDF"
             previewLabel={navigator.pdfViewerEnabled ? "Preview PDF (new tab)" : undefined}
             resetLabel="Convert again"

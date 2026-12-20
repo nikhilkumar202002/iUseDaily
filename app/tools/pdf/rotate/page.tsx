@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   RotateCw,
@@ -269,6 +270,7 @@ export default function RotatePdfPage() {
     setStatusMessage(`Applying ${angle}° rotation to ${resolved.pages.length} pages...`);
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("rotate", "pdf");
     try {
       const rotateResult = await rotatePdfFile(file.file, {
         angle,
@@ -284,8 +286,10 @@ export default function RotatePdfPage() {
       activeUrlRef.current = rotateResult.downloadUrl || null;
       setResult(rotateResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to rotate PDF document.";
       setErrorMessage(msg);
       setStatus("error");

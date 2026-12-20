@@ -53,7 +53,7 @@ export function PdfPreview({ file }: { file: File }) {
   const zooms = ["75", "100", "125", "150"];
   const level = zooms.indexOf(zoom);
   return <div className="grid min-w-0 gap-2">
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-1.5 py-1">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-1.5 py-1">
       <div className="flex items-center gap-0.5">
         <IconButton label="Previous page" icon={ChevronLeft} disabled={!pdf || visible <= 1} onClick={() => setPage(visible - 1)} />
         <span className="min-w-20 text-center text-xs font-medium tabular-nums text-muted-foreground" role="status">{error ? "Preview unavailable" : pdf ? `Page ${visible} of ${pdf.numPages}` : "Opening…"}</span>

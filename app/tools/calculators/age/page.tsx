@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Cake,
@@ -162,13 +164,17 @@ function AgeCalculatorContent() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const ageResult: AgeResult = useMemo(() => {
+  const ageResultObservation = useMemo(() => measureToolResult(() => {
     return calculateAge(dob, asOfDate);
-  }, [dob, asOfDate]);
+  }), [dob, asOfDate]);
+  const ageResult: AgeResult = ageResultObservation.value;
+  useToolResult("calculate", ageResultObservation, dob && asOfDate ? (ageResult.isValid ? "complete" : "invalid_input") : false);
 
-  const diffResult: DateDifferenceResult = useMemo(() => {
+  const diffResultObservation = useMemo(() => measureToolResult(() => {
     return calculateDateDifference(diffDate1, diffDate2);
-  }, [diffDate1, diffDate2]);
+  }), [diffDate1, diffDate2]);
+  const diffResult: DateDifferenceResult = diffResultObservation.value;
+  useToolResult("calculate", diffResultObservation, showDateDifference && diffDate1 && diffDate2 ? (diffResult.isValid ? "complete" : "invalid_input") : false);
 
   // Day of week born
   const dayBorn = useMemo(() => {
@@ -191,7 +197,7 @@ function AgeCalculatorContent() {
   const copyAgeToClipboard = useCallback(async () => {
     if (!ageResult.isValid) return;
     try {
-      await navigator.clipboard.writeText(
+      await copyToolText(
         `Age: ${ageResult.years} years, ${ageResult.months} months, ${ageResult.days} days (${ageResult.totalDays.toLocaleString()} days total)`
       );
       setCopiedAge(true);
@@ -228,7 +234,7 @@ function AgeCalculatorContent() {
           : `Days Remaining: ${ageResult.daysUntilNextBirthday} days (Turning ${ageResult.turningAge})`,
       ].join("\n");
 
-      await navigator.clipboard.writeText(summaryText);
+      await copyToolText(summaryText);
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {
@@ -239,7 +245,7 @@ function AgeCalculatorContent() {
   const copyDateDifference = useCallback(async () => {
     if (!diffResult.isValid) return;
     try {
-      await navigator.clipboard.writeText(
+      await copyToolText(
         `Date Difference: ${diffResult.formattedDifference} (${diffResult.totalDays.toLocaleString()} days)`
       );
       setCopiedDiff(true);

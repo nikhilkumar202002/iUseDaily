@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useMemo,
@@ -205,10 +207,12 @@ export default function RemoveDuplicatesPage() {
     ]
   );
 
-  const result = useMemo(
-    () => removeDuplicateLines(inputText, options),
+  const resultObservation = useMemo(
+    () => measureToolResult(() => removeDuplicateLines(inputText, options)),
     [inputText, options]
   );
+  const result = resultObservation.value;
+  useToolResult("clean", resultObservation, inputText.length > 0 ? "complete" : false);
 
   const { output: outputText, stats } = result;
   const isEmpty = inputText === "";
@@ -283,7 +287,7 @@ export default function RemoveDuplicatesPage() {
   const handleCopy = useCallback(async () => {
     if (!outputText) return;
     try {
-      await navigator.clipboard.writeText(outputText);
+      await copyToolText(outputText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

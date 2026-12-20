@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useState } from "react";
 import { markdownDocument, renderMarkdown, sampleMarkdown } from "@/src/components/tools/processors/developer/markdown";
 import { CheckField, CodeEditor, CopyButton, DownloadButton, EditorPanel, ImportButton, Notice, ResetButton, SampleButton, Segmented, useDebounced } from "../ui";
@@ -49,12 +51,19 @@ export default function MarkdownPreview() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const tracking = source.trim() ? beginToolOperation("render", "html") : undefined;
       try {
         const html = source ? await renderMarkdown(source) : "";
         const { clean, blocked } = await sanitize(html, allowRemote);
-        if (!cancelled) setRendered({ html: clean, blocked });
+        if (!cancelled) {
+          setRendered({ html: clean, blocked });
+          tracking?.complete();
+        }
       } catch (error) {
-        if (!cancelled) setRendered({ html: "", blocked: 0, error: (error as Error).message });
+        if (!cancelled) {
+          tracking?.error();
+          setRendered({ html: "", blocked: 0, error: (error as Error).message });
+        }
       }
     })();
     return () => { cancelled = true; };

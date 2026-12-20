@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { diffCode, unifiedPatch, type CodeDiff, type DiffRow } from "@/src/components/tools/processors/developer/code-diff";
 import { CheckField, CodeEditor, CopyButton, DownloadButton, EditorPanel, ImportButton, Notice, ResetButton, SampleButton, Segmented, StatList, fieldClass, useDebounced } from "../ui";
@@ -41,14 +42,16 @@ export default function CodeDiffChecker() {
   const a = useDebounced(original, 300);
   const b = useDebounced(modified, 300);
 
-  const result = useMemo((): { diff?: CodeDiff; patch?: string; error?: string } | undefined => {
+  const resultObservation = useMemo(() => measureToolResult((): { diff?: CodeDiff; patch?: string; error?: string } | undefined => {
     if (!a && !b) return undefined;
     try {
       return { diff: diffCode(a, b, ignoreWhitespace), patch: unifiedPatch(a, b, names, ignoreWhitespace) };
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [a, b, ignoreWhitespace, names]);
+  }), [a, b, ignoreWhitespace, names]);
+  const result = resultObservation.value;
+  useToolResult("compare", resultObservation, result ? (Boolean(result.diff) ? "complete" : "invalid_input") : false);
   const diff = result?.diff;
 
   return (

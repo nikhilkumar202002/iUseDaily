@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Tag,
@@ -165,7 +167,7 @@ export default function DiscountCalculatorPage() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const baseResult: BaseDiscountResult | null = useMemo(() => {
+  const baseResultObservation = useMemo(() => measureToolResult(() => {
     switch (mode) {
       case "discounted-price": {
         const orig = parseFloat(m1Original);
@@ -197,9 +199,11 @@ export default function DiscountCalculatorPage() {
       default:
         return null;
     }
-  }, [mode, currency, m1Original, m1Discount, m2Original, m2Sale, m3Final, m3Discount]);
+  }), [mode, currency, m1Original, m1Discount, m2Original, m2Sale, m3Final, m3Discount]);
+  const baseResult: BaseDiscountResult | null = baseResultObservation.value;
+  useToolResult("calculate", baseResultObservation, baseResult !== null && mode !== "sequential-discount" ? (baseResult.isValid ? "complete" : "invalid_input") : false);
 
-  const sequentialResult: SequentialDiscountResult | null = useMemo(() => {
+  const sequentialResultObservation = useMemo(() => measureToolResult(() => {
     if (mode !== "sequential-discount") return null;
     const orig = parseFloat(m4Original);
     const d1 = parseFloat(m4Discount1);
@@ -216,7 +220,9 @@ export default function DiscountCalculatorPage() {
       discounts: discs,
       currency,
     });
-  }, [mode, currency, m4Original, m4Discount1, m4Discount2, m4Discount3]);
+  }), [mode, currency, m4Original, m4Discount1, m4Discount2, m4Discount3]);
+  const sequentialResult: SequentialDiscountResult | null = sequentialResultObservation.value;
+  useToolResult("calculate", sequentialResultObservation, sequentialResult !== null && mode === "sequential-discount" ? (sequentialResult.isValid ? "complete" : "invalid_input") : false);
 
   const activeResult = mode === "sequential-discount" ? sequentialResult : baseResult;
 
@@ -255,7 +261,7 @@ export default function DiscountCalculatorPage() {
           : mode === "original-price"
           ? activeResult.formattedOriginalPrice
           : activeResult.formattedFinalPrice;
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedPrice(true);
       setTimeout(() => setCopiedPrice(false), 2000);
     } catch {
@@ -282,7 +288,7 @@ export default function DiscountCalculatorPage() {
         `Explanation: ${activeResult.explanation}`,
       ].join("\n");
 
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {

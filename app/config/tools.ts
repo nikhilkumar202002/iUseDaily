@@ -110,8 +110,8 @@ export const tools: Tool[] = [
     href: "/tools/business/barcode-label-studio",
     description: "Generate product barcodes, QR codes, price tags and printable labels individually or in bulk.",
     seo: {
-      title: "Free Barcode Generator & Bulk Barcode Label Maker",
-      description: "Generate Code 128, UPC and other barcodes. Import XLSX or CSV, check each row, and export printable label sheets or individual label images.",
+      title: "Bulk Barcode Label Maker – Excel, CSV & PDF",
+      description: "Create product barcode labels from Excel or CSV. Map SKUs, validate Code 128 or retail codes and export printable PDF sheets or individual label images.",
       audience: "Retailers and inventory teams",
       features: ["XLSX and CSV import", "Barcode value validation", "Printable PDF label sheets"],
     },
@@ -121,8 +121,8 @@ export const tools: Tool[] = [
     href: "/tools/business/document-generator",
     description: "Create professional invoices, quotations, estimates, receipts and other business documents with instant PDF export.",
     seo: {
-      title: "Free Invoice & Quotation Generator – PDF",
-      description: "Create professional invoices, quotations, estimates, purchase orders and receipts online. Customize your branding and download ready-to-use PDFs.",
+      title: "Invoice & Quotation Generator – Free PDF",
+      description: "Create an invoice or quotation online. Add items, taxes and discounts, choose a template and review your PDF before downloading it from your browser.",
     },
   },
   {
@@ -130,8 +130,8 @@ export const tools: Tool[] = [
     href: "/tools/data/excel-csv-cleaner",
     description: "Clean spreadsheets, remove duplicates, validate records and transform Excel or CSV data directly in your browser.",
     seo: {
-      title: "Free Excel & CSV Data Cleaner Online",
-      description: "Remove duplicate records, clean spreadsheet data, validate emails and transform Excel or CSV files securely in your browser.",
+      title: "Excel & CSV Cleaner – Remove Duplicate Rows",
+      description: "Clean Excel and CSV files in your browser. Preview duplicate rows by SKU or full row, validate worksheet data and export while keeping leading zeros.",
     },
   },
   // PDF TOOLS
@@ -142,7 +142,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/merge",
     icon: Files,
-    seo: { title: "Merge PDF Files Online – Combine PDFs Free", description: "Combine multiple PDF files into one document in your browser. Reorder the files, add optional bookmarks and download the merged PDF without uploading it." },
+    seo: { title: "Merge PDF Online – Combine PDF Files Free", description: "Use this free PDF merger to combine multiple PDF files in your browser. Reorder files, add optional bookmarks and download one combined PDF." },
     popular: true,
     featured: true,
   },
@@ -153,7 +153,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/split",
     icon: Scissors,
-    seo: { title: "Split PDF Online – Extract Pages or Ranges", description: "Extract selected pages, save every page as its own file or divide a PDF into custom page ranges. Free, no sign-up and processed in your browser." },
+    seo: { title: "Split PDF Online – Extract Pages or Ranges", description: "Use this free PDF splitter to extract selected PDF pages, save each page separately or split a document into custom ranges in your browser." },
   },
   {
     id: "pdf-compress",
@@ -163,8 +163,8 @@ export const tools: Tool[] = [
     href: "/tools/pdf/compress",
     icon: FileMinus,
     seo: {
-      title: "Compress PDF Online Free – Reduce PDF File Size",
-      description: "Reduce PDF file size with free browser-based structural optimization. Compare the result before downloading. Photo-heavy PDFs may shrink very little.",
+      title: "Compress PDF Online – Reduce PDF File Size",
+      description: "Compress a PDF online with browser-based structural optimization. Compare the original and output sizes before downloading. Results vary for scans.",
       audience: "Students, applicants and office professionals",
       features: ["PDF structural optimization", "Original and output size comparison"],
     },
@@ -177,7 +177,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/rotate",
     icon: RotateCw,
-    seo: { title: "Rotate PDF Pages Online – Fix Page Orientation", description: "Rotate all pages, odd or even pages, or custom page ranges of a PDF by 90°, 180° or 270°. Existing rotation is respected and quality is unchanged." },
+    seo: { title: "Rotate PDF Online – Change Page Orientation", description: "Rotate PDF pages by 90°, 180° or 270° to correct sideways scans. Apply the change to every page, odd or even pages, or a custom page range." },
   },
   {
     id: "pdf-to-image",
@@ -186,15 +186,15 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/to-image",
     icon: FileImage,
-    seo: { title: "PDF to JPG & PNG – Convert PDF Pages to Images", description: "Convert PDF pages into PNG or JPG images at the resolution you choose, then download single pages or a ZIP. Pages are rendered in your browser." },
+    seo: { title: "PDF to Image Converter – PDF to JPG or PNG", description: "Convert PDF pages to JPG or PNG images at your chosen resolution. Download single pages or a ZIP. Pages are rendered in your browser." },
   },
   {
     id: "image-to-pdf",
     name: "Image to PDF",
     description: "Convert multiple JPG, PNG and WebP images into one PDF online for free. Reorder images, customize page size and margins, and download your PDF securely.",
     seo: {
-      title: "JPG to PDF – Convert Multiple Images to PDF Free",
-      description: "Combine JPG, PNG and WebP images into one PDF. Reorder photos, set page size and margins, and download the finished PDF directly from your browser.",
+      title: "JPG to PDF – Combine Multiple Images Online",
+      description: "Convert JPG, PNG and WebP into one PDF in your browser. Reorder pages, set page size and margins, and check the download before submitting.",
       audience: "Students and office professionals",
       features: ["JPG, PNG and WebP input", "Image reordering", "Page size, orientation and margins"],
     },
@@ -209,7 +209,7 @@ export const tools: Tool[] = [
     category: "PDF",
     href: "/tools/pdf/to-text",
     icon: FileOutput,
-    seo: { title: "PDF to Text – Extract Text from PDF Online", description: "Extract selectable text from a PDF with paragraph reconstruction and word counts, then copy it or download a TXT file. Scanned images need OCR first." },
+    seo: { title: "PDF to Text Converter – Extract PDF Text", description: "Extract selectable text from a PDF and copy it or download a TXT file. Review paragraph breaks and word counts. Scanned pages need OCR first." },
   },
   {
     id: "pdf-protect",
@@ -225,13 +225,13 @@ export const tools: Tool[] = [
   {
     id: "image-compress",
     name: "Image Compressor",
-    description: "Reduce image size while preserving quality.",
+    description: "Reduce the file size of JPG, PNG and WebP images and check the output against your upload limit.",
     category: "Image",
     href: "/tools/image/compress",
     icon: FileImage,
     seo: {
-      title: "Compress Image to 50KB Online Free",
-      description: "Compress JPG, PNG and WebP images in your browser. Set a 50 KB target or another limit, adjust dimensions and check which files meet the target.",
+      title: "Compress Image Online – Try a 50 KB Target",
+      description: "Compress JPG, PNG and WebP images in your browser. Try a 50 KB target or another limit, adjust dimensions and compare the actual result.",
       audience: "Applicants and designers",
       features: ["JPG, PNG and WebP compression", "Target file size presets", "Maximum width and height"],
     },
@@ -245,7 +245,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/resize",
     icon: Image,
-    seo: { title: "Resize Image Online – Pixels, Percent or Preset", description: "Resize JPG, PNG and WebP images to exact pixel dimensions, by percentage or with social media presets. Lock the aspect ratio to avoid stretching." },
+    seo: { title: "Resize Image Online – Pixels, Percent or Preset", description: "Change image dimensions with a free photo resizer. Resize JPG, PNG or WebP by exact pixels, percentage or preset and keep the aspect ratio." },
   },
   {
     id: "image-crop",
@@ -254,7 +254,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/crop",
     icon: Scissors,
-    seo: { title: "Crop Image Online – Exact Size & Aspect Ratio", description: "Crop JPG, PNG and WebP images with an interactive frame, preset or custom aspect ratios, zoom and rotation. Download the crop at its exact pixel size." },
+    seo: { title: "Crop Image Online – Free Photo Cropper", description: "Crop JPG, PNG or WebP pictures to exact dimensions using a free image cropper with custom aspect ratios, zoom and rotation. Download the cropped image." },
   },
   {
     id: "image-convert",
@@ -263,7 +263,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/convert",
     icon: RefreshCw,
-    seo: { title: "Image Converter – Convert to JPG, PNG or WebP", description: "Convert JPG, PNG, WebP, BMP and GIF images to JPG, PNG or WebP with quality control and transparency handling. Conversion runs locally in your browser." },
+    seo: { title: "Image Converter Online – JPG, PNG & WebP", description: "Convert JPG to PNG, PNG to JPG or other supported image formats in your browser. Adjust output quality and choose how to handle transparency." },
   },
   {
     id: "image-rotate",
@@ -272,7 +272,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/rotate",
     icon: RotateCw,
-    seo: { title: "Rotate & Flip Images Online – JPG, PNG, WebP", description: "Rotate images by 90° or 180° and mirror them horizontally or vertically, one by one or in a batch, with a live preview before you download." },
+    seo: { title: "Rotate Image Online – Rotate & Flip Photos", description: "Change image orientation by rotating photos 90° or 180° or flipping them horizontally or vertically. Preview a single image or process a batch." },
   },
   {
     id: "image-base64",
@@ -281,7 +281,7 @@ export const tools: Tool[] = [
     category: "Image",
     href: "/tools/image/base64",
     icon: FileInput,
-    seo: { title: "Image to Base64 Converter – Data URI Online", description: "Convert JPG, PNG, WebP, GIF or SVG images to Base64 text and data URIs ready for HTML, CSS or JSON. Encoding happens in your browser." },
+    seo: { title: "Image to Base64 Converter – Encode a Data URI", description: "Convert JPG, PNG, WebP, GIF or SVG images to Base64 text and data URIs for HTML, CSS or JSON. The Base64 image encoder runs in your browser." },
   },
 
   {
@@ -320,7 +320,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/word-counter",
     icon: Type,
-    seo: { title: "Word Counter – Count Words & Characters Online", description: "Count words, characters, sentences and paragraphs as you type, with reading and speaking time estimates. Unicode-aware and private to your browser." },
+    seo: { title: "Word Counter Online – Count Words in Real Time", description: "Count words, characters, sentences and paragraphs as you type. This online word counter also estimates reading and speaking time in your browser." },
     popular: true,
     featured: true,
   },
@@ -331,7 +331,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/character-counter",
     icon: FileText,
-    seo: { title: "Character Counter – With and Without Spaces", description: "Count characters with and without spaces, words, lines and UTF-8 bytes, and check length against X, SMS, Instagram and LinkedIn limits." },
+    seo: { title: "Character Counter Online – With & Without Spaces", description: "Count characters with and without spaces, letters, words, lines and UTF-8 bytes. Check your text against limits for SMS and social platforms." },
   },
   {
     id: "case-converter",
@@ -340,7 +340,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/case-converter",
     icon: CaseSensitive,
-    seo: { title: "Case Converter – Upper, Lower, Title & camelCase", description: "Convert text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, snake_case, kebab-case and more in real time. Accents and emoji are kept." },
+    seo: { title: "Text Case Converter – Upper, Lower & Title Case", description: "Convert text to uppercase, lowercase, title case, sentence case, camelCase and more. Paste your text for instant results, with accents and emoji kept." },
   },
   {
     id: "duplicate-lines",
@@ -349,7 +349,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/remove-duplicates",
     icon: Copy,
-    seo: { title: "Remove Duplicate Lines – Clean Lists Online", description: "Remove repeated lines from lists and text. Match exactly or ignore case and extra spaces, and keep the first or last occurrence or only unique lines." },
+    seo: { title: "Remove Duplicate Lines – Clean Text Lists Online", description: "Remove repeated lines from your text or keep only unique lines. Match exactly or ignore case and outer spaces, then copy your cleaned list." },
   },
   {
     id: "text-compare",
@@ -358,7 +358,7 @@ export const tools: Tool[] = [
     category: "Text",
     href: "/tools/text/compare",
     icon: GitCompare,
-    seo: { title: "Text Compare – Find Differences Between Texts", description: "Compare two texts side by side and highlight line, word or character differences, with a similarity score and an exportable unified patch." },
+    seo: { title: "Text Comparison Tool – Compare Text Online", description: "Compare text online with a side-by-side difference checker. Highlight line, word or character changes, check similarity and export a unified patch." },
   },
   {
     id: "lorem-ipsum",
@@ -378,7 +378,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/percentage",
     icon: Percent,
-    seo: { title: "Percentage Calculator – Increase & Decrease", description: "Work out a percentage of a number, what percent one value is of another, percentage increase or decrease and reverse percentages, with every step shown." },
+    seo: { title: "Percentage Calculator Online – Change & Reverse", description: "Calculate a percentage of a number, work out what percent one value is of another, and find percentage increase, decrease or an original value." },
     popular: true,
   },
   {
@@ -388,7 +388,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/age",
     icon: Cake,
-    seo: { title: "Age Calculator – Exact Age in Years and Days", description: "Calculate exact age in years, months and days from a date of birth, with leap years handled correctly, total days lived and a next-birthday countdown." },
+    seo: { title: "Age Calculator Online – From Date of Birth", description: "Calculate your exact age from your date of birth in years, months and days. See your total days lived and how long you have until your next birthday." },
   },
   {
     id: "bmi",
@@ -397,7 +397,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/bmi",
     icon: Scale,
-    seo: { title: "BMI Calculator for Adults – Metric & Imperial", description: "Calculate adult body mass index in kg and cm or lb, ft and in, and see the WHO category on a visual range. A screening estimate, not a medical diagnosis." },
+    seo: { title: "BMI Calculator Online – Metric & Imperial", description: "Calculate adult body mass index with a BMI calculator that supports metric and imperial units. View the WHO category as a screening estimate." },
   },
   {
     id: "discount",
@@ -424,7 +424,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/loan-emi",
     icon: Wallet,
-    seo: { title: "Loan EMI Calculator – Monthly Payment & Schedule", description: "Calculate monthly EMI, total interest and a month-by-month amortization schedule for home, car, personal or education loans in INR, USD, EUR and more." },
+    seo: { title: "EMI Calculator Online – Monthly Loan Payments", description: "Use the loan EMI calculator to estimate monthly payments, total interest and an amortization schedule for home, car, personal or education loans." },
   },
   {
     id: "date-difference",
@@ -433,7 +433,7 @@ export const tools: Tool[] = [
     category: "Calculators",
     href: "/tools/calculators/date-difference",
     icon: CalendarDays,
-    seo: { title: "Date Difference Calculator – Days Between Dates", description: "Find the exact years, months and days between two dates, or add and subtract days, weeks, months or years with correct leap-year calendar arithmetic." },
+    seo: { title: "Online Date Calculator – Days Between Dates", description: "Calculate the difference between two dates in years, months and days, or add and subtract days, weeks, months and years from a starting date." },
   },
 
   // OTHER TOOLS
@@ -444,7 +444,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/qr-generator",
     icon: QrCode,
-    seo: { title: "QR Code Generator – URL, Wi-Fi, vCard, PNG & SVG", description: "Create QR codes for links, text, Wi-Fi, email, phone, SMS and vCard contacts, with custom colours. Download a print-ready SVG or a PNG up to 1024 px." },
+    seo: { title: "Free QR Code Generator – PNG & SVG", description: "Create QR codes online for links, text, Wi-Fi and vCard contacts. Customize colours and download your code as a PNG or print-ready SVG." },
     popular: true,
   },
   {
@@ -454,7 +454,7 @@ export const tools: Tool[] = [
     category: "Other",
     href: "/tools/other/password-generator",
     icon: ShieldCheck,
-    seo: { title: "Strong Password Generator – Random & Secure", description: "Generate random passwords and PINs with the Web Crypto API. Choose length and character sets, exclude look-alike characters and see the entropy estimate." },
+    seo: { title: "Strong Password Generator – Random & Secure", description: "Generate strong random passwords or PINs in your browser with Web Crypto. Choose the length and character sets, then check the estimated entropy." },
   },
   {
     id: "time-converter",

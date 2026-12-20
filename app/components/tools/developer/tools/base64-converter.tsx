@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { beginToolOperation } from "@/src/lib/analytics";
 import { useMemo, useRef, useState } from "react";
 import { Download, FileUp } from "lucide-react";
 import { base64ToBytes, bytesToBase64, bytesToText, encodingLimits, sniffBytes, textToBase64, type Base64Variant } from "@/src/components/tools/processors/developer/encoding";
@@ -15,7 +17,7 @@ export default function Base64Converter() {
   const [reading, setReading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const result = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     if (!input) return undefined;
     if (input.length > encodingLimits.characters) return { error: "Input is limited to 10 MB." };
     try {
@@ -26,16 +28,21 @@ export default function Base64Converter() {
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [input, direction, variant, urlSafe]);
+  }), [input, direction, variant, urlSafe]);
+  const result = resultObservation.value;
+  useToolResult(direction, resultObservation, result ? (!result.error ? "complete" : "invalid_input") : false);
 
   async function encodeFile(selected: File) {
     setFileError(undefined);
     if (selected.size > encodingLimits.fileBytes) return setFileError(`“${selected.name}” is larger than 10 MB.`);
     setReading(true);
+    const tracking = beginToolOperation("encode");
     try {
       const bytes = new Uint8Array(await selected.arrayBuffer());
       setFile({ name: selected.name, size: selected.size, base64: bytesToBase64(bytes, urlSafe) });
+      tracking.complete();
     } catch {
+      tracking.error();
       setFileError(`“${selected.name}” could not be read.`);
     } finally {
       setReading(false);

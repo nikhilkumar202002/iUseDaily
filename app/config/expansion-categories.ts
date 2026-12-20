@@ -14,7 +14,7 @@ export const expansionThemes = {
 export const expansionContent = {
   Data: {
     title: "Free Online Data Tools", eyebrow: "Spreadsheet cleanup and validation",
-    description: "Clean, validate, organize and transform spreadsheet data with private browser-based tools.",
+    description: "Clean and validate spreadsheets in your browser. Use data cleaning tools to remove duplicate records, compare sheets and transform Excel or CSV files.",
     overviewTitle: "Prepare clean data for your next import",
     overview: [
       "Exports from CRMs, payroll systems, point-of-sale terminals and online forms rarely arrive ready to use. Check missing fields, stray spaces and duplicate identifiers before you load contacts, employees or products into another system, and preview each change before it is applied.",
@@ -50,7 +50,7 @@ export const expansionContent = {
   },
   Business: {
     title: "Free Online Business Tools", eyebrow: "Documents, barcodes and labels",
-    description: "Create professional business documents, product labels and everyday business assets without installing additional software.",
+    description: "Use free business productivity tools to create invoices, quotations, barcodes and printable product labels directly in your browser.",
     overviewTitle: "Prepare documents and labels for everyday business",
     overview: [
       "Make an invoice, quotation, estimate, purchase order, delivery note, receipt or proforma invoice with your own branding, prices and tax labels. Totals are calculated in exact currency units, and the PDF preview shows each page, including repeated table headings on long item lists.",
@@ -87,7 +87,7 @@ export const expansionContent = {
   },
   Developer: {
     title: "Free Online Developer Tools", eyebrow: "Format, inspect, convert and generate",
-    description: "Format code, debug JSON, inspect tokens, generate identifiers and simplify everyday software development tasks with free browser-based developer utilities.",
+    description: "Use free coding tools to format code, validate JSON, decode JWTs, test regular expressions and generate identifiers in your browser.",
     overviewTitle: "Everyday developer utilities that keep your data local",
     overview: [
       "Debugging often means pasting a payload, token or query into a website. These tools process input in your browser instead: JSON is parsed without rounding large integers, JWTs are decoded without being sent anywhere, and regular expressions run in a time-limited worker so a runaway pattern cannot freeze the page.",

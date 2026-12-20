@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { breakingLevel, compareJson, differenceReport, type ArrayMode, type DifferenceKind, type JsonDifference } from "@/src/components/tools/processors/developer/json-compare";
 import { JsonWarnings, useParsedJson } from "./json-view";
@@ -50,10 +51,12 @@ export function JsonCompareWorkspace({ mode }: { mode: "json" | "api" }) {
   const b = useParsedJson(right);
   const labels = mode === "api" ? ["Old response (before)", "New response (after)"] : ["Original JSON", "Changed JSON"];
 
-  const result = useMemo(() => {
+  const resultObservation = useMemo(() => measureToolResult(() => {
     if (!a.result || !b.result) return undefined;
     return compareJson(a.result.root, b.result.root, { arrayMode, arrayKey: arrayKey.trim(), reportKeyOrder });
-  }, [a.result, b.result, arrayMode, arrayKey, reportKeyOrder]);
+  }), [a.result, b.result, arrayMode, arrayKey, reportKeyOrder]);
+  const result = resultObservation.value;
+  useToolResult("compare", resultObservation, result ? "complete" : a.error || b.error ? "invalid_input" : false);
 
   const rows = useMemo(() => (result?.differences ?? []).map((diff) => ({ diff, risk: breakingLevel(diff) })), [result]);
   const visible = rows.filter(({ diff, risk }) => filter === "all" ? true : filter === "breaking" ? risk.level !== "safe" : diff.kind === filter);

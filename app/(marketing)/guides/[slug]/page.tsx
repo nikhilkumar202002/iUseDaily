@@ -82,7 +82,7 @@ export default async function GuidePage({ params }: Props) {
           </ul>
         </nav>
         <div className="mt-8 space-y-7">
-          {guide.sections.map(({ title, body, list, ordered }, index) => {
+          {guide.sections.map(({ title, body, list, ordered, links }, index) => {
             const List = ordered ? "ol" : "ul";
             return (
               <section key={title} className="space-y-3">
@@ -93,6 +93,9 @@ export default async function GuidePage({ params }: Props) {
                     {list.map((item) => <li key={item}>{item}</li>)}
                   </List>
                 )}
+                {links && <ul className="space-y-2">
+                  {links.map(({ title, href }) => <li key={href}><Link className={link} href={href}>{title}</Link></li>)}
+                </ul>}
               </section>
             );
           })}

@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, {
   useState,
   useMemo,
@@ -162,9 +164,11 @@ export default function CaseConverterPage() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // ── Always convert from original input ──────────────────────────────────
-  const convertedText = useMemo(() => {
+  const convertedTextObservation = useMemo(() => measureToolResult(() => {
     return convertCase(inputText, activeCase, { preserveMinorWords });
-  }, [inputText, activeCase, preserveMinorWords]);
+  }), [inputText, activeCase, preserveMinorWords]);
+  const convertedText = convertedTextObservation.value;
+  useToolResult("convert", convertedTextObservation, inputText.length > 0 ? "complete" : false);
 
   // ── Metrics ───────────────────────────────────────────────────────────────
   const inputWordCount = useMemo(() => countWords(inputText), [inputText]);
@@ -225,7 +229,7 @@ export default function CaseConverterPage() {
   const handleCopy = useCallback(async () => {
     if (!convertedText) return;
     try {
-      await navigator.clipboard.writeText(convertedText);
+      await copyToolText(convertedText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

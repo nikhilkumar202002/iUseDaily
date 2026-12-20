@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo } from "react";
 import {
   FileText,
@@ -126,15 +128,17 @@ export default function CharacterCounterPage() {
   const [copied, setCopied] = useState<boolean>(false);
 
   // Live Analysis
-  const { breakdown, platforms } = useMemo(() => {
+  const characterAnalysisObservation = useMemo(() => measureToolResult(() => {
     return analyzeCharacters(text);
-  }, [text]);
+  }), [text]);
+  const { breakdown, platforms } = characterAnalysisObservation.value;
+  useToolResult("analyze", characterAnalysisObservation, text.length > 0 ? "complete" : false);
 
   // Handlers
   const handleCopy = async () => {
     if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToolText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

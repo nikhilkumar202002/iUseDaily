@@ -1,5 +1,7 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
+import { copyToolText } from "@/src/lib/analytics";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   CalendarDays,
@@ -169,15 +171,17 @@ function DateDifferenceContent() {
   // ---------------------------------------------------------------------------
   // Calculations
   // ---------------------------------------------------------------------------
-  const differenceResult: DateDifferenceResult = useMemo(() => {
+  const differenceResultObservation = useMemo(() => measureToolResult(() => {
     return calculateDateDifference({
       startDateStr: startDate,
       endDateStr: endDate,
       includeEndDate,
     });
-  }, [startDate, endDate, includeEndDate]);
+  }), [startDate, endDate, includeEndDate]);
+  const differenceResult: DateDifferenceResult = differenceResultObservation.value;
+  useToolResult("calculate", differenceResultObservation, mode === "difference" ? (differenceResult.isValid ? "complete" : "invalid_input") : false);
 
-  const operationResult: DateOperationResult = useMemo(() => {
+  const operationResultObservation = useMemo(() => measureToolResult(() => {
     return performDateOperation({
       startDateStr: baseDate,
       operation: mode === "subtract" ? "subtract" : "add",
@@ -186,7 +190,9 @@ function DateDifferenceContent() {
       weeks: parseFloat(weeks) || 0,
       days: parseFloat(days) || 0,
     });
-  }, [mode, baseDate, years, months, weeks, days]);
+  }), [mode, baseDate, years, months, weeks, days]);
+  const operationResult: DateOperationResult = operationResultObservation.value;
+  useToolResult("calculate", operationResultObservation, mode !== "difference" ? (operationResult.isValid ? "complete" : "invalid_input") : false);
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -218,7 +224,7 @@ function DateDifferenceContent() {
     if (!textToCopy) return;
 
     try {
-      await navigator.clipboard.writeText(textToCopy);
+      await copyToolText(textToCopy);
       setCopiedResult(true);
       setTimeout(() => setCopiedResult(false), 2000);
     } catch {
@@ -256,7 +262,7 @@ function DateDifferenceContent() {
         ].join("\n");
       }
 
-      await navigator.clipboard.writeText(report);
+      await copyToolText(report);
       setCopiedBreakdown(true);
       setTimeout(() => setCopiedBreakdown(false), 2000);
     } catch {

@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation, copyToolText } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FileOutput,
@@ -238,7 +239,7 @@ export default function PdfToTextPage() {
   // Copy text to clipboard
   const handleCopyAll = () => {
     if (!editableText) return;
-    navigator.clipboard.writeText(editableText);
+    copyToolText(editableText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -285,6 +286,7 @@ export default function PdfToTextPage() {
     setStatusMessage("Initializing text extraction engine...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("extract", "txt");
     try {
       const extractResult = await extractTextFromPdf(file.file, {
         pageMode,
@@ -301,8 +303,10 @@ export default function PdfToTextPage() {
       setResult(extractResult);
       setEditableText(extractResult.fullText);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to extract text from PDF.";
       setErrorMessage(msg);
       setStatus("error");

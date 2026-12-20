@@ -1,5 +1,7 @@
 "use client";
 
+import { recordToolAction } from "@/src/lib/analytics";
+
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, Download, FileUp, Maximize2, Minimize2, Minus, Plus, RotateCcw, Sparkles, WrapText, type LucideIcon } from "lucide-react";
 import type { EditorController, EditorLanguage, EditorMarker } from "./codemirror";
@@ -97,8 +99,10 @@ export function useCopy() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = useCallback(async (text: string, id = "default") => {
+    const reportCopy = recordToolAction("copy_result");
     try {
       await navigator.clipboard.writeText(text);
+      reportCopy();
     } catch {
       const area = document.createElement("textarea");
       area.value = text;
@@ -107,7 +111,7 @@ export function useCopy() {
       area.style.opacity = "0";
       document.body.append(area);
       area.select();
-      document.execCommand("copy");
+      if (document.execCommand("copy")) reportCopy();
       area.remove();
     }
     setCopied(id);
@@ -190,8 +194,8 @@ export function ActionButton({ icon: Icon, children, onClick, disabled, title }:
   );
 }
 
-export function SampleButton({ onClick }: { onClick: () => void }) {
-  return <ActionButton icon={Sparkles} onClick={onClick}>Sample</ActionButton>;
+export function SampleButton({ onClick, label = "Sample" }: { onClick: () => void; label?: string }) {
+  return <ActionButton icon={Sparkles} onClick={onClick}>{label}</ActionButton>;
 }
 
 export function ResetButton({ onClick, label = "Clear" }: { onClick: () => void; label?: string }) {

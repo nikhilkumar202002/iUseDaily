@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { UploadCloud, FolderOpen, AlertCircle, Loader2 } from "lucide-react";
 
 export interface FileUploadProps {
@@ -19,6 +19,7 @@ export interface FileUploadProps {
   compact?: boolean;
   validateSelection?: boolean;
   browseLabel?: string;
+  samples?: readonly { label: string; files: readonly { name: string; type: string }[] }[];
 }
 
 export function FileUpload({
@@ -37,11 +38,38 @@ export function FileUpload({
   compact = false,
   validateSelection = true,
   browseLabel,
+  samples,
 }: FileUploadProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const blocked = disabled || isReading;
+  const [isLoadingSample, setIsLoadingSample] = useState(false);
+  const sampleRequest = useRef<AbortController>(null);
+  const blocked = disabled || isReading || isLoadingSample;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => sampleRequest.current?.abort(), []);
+
+  async function loadSample(sample: NonNullable<FileUploadProps["samples"]>[number]) {
+    if (blocked || sampleRequest.current) return;
+    const request = new AbortController();
+    sampleRequest.current = request;
+    setIsLoadingSample(true);
+    setErrorMessage(null);
+    try {
+      const files = await Promise.all(sample.files.map(async ({ name, type }) => {
+        const response = await fetch(`/samples/${name}`, { signal: request.signal });
+        if (!response.ok) throw new Error("Sample file unavailable");
+        return new File([await response.blob()], name, { type });
+      }));
+      if (request.signal.aborted) return;
+      const valid = validateFiles(files);
+      if (valid.length) onFilesSelected(valid);
+    } catch {
+      if (!request.signal.aborted) setErrorMessage("Could not load the sample. Try again or choose a file from your device.");
+    } finally {
+      sampleRequest.current = null;
+      if (!request.signal.aborted) setIsLoadingSample(false);
+    }
+  }
 
   const validateFiles = (incomingList: FileList | File[]): File[] => {
     setErrorMessage(null);
@@ -209,6 +237,18 @@ export function FileUpload({
           </span>
         </button>
       </div>
+
+      {samples?.length ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {samples.map((sample) => (
+            <button key={sample.label} type="button" disabled={blocked} onClick={() => void loadSample(sample)}
+              className="min-h-11 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+              {sample.label}
+            </button>
+          ))}
+          {isLoadingSample && <span role="status" className="text-sm text-muted-foreground">Loading sample…</span>}
+        </div>
+      ) : null}
 
       {/* Error state message */}
       {errorMessage && (

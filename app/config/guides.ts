@@ -6,6 +6,7 @@ export type GuideSection = {
   /** Optional list shown after the paragraphs; numbered when `ordered`. */
   list?: string[];
   ordered?: boolean;
+  links?: { title: string; href: string }[];
 };
 
 export type Guide = {
@@ -61,12 +62,17 @@ export const guides: Guide[] = [
     category: "PDF workflows",
     description: "Work within an upload limit while keeping scanned signatures, text and small details readable.",
     published: firstEdition,
-    updated: "2026-12-08",
-    tools: ["/tools/pdf/compress", "/tools/pdf/split", "/tools/image/resize", "/tools/pdf/from-image"],
+    updated: "2026-12-14",
+    tools: ["/tools/pdf/compress", "/tools/pdf/split", "/tools/image/resize", "/tools/image/compress", "/tools/pdf/from-image"],
     sections: [
       { title: "Start with the portal’s actual limits", body: ["Check the application instructions for the file type and maximum size per upload. Your portal may require separate files for different documents, so check whether a combined PDF is allowed. Keep your originals and compare sizes in your file manager, especially when you are close to the portal’s limit."] },
       { title: "Try structural optimization first", body: ["Open Compress PDF, load the document and start with the least invasive option. Download the result and compare its file size to the original. The optimizer rewrites PDF structures and can save space in some documents. It does not recompress embedded images, so a photo-heavy or already optimized PDF may change very little.", "If the portal has a hypothetical 2 MB limit and your result is still 2.4 MB, review whether only selected pages are required. Split out the relevant pages when the portal allows it. For a document you created from photographs, go back to the original images, resize those appropriately and rebuild the PDF."] },
       { title: "Check readability and page order", body: ["Reopen the result and zoom in on dates, seals and small text. Check the page count and order, and confirm that any interactive field or signature you need still works. Compare the same small text and signatures in the original and export at the same zoom before choosing the smaller file. When a document must retain a digital signature, confirm the receiving organization’s requirements before rewriting it."] },
+      { title: "Compare a text PDF and an image-only scan", body: ["In Compress PDF, load the sample text PDF and run Basic Optimization. Record the original and result sizes. Repeat with the sample scan PDF, which uses raster images of the same pages. Check that the page count and order stay the same and that DEMO-042 and the small print remain legible. If a file is larger after optimization, keep the original or work from the source images."], links: [
+        { title: "Open Compress PDF and load the sample files", href: "/tools/pdf/compress" },
+        { title: "Reduce oversized source images", href: "/tools/image/compress" },
+        { title: "Assemble the adjusted pages into one PDF", href: "/guides/convert-multiple-images-to-pdf" },
+      ] },
     ],
   },
   developerGuide,

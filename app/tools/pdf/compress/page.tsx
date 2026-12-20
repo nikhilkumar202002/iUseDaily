@@ -1,5 +1,6 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FileMinus,
@@ -34,13 +35,14 @@ import {
   type CompressionLevel,
 } from "@/src/components/tools/processors/pdf/compress-pdf";
 import { validateAndInspectPdf } from "@/src/components/tools/processors/pdf/merge-pdf";
+import { applicationSamples } from "@/app/config/application-samples";
 import { formatBytes } from "@/src/components/tools/processors/other/other-utils";
 
 const compressPdfMetadata: ToolMetadata = {
   id: "pdf-compress",
   name: "Compress PDF",
   description:
-    "Optimize PDF structure and compare the resulting file size before downloading.",
+    "Compress one unencrypted PDF in your browser. Compare original and output sizes, then check the downloaded pages before submitting.",
   category: "PDF",
   categoryHref: "/tools?category=PDF",
   icon: FileMinus,
@@ -236,6 +238,7 @@ export default function CompressPdfPage() {
     setStatusMessage("Analyzing document object streams...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("compress", "pdf");
     try {
       const compressResult = await compressPdfFile(file.file, {
         level: compressionLevel,
@@ -249,8 +252,10 @@ export default function CompressPdfPage() {
       activeUrlRef.current = compressResult.downloadUrl || null;
       setResult(compressResult);
       setStatus("success");
+      tracking.complete();
       setProgress(100);
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to compress PDF document.";
       setErrorMessage(msg);
       setStatus("error");
@@ -288,7 +293,10 @@ export default function CompressPdfPage() {
           isReading={isReadingFile}
           title="Drop your PDF file here"
           supportingText="or browse to select from your device"
-          acceptedTypesLabel="Single PDF file up to 50 MB"
+          acceptedTypesLabel="One unencrypted PDF"
+          browseLabel="Choose a PDF"
+          compact
+          samples={[applicationSamples.textPdf, applicationSamples.scannedPdf]}
           className="flex-1"
         />
       ) : (
@@ -543,6 +551,7 @@ export default function CompressPdfPage() {
   return (
     <ToolPageLayout
       tool={compressPdfMetadata}
+      compactWorkspace
       workspaceContent={workspaceContent}
       sidebarContent={sidebarContent}
     />

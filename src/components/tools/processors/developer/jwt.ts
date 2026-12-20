@@ -116,4 +116,4 @@ export function relativeTime(fromMs: number, toMs: number) {
 }
 
 /** Synthetic sample token. Its signature segment is a placeholder and is not valid. */
-export const sampleJwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJ1c2VyXzEyMyIsImF1ZCI6ImFwaS5leGFtcGxlLmNvbSIsIm5hbWUiOiJBc2hhIFRlc3QiLCJyb2xlIjoiZWRpdG9yIiwiaWF0IjoxNzY1MDAwMDAwLCJuYmYiOjE3NjUwMDAwMDAsImV4cCI6MTc2NTAwMzYwMH0.c2FtcGxlLXNpZ25hdHVyZS1ub3QtdmVyaWZpZWQ";
+export const sampleJwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJkZW1vLXVzZXIiLCJhdWQiOiJkZW1vLWFwaSIsImlhdCI6MTc2NTAwMDAwMCwibmJmIjoxNzY1MDAwMDAwLCJleHAiOjE3NjUwMDM2MDB9.c3ludGhldGljLXNpZ25hdHVyZS1wbGFjZWhvbGRlcg";

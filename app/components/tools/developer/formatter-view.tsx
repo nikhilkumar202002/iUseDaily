@@ -1,5 +1,7 @@
 "use client";
 
+import { beginToolOperation } from "@/src/lib/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import { Wand2 } from "lucide-react";
 import type { FormatJob, FormatLanguage, SqlDialect } from "@/src/components/tools/processors/developer/format";
@@ -13,6 +15,7 @@ type Config = {
   accept: string;
   extension: (language: FormatLanguage) => string;
   samples: Partial<Record<FormatLanguage, string>>;
+  sampleLabel?: string;
   minify?: boolean;
   notice: string;
 };
@@ -36,7 +39,7 @@ export function FormatterWorkspace({ config }: { config: Config }) {
 
   async function run(source = input) {
     controller.current?.abort();
-    if (!source.trim()) { setOutput(""); setError(undefined); return; }
+    if (!source.trim()) { setBusy(false); setOutput(""); setError(undefined); return; }
     const current = new AbortController();
     controller.current = current;
     setBusy(true);
@@ -44,13 +47,17 @@ export function FormatterWorkspace({ config }: { config: Config }) {
       language, code: source, mode, indent: indent === "tab" ? "tab" : Number(indent), printWidth: Number(width),
       semicolons, singleQuote, dialect, keywordCase,
     };
+    const tracking = beginToolOperation("format");
     try {
       const result = await formatInWorker(job, current.signal);
       if (current.signal.aborted) return;
       setOutput(result);
       setError(undefined);
+      tracking.complete();
     } catch (cause) {
       if (current.signal.aborted) return;
+      tracking.error();
+      setOutput("");
       const message = (cause as Error).message;
       const position = /line (\d+), column (\d+)/.exec(message);
       setError({ message, markers: position ? [{ line: Number(position[1]), column: Number(position[2]), message }] : [] });
@@ -102,8 +109,8 @@ export function FormatterWorkspace({ config }: { config: Config }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <EditorPanel title="Input" actions={<>
           <ImportButton accept={config.accept} maxBytes={2 * 1024 * 1024} onLoad={(text) => setInput(text)} onError={(message) => setError({ message, markers: [] })} />
-          <SampleButton onClick={() => setInput(config.samples[language] ?? "")} />
-          <ResetButton onClick={() => { setInput(""); setOutput(""); setError(undefined); }} />
+          <SampleButton label={config.sampleLabel} onClick={() => setInput(config.samples[language] ?? "")} />
+          <ResetButton onClick={() => { setInput(""); void run(""); }} />
         </>} status={`${input.length.toLocaleString("en-US")} characters (max 2 MB)`}>
           <CodeEditor value={input} onChange={setInput} language={editorLanguage} label="Code input" markers={error?.markers} onRun={() => void run()} height="h-[26rem]" />
         </EditorPanel>

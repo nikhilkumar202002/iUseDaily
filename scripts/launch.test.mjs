@@ -4,8 +4,20 @@ import { test } from "node:test";
 import { getReleaseFeatures, isOrganizerWorkspacePath, organizerWorkspaceHref } from "../app/config/release.ts";
 import { publicNavigation } from "../app/config/public-navigation.ts";
 import { getContactEmail } from "../app/config/site.ts";
+import { isAnalyticsMeasurementReady } from "../app/config/analytics.ts";
 import { tools } from "../app/config/tools.ts";
 import { developerTools } from "../app/config/developer-tools.ts";
+
+test("Cloudflare exports keep analytics enabled by default and honor a pause override", () => {
+  assert.equal(isAnalyticsMeasurementReady({ IUSEDAILY_STATIC_TARGET: "cloudflare" }), true);
+  assert.equal(isAnalyticsMeasurementReady({
+    IUSEDAILY_STATIC_TARGET: "cloudflare",
+    IUSEDAILY_GTM_MEASUREMENT_READY: "false",
+  }), false);
+  assert.equal(isAnalyticsMeasurementReady({ IUSEDAILY_STATIC_TARGET: "apache" }), false);
+  assert.equal(isAnalyticsMeasurementReady({ NODE_ENV: "development" }), false);
+  assert.equal(isAnalyticsMeasurementReady({ IUSEDAILY_GTM_MEASUREMENT_READY: "true" }), true);
+});
 
 test("production release keeps unfinished features closed regardless of the workspace switch", () => {
   for (const value of [undefined, "true", "false", "1"]) {

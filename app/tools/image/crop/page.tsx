@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsFileFormat, beginToolOperation } from "@/src/lib/analytics";
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Cropper, { type Area, type Point } from "react-easy-crop";
@@ -314,6 +315,7 @@ export default function ImageCropPage() {
     setStatusMessage("Extracting cropped pixels from image...");
     setErrorMessage(null);
 
+    const tracking = beginToolOperation("crop", analyticsFileFormat(outputFormat.replace("image/", "")));
     try {
       const result = await cropImageFile(
         file.file,
@@ -332,7 +334,9 @@ export default function ImageCropPage() {
       registerUrl(result.previewUrl);
       setCropResult(result);
       setStatus("success");
+      tracking.complete();
     } catch (err: unknown) {
+      tracking.error();
       const msg = err instanceof Error ? err.message : "Failed to crop image.";
       setErrorMessage(msg);
       setStatus("error");

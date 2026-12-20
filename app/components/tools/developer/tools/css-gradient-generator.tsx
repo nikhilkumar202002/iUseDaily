@@ -1,5 +1,6 @@
 "use client";
 
+import { measureToolResult, useToolResult } from "@/src/lib/use-tool-analytics";
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { gradientCss, type ColorStop, type Gradient } from "@/src/components/tools/processors/developer/css-tools";
@@ -14,9 +15,11 @@ const positions = ["center", "top", "bottom", "left", "right", "top left", "top 
 export default function CssGradientGenerator() {
   const [gradient, setGradient] = useState<Gradient>(initial);
   const [nextId, setNextId] = useState(0);
-  const css = useMemo(() => {
+  const cssObservation = useMemo(() => measureToolResult(() => {
     try { return { value: gradientCss(gradient) }; } catch (error) { return { error: (error as Error).message }; }
-  }, [gradient]);
+  }), [gradient]);
+  const css = cssObservation.value;
+  useToolResult("generate", cssObservation, Boolean(css.value) ? "complete" : "invalid_input");
   const setStop = (id: string, patch: Partial<ColorStop>) => setGradient({ ...gradient, stops: gradient.stops.map((stop) => (stop.id === id ? { ...stop, ...patch } : stop)) });
   const declaration = css.value ? `background: ${css.value};` : "";
 
