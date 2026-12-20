@@ -1,5 +1,6 @@
 "use client";
 
+import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -75,11 +76,11 @@ export function RelatedTools({
                   </div>
                   <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-foreground group-hover:text-primary">
+                <h3 className={`${cardCopy.copy} mt-4 text-sm font-semibold text-foreground group-hover:text-primary`}>
                   {tool.name}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                  {tool.description}
+                <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground`}>
+                  {tool.cardSummary}
                 </p>
               </div>
 

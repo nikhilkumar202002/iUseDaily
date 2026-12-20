@@ -1,3 +1,4 @@
+import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
@@ -49,16 +50,16 @@ export function CategoryPageTemplate({ category }: { category: Category }) {
     .sort((a, b) => b.related / b.guide.tools.length - a.related / a.guide.tools.length || b.related - a.related)
     .slice(0, 3);
 
-  const entries = directory.map(({ id, icon: Icon, name, description, href }) => ({
+  const entries = directory.map(({ id, icon: Icon, name, description, cardSummary, href }) => ({
     id,
-    searchText: `${name} ${description}`.toLowerCase(),
+    searchText: `${name} ${description} ${cardSummary}`.toLowerCase(),
     card: (
       <Link href={href} prefetch={false} className={`${card} group flex h-full flex-col p-3 hover:shadow-sm sm:p-5`}>
         <div className="flex min-w-0 flex-col items-start gap-2.5 sm:flex-row sm:gap-3">
           <span className={`${iconTile} max-sm:size-9`}><Icon aria-hidden="true" className="size-5" /></span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold tracking-tight sm:text-lg">{name}</h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
+          <div className="w-full min-w-0 flex-1">
+            <h3 className={`${cardCopy.copy} text-sm font-semibold tracking-tight sm:text-base`}>{name}</h3>
+            <p className={`${cardCopy.copy} mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>{cardSummary}</p>
           </div>
         </div>
         <span className={`${action} mt-auto pt-3.5`}>Use tool <ArrowUpRight aria-hidden="true" className="size-4" /></span>

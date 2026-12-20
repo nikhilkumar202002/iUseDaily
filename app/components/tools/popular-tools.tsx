@@ -1,5 +1,6 @@
 "use client";
 
+import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -51,11 +52,11 @@ export function PopularTools() {
                   <span className="text-[11px] font-medium text-muted-foreground">
                     {tool.category} Tool
                   </span>
-                  <h3 className="mt-1 text-base font-bold text-foreground transition-colors group-hover:text-primary">
+                  <h3 className={`${cardCopy.copy} mt-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base`}>
                     {tool.name}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {tool.description}
+                  <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>
+                    {tool.cardSummary}
                   </p>
                 </div>
               </div>

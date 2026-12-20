@@ -1,3 +1,4 @@
+import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import Link from "next/link";
 import { guidePath, guides } from "@/app/config/guides";
 import { site } from "@/app/config/site";
@@ -82,7 +83,7 @@ const categoryStyles = {
   },
 } satisfies Record<ToolCategory, { summary: string; color: string }>;
 
-const toolCategories = categories.filter(({ id }) => id !== "all");
+const toolCategories = categories.filter((category) => category.id !== "all");
 const featuredTools = tools.filter(({ featured }) => featured);
 const popularTools = tools.filter(({ popular }) => popular).slice(0, 6);
 
@@ -379,7 +380,7 @@ export default function Home() {
 
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {popularTools.map(
-              ({ id, href, name, description, category, icon: Icon }) => (
+              ({ id, href, name, cardSummary, category, icon: Icon }) => (
                 <li key={id}>
                   <a
                     href={href}
@@ -390,12 +391,12 @@ export default function Home() {
                     >
                       <Icon aria-hidden="true" className="size-5" />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold sm:text-base">
+                    <span className="w-full min-w-0 flex-1">
+                      <span className={`${cardCopy.copy} text-sm font-semibold sm:text-base`}>
                         {name}
                       </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {description}
+                      <span className={`${cardCopy.copy} mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>
+                        {cardSummary}
                       </span>
                     </span>
                     <ArrowUpRight

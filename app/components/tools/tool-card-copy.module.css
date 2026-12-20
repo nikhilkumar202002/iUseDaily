@@ -1,0 +1,15 @@
+.copy {
+  --tool-card-lines: 3;
+  display: -webkit-box;
+  min-block-size: calc(var(--tool-card-lines) * 1lh);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tool-card-lines);
+}
+
+@media (min-width: 40rem) {
+  .copy {
+    --tool-card-lines: 2;
+  }
+}

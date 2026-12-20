@@ -1,3 +1,4 @@
+import cardCopy from "@/app/components/tools/tool-card-copy.module.css";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { sectionWidth } from "@/app/components/home/launch-content";
@@ -10,9 +11,9 @@ const page = { name: "Online tools for India", href: indiaToolsPath };
 const description = "Free online tools for India. Calculate GST in rupees, estimate loan EMIs in INR, and convert India Standard Time to other time zones.";
 const breadcrumbs = [{ name: "Tools", href: "/tools" }, page];
 const regionalDetails = {
-  gst: "Add GST to a base price or work out the tax already included in a total. Enter the rate that applies to your transaction.",
-  "loan-emi": "Choose INR and enter the loan amount, annual interest rate, and term to estimate monthly payments and total interest.",
-  "time-converter": "Select Asia/Kolkata to compare India Standard Time with another time zone on the date of your meeting or event.",
+  gst: "Add or remove Indian GST in INR.",
+  "loan-emi": "Estimate monthly loan EMI in INR.",
+  "time-converter": "Convert IST to UTC and other time zones.",
 };
 const regionalTools = tools
   .filter((tool) => Object.hasOwn(regionalDetails, tool.id))
@@ -57,8 +58,8 @@ export default function IndiaToolsPage() {
                 </span>
                 <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-sm font-semibold sm:text-base">{name}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">{localDescription}</p>
+              <h2 className={`${cardCopy.copy} mt-4 text-sm font-semibold sm:text-base`}>{name}</h2>
+              <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>{localDescription}</p>
             </Link>
           </li>
         ))}
