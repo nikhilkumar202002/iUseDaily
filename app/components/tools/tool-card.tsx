@@ -36,8 +36,8 @@ export function ToolCard({ tool }: ToolCardProps) {
           <h3 className={`${cardCopy.copy} text-sm font-semibold text-foreground transition-colors group-hover:text-primary`}>
             {tool.name}
           </h3>
-          <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground`}>
-            {tool.cardSummary}
+          <p className="mt-1.5 wrap-anywhere text-xs leading-relaxed text-muted-foreground">
+            {tool.directoryDescription.join(" ")}
           </p>
         </div>
       </div>

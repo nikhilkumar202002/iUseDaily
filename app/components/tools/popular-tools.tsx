@@ -55,8 +55,8 @@ export function PopularTools() {
                   <h3 className={`${cardCopy.copy} mt-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base`}>
                     {tool.name}
                   </h3>
-                  <p className={`${cardCopy.copy} mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm`}>
-                    {tool.cardSummary}
+                  <p className="mt-1.5 wrap-anywhere text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    {tool.directoryDescription.join(" ")}
                   </p>
                 </div>
               </div>
