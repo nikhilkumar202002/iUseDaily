@@ -34,7 +34,7 @@ test("local Organizer access defaults on and recognizes the off switch", () => {
   assert.equal(getReleaseFeatures({ NODE_ENV: "development", IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE: "true" }).organizerWorkspace, true);
 });
 
-test("workspace route classification protects direct and nested paths and leaves previews public", () => {
+test("workspace route classification matches nested Organizer paths", () => {
   for (const path of [organizerWorkspaceHref, "/organizer/tasks", "/organizer/notes/xyz", "/organizer/flows/", "/organizer%2fnotes", "/organizer%5cnotes"]) {
     assert.equal(isOrganizerWorkspacePath(path), true, path);
   }

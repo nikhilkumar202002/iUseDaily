@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CircleCheck, Laptop, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { ArrowRight, CircleCheck, Laptop, ShieldCheck } from "lucide-react";
 import { launchButton, secondaryLink, sectionWidth } from "@/app/components/home/launch-content";
 import { BrandLogo } from "@/app/components/layout/brand-logo";
 import { site } from "@/app/config/site";
@@ -24,21 +24,6 @@ const principles = [
     icon: Laptop,
     title: "Use the browser you already have",
     description: "Open iUseDaily in a current browser on your phone, tablet, or computer.",
-  },
-];
-
-const plannedProducts = [
-  {
-    icon: Workflow,
-    title: "Personal Life Organizer",
-    href: "/organizer",
-    description: "A place to manage tasks, notes, schedules, and habits together.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI Assistant",
-    href: "/ai-assistant",
-    description: "Help with writing, translation, document summaries, and planning.",
   },
 ];
 
@@ -95,7 +80,7 @@ export default function AboutPage() {
         <section aria-labelledby="about-mission" className="max-w-3xl space-y-3 leading-relaxed text-muted-foreground">
           <h2 id="about-mission" className={`${heading} text-foreground`}>Why we built iUseDaily</h2>
           <p>iUseDaily is an independent digital productivity platform. We built it for the small jobs that interrupt a day: putting pages in order before an upload, getting a photo into the right format, cleaning a list or checking a calculation.</p>
-          <p>Our mission is to make useful digital tools easy to find and use for students, educators, developers, creators and businesses in India and around the world. The current collection covers {tools.length} utilities across PDF, image and text editing, calculators and everyday tasks.</p>
+          <p>Our mission is to make useful digital tools easy to find and use for students, educators, developers, creators and businesses in India and around the world. The current collection covers {tools.length} utilities across PDFs, images, text, calculators, spreadsheets, business documents and developer work.</p>
           <p>We aim to keep workflows simple and usable across devices, with clear instructions and predictable controls. Selected files are processed by the tools in your browser. We improve the platform by reviewing outputs, fixing reported issues and adding guidance where tools have practical limits.</p>
           <p>Send questions and suggestions to <a href={site.contactEmailHref} className="rounded-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-blue-300">{site.contactEmail}</a>.</p>
         </section>
@@ -118,22 +103,11 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="about-upcoming" className="grid gap-4 rounded-2xl border bg-muted p-4 sm:gap-5 sm:p-6 lg:grid-cols-[0.7fr_1.3fr] lg:items-center">
-          <h2 id="about-upcoming" className={heading}>What’s coming next</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {plannedProducts.map(({ icon: Icon, title, href, description }) => (
-              <li key={href}>
-                <Link href={href} className={`group flex h-full items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-surface-blue ${focus}`}>
-                  <Icon className="mt-0.5 size-5 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{title}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
-                  </span>
-                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="about-guides" className="max-w-3xl space-y-3 leading-relaxed text-muted-foreground">
+          <h2 id="about-guides" className={`${heading} text-foreground`}>How our guides work</h2>
+          <p>Each guide covers a task you can finish with the linked tools. Prices, names and records in the examples are invented, and the calculations are shown so you can check them. Where a guide quotes a tool’s limit, that limit comes from the tool itself.</p>
+          <p>Rules for tax, exams and applications change. We link to an official source where we can, and you should confirm the current rule there. Every guide shows when it was last updated. If you find a mistake, email us with the page address and we will review it.</p>
+          <Link href="/guides" className={secondaryLink}>Browse the guides <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </section>
       </div>
     </>

@@ -563,6 +563,7 @@ export const expansionGuides: Guide[] = [
     category: "Business and data",
     description: "A practical toolkit for quotations, invoices, spreadsheets, product photos, labels and everyday calculations, with the limits worth knowing for each.",
     published,
+    updated: "2026-12-27",
     tools: ["/tools/business/document-generator", "/tools/business/barcode-label-studio", "/tools/data/excel-csv-cleaner", "/tools/image/product-image-studio", "/tools/calculators/gst", "/tools/calculators/discount", "/tools/other/qr-generator", "/tools/pdf/merge"],
     sections: [
       {
@@ -585,6 +586,42 @@ export const expansionGuides: Guide[] = [
         title: "What these tools do not do",
         body: ["None of the tools file taxes, issue official e-invoices, register barcodes or store your records in the cloud. Files stay in your browser, so keep your own backups of saved drafts and exports."],
       },
+      {
+        title: "From enquiry to delivery: one order",
+        body: [
+          "A customer asks for 40 printed mugs. These steps show how the tools fit together:",
+        ],
+        ordered: true,
+        list: [
+          "Create a quotation with a number, a validity date and the price per mug.",
+          "Merge it with a one-page design proof, so the customer approves both together.",
+          "When they accept, create an invoice with its own number and refer to the quotation number.",
+          "Add a delivery note that lists quantities without prices, for the person who receives the goods.",
+          "Save the three PDFs in one folder named after the order.",
+        ],
+      },
+      {
+        title: "Check a discount before you offer it",
+        body: [
+          "Say a mug costs you ₹500 and you sell it for ₹700. That is a ₹200 profit, or 40% on top of cost. A 20% discount takes ₹140 off the selling price, so you receive ₹560 and keep ₹60. The discount sounds like a fifth, but it removes 70% of the profit.",
+          "Work this out before a sale, and include delivery and payment charges in the cost. The Discount Calculator gives the reduced price. Subtract your cost to see what is left.",
+        ],
+      },
+      {
+        title: "A monthly routine that prevents problems",
+        body: [],
+        list: [
+          "Clean the customer list and remove duplicates before you send anything to it.",
+          "Compare this month’s product list with last month’s to find missing or repeated SKUs.",
+          "Scan one printed QR code and one barcode label to confirm that they still work.",
+          "Back up quotations, invoices and saved drafts outside the browser. Clearing browser data deletes saved drafts.",
+        ],
+      },
+    ],
+    faqs: [
+      ["Can I use these tools for official GST e-invoices?", "No. The document generator makes PDF invoices. It does not register an invoice with a government portal."],
+      ["Will my company profile appear on another computer?", "No. It is saved in the browser where you created it. Enter it again on another device."],
+      ["Are the tools free for commercial use?", "The current tools are free to use without an account. Read the Terms and Conditions for the full conditions."],
     ],
   },
   {

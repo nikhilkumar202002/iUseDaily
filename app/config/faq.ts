@@ -546,7 +546,7 @@ export const faqGroups = [
   },
   {
     id: "support",
-    title: "Support and Future Updates",
+    title: "Support and Updates",
     entries: [
       {
         id: "support",
@@ -559,8 +559,8 @@ export const faqGroups = [
         id: "roadmap",
         question: "Will iUseDaily introduce more tools in the future?",
         answer:
-          "iUseDaily plans to expand its tools. Organizer and AI Assistant are upcoming products with preview pages that describe planned features.",
-        link: { href: "/#upcoming-title", label: "View the product roadmap" },
+          "We add and improve tools over time. Every tool in the directory is available to use now. If you need something that is missing, send us a suggestion through the Contact page.",
+        link: { href: "/tools", label: "Browse all available tools" },
       },
     ],
   },
@@ -589,7 +589,6 @@ export const homeFaqs = [
   "uploads",
   "storage",
   "devices",
-  "roadmap",
   "troubleshooting",
   "cookie-preferences",
   "support",

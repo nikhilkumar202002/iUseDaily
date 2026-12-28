@@ -16,8 +16,6 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
-  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { FaqSection } from "@/app/components/layout/faq-section";
@@ -92,21 +90,6 @@ const popularToolDetails: Partial<Record<string, string>> = {
   percentage: "Find the original value with reverse percentages",
   "qr-generator": "Share websites, Wi-Fi, or contacts",
 };
-
-const upcomingProducts = [
-  {
-    title: "Personal Life Organizer",
-    href: "/organizer",
-    icon: Workflow,
-    description: "Bring your tasks, notes, schedule, and habits together.",
-  },
-  {
-    title: "AI Assistant",
-    href: "/ai-assistant",
-    icon: Sparkles,
-    description: "Get help with writing, translation, summaries, and planning.",
-  },
-];
 
 const benefits = [
   {
@@ -589,40 +572,6 @@ export default function Home() {
             </PublicLink>
           </div>
         </FaqSection>
-
-        <section
-          aria-labelledby="upcoming-title"
-          className="scroll-mt-24 grid items-start gap-4 rounded-2xl border bg-muted p-4 sm:p-6 lg:grid-cols-[0.65fr_1fr_1fr] lg:items-center lg:gap-5"
-        >
-          <h2
-            id="upcoming-title"
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-          >
-            Product roadmap
-          </h2>
-          {upcomingProducts.map(({ title, href, icon: Icon, description }) => (
-            <a
-              href={href}
-              key={href}
-              className={`${card} flex h-full items-start gap-3 p-4`}
-            >
-              <Icon
-                className="mt-0.5 size-5 shrink-0 text-primary dark:text-blue-300"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                  {description}
-                </span>
-              </span>
-              <ArrowRight
-                className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary dark:group-hover:text-blue-300"
-                aria-hidden="true"
-              />
-            </a>
-          ))}
-        </section>
       </div>
     </>
   );

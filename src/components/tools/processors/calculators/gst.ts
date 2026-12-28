@@ -12,7 +12,7 @@ export type GSTMode = "add-gst" | "remove-gst";
 
 export type GSTTaxType = "intra-state" | "inter-state"; // intra = CGST+SGST, inter = IGST
 
-export const GST_PRESET_RATES = [0, 5, 12, 18, 28] as const;
+export const GST_PRESET_RATES = [0, 5, 18, 40] as const;
 
 export interface GSTBreakdown {
   taxType: GSTTaxType;

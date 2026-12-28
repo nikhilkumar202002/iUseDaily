@@ -7,7 +7,7 @@ import { sitemapLocations } from "./seo-sitemap.mjs";
 import { site } from "../app/config/site.ts";
 
 register("./ts-loader.mjs", import.meta.url);
-const { indexableRoutes, previewPaths } = await import("../app/config/public-routes.ts");
+const { indexableRoutes } = await import("../app/config/public-routes.ts");
 const indexablePaths = new Set(indexableRoutes.map(({ path }) => path));
 const origin = site.productionOrigin;
 const productionHost = new URL(origin).host;
@@ -17,7 +17,6 @@ const reportPath = resolve(values.json ?? "build/seo-audit.json");
 const generatedErrors = new Set(["404.html", "404/index.html", "_not-found.html", "_not-found/index.html"]);
 const errors = [];
 const warnings = [];
-const notices = [];
 
 function pagePath(file) {
   if (file === "index.html") return "/";
@@ -288,13 +287,15 @@ async function audit() {
     pages.set(route, inspectPage(html));
   }
   if (!pages.has("/")) errors.push("Missing homepage. Build the static export first with pnpm build:cloudflare.");
+  for (const path of ["/organizer", "/ai-assistant"]) {
+    if (pages.has(path)) errors.push(`${path}: retired preview is present in the export`);
+  }
 
   for (const path of indexablePaths) {
     if (!pages.has(path)) errors.push(`${path}: expected content page is missing from the export`);
   }
   for (const [route, page] of pages) {
     if (indexablePaths.has(route) && page.noindex) errors.push(`${route}: indexable page declares noindex`);
-    if (previewPaths.includes(route) && !page.noindex) errors.push(`${route}: preview is missing noindex`);
     if (!indexablePaths.has(route) && !page.noindex) errors.push(`${route}: indexable export is absent from the route registry`);
     for (const src of page.missingAlt) errors.push(`${route}: image missing alt (${src})`);
     if (page.headings.length !== 1) {
@@ -319,20 +320,16 @@ async function audit() {
   await checkRobots();
   await checkAdSense(pages);
   const orphans = checkDiscovery(pages);
-  for (const path of previewPaths) {
-    if (pages.get(path)?.noindex) notices.push(`${path}: preview intentionally excluded from indexing`);
-  }
   const images = [...pages.values()].reduce((total, page) => total + page.images, 0);
   const summary = { pages: pages.size, images, links, sitemapEntries, excluded, jsonLdBlocks: [...pages.values()].reduce((total, page) => total + page.jsonLd.length, 0) };
   await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(reportPath, JSON.stringify({
-    origin, summary, errors, warnings, notices, orphans,
+    origin, summary, errors, warnings, orphans,
     pages: [...pages].map(([route, page]) => ({
       route, title: page.title, description: page.description, headings: page.headings, canonicals: page.canonicals,
       noindex: page.noindex, inbound: [...page.inbound].sort(), outbound: [...page.outbound].sort(), structuredTypes: page.structuredTypes,
     })),
   }, null, 2) + "\n");
-  for (const notice of notices) console.log(`INFO  ${notice}`);
   for (const error of errors) console.error(`ERROR ${error}`);
   for (const warning of warnings) console.warn(`WARN  ${warning}`);
   console.log(`Audited ${pages.size} content pages, ${images} images, ${links} internal links and ${sitemapEntries} sitemap entries (${excluded} non-content HTML files excluded).`);

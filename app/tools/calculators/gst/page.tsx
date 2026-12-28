@@ -60,7 +60,7 @@ const gstCalculatorMetadata: ToolMetadata = {
       step: 2,
       title: "Select tax type & rate",
       description:
-        "Choose Intra-State (CGST + SGST) or Inter-State (IGST), then pick a standard GST slab (0%, 5%, 12%, 18%, 28%) or enter a custom rate.",
+        "Choose Intra-State (CGST + SGST) or Inter-State (IGST), then pick a main GST rate (0%, 5%, 18%, 40%) or enter a custom rate.",
     },
     {
       step: 3,
@@ -85,7 +85,7 @@ const gstCalculatorMetadata: ToolMetadata = {
     {
       title: "Standard GST Slabs & Custom Rates",
       description:
-        "Quick-select buttons for standard Indian tax slabs (0%, 5%, 12%, 18%, 28%) plus full support for custom decimal rates.",
+        "Quick-select buttons for the main GST rates (0%, 5%, 18%, 40%), plus custom decimal rates for special rates and older invoices.",
       icon: Percent,
     },
     {
@@ -272,24 +272,22 @@ export default function GSTCalculatorPage() {
         <div className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3">
           <span className="font-semibold text-foreground flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-primary" />
-            Standard GST Slabs Guide
+            Main GST Rates Guide
           </span>
           <div className="space-y-2 text-[11px] text-muted-foreground">
             <div>
-              <strong className="text-foreground">0% (Nil):</strong> Fresh milk, grains, flour, salt, unbranded food items.
+              <strong className="text-foreground">0% (Nil):</strong> Notebooks, pencils and maps.
             </div>
             <div>
-              <strong className="text-foreground">5%:</strong> Packaged food, medicines, domestic LPG, tea, coffee, edible oil.
+              <strong className="text-foreground">5%:</strong> Butter, ghee and packaged namkeen.
             </div>
             <div>
-              <strong className="text-foreground">12%:</strong> Processed foods, computers, mobile phones, business flight tickets.
+              <strong className="text-foreground">18%:</strong> Air conditioners, televisions and motorcycles up to 350cc.
             </div>
             <div>
-              <strong className="text-foreground">18%:</strong> Most electronics, restaurants, software, capital goods, hair care.
+              <strong className="text-foreground">40%:</strong> Aerated drinks, pan masala and larger cars.
             </div>
-            <div>
-              <strong className="text-foreground">28%:</strong> Automobiles, aerated beverages, tobacco, luxury watches, air conditioners.
-            </div>
+            <p>Main rates since 22 September 2025, when most 12% and 28% items moved to other rates. Some goods have special rates. Confirm yours with CBIC, and use Custom for older invoices.</p>
           </div>
         </div>
 

@@ -112,7 +112,7 @@ const passwordGeneratorMetadata: ToolMetadata = {
     {
       question: "What makes a password strong?",
       answer:
-        "Length is the most significant factor in brute-force resistance. A 16-character password combining letters, numbers, and symbols provides over 95 bits of entropy, which would take millions of years to crack with current supercomputers.",
+        "Length is the most significant factor in brute-force resistance. A 16-character password combining letters, numbers, and symbols provides about 105 bits of entropy when every character is chosen at random. That is far beyond practical guessing, but it does not protect a password that is reused or phished.",
     },
     {
       question: "What does the entropy estimate mean?",

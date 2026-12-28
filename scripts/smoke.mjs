@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { indexableRoutes, previewPaths } from "../app/config/public-routes.ts";
+import { indexableRoutes } from "../app/config/public-routes.ts";
 import { indiaToolsPath, site } from "../app/config/site.ts";
 
 const require = createRequire(import.meta.url);
@@ -54,9 +54,9 @@ assert.equal([...home.matchAll(/<script[^>]+src="https:\/\/pagead2\.googlesyndic
 const ads = await request("/ads.txt");
 assert.match(ads.headers.get("content-type") ?? "", /^text\/plain\b/);
 assert.equal((await ads.text()).trim(), `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`);
-for (const path of previewPaths) {
-  const html = await (await request(path)).text();
-  assert.match(html, /<meta name="robots" content="noindex, follow"/, path);
+for (const path of ["/organizer", "/ai-assistant"]) {
+  const html = await (await request(path, 404)).text();
+  assert.ok(html.includes("Page not found"), path);
   assert.doesNotMatch(html, /<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com/, path);
 }
 
@@ -85,7 +85,6 @@ for (const path of publicPaths) {
   assert.ok(sitemap.includes(`<loc>${new URL(path, site.productionOrigin).href}</loc>`), `Missing sitemap entry for ${path}`);
 }
 assert.equal([...sitemap.matchAll(/<loc>/g)].length, publicPaths.length);
-for (const path of previewPaths) assert.ok(!sitemap.includes(path), path);
 const robots = await (await request("/robots.txt")).text();
 assert.ok(robots.includes(`Sitemap: ${new URL("/sitemap.xml", site.productionOrigin).href}`));
 

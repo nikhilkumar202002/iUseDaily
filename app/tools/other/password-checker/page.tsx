@@ -38,7 +38,7 @@ const passwordCheckerMetadata: ToolMetadata = {
   id: "password-checker",
   name: "Password Strength Checker",
   description:
-    "Free online password strength checker. Analyze password complexity, calculate theoretical entropy, detect sequential patterns and common credential breaches, and review actionable security recommendations in real-time.",
+    "Free online password strength checker. Analyze password complexity, calculate theoretical entropy, detect sequential patterns and common passwords, and review actionable security recommendations in real-time.",
   category: "Other",
   categoryHref: "/tools?category=Other",
   icon: KeyRound,
@@ -69,7 +69,7 @@ const passwordCheckerMetadata: ToolMetadata = {
     {
       title: "Browser-Based Processing",
       description:
-        "Password evaluation runs entirely in your browser's local memory. Zero network calls, zero logs, and zero telemetry.",
+        "Password evaluation runs entirely in your browser's local memory. The password you enter is not uploaded or logged.",
       icon: Lock,
     },
     {
@@ -110,7 +110,7 @@ const passwordCheckerMetadata: ToolMetadata = {
     {
       question: "Why are passphrases recommended over complex short passwords?",
       answer:
-        "A 4-word random passphrase (like 'correct-horse-battery-staple') has ~77 bits of entropy, which is virtually uncrackable with current hardware, yet vastly easier for humans to type and remember without writing it down.",
+        "Each word picked at random from a 7,776-word list adds about 12.9 bits of entropy. Five words give about 65 bits and six give about 78 bits, and they are easier to remember than a random string. The words must be chosen at random, and you should never use a published example.",
     },
     { question: "Can the checker tell whether a password appeared in a breach?", answer: "No. A strength estimate is different from a breach history check." },
     { question: "Why can a long password still score poorly?", answer: "Common phrases, repeated characters or predictable patterns can make a long password easier to guess." },
@@ -396,7 +396,7 @@ export default function PasswordCheckerPage() {
               {assessment.patterns.isCommonPassword ? (
                 <span className="flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 shrink-0">
                   <AlertTriangle className="h-3 w-3" />
-                  <span>Found in breach list</span>
+                  <span>Common password</span>
                 </span>
               ) : (
                 <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 shrink-0">
@@ -522,7 +522,7 @@ export default function PasswordCheckerPage() {
                 correct-horse-battery-staple
               </p>
               <p className="text-[11px] text-muted-foreground">
-                Composed of 4 or 5 unrelated words separated by hyphens. It provides over <strong>77+ bits of cryptographic entropy</strong>, yet is easy for humans to type accurately on mobile keyboards without transcription errors.
+                This published example only shows the format, so do not use it. Pick <strong>six random words</strong> from a 7,776-word list for about 78 bits of entropy.
               </p>
             </div>
           </div>

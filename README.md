@@ -1,6 +1,6 @@
 # iUseDaily
 
-iUseDaily is a Next.js app for free browser-based PDF, image, text, calculator, and everyday tools. The public site also previews the Personal Life Organizer and AI Assistant.
+iUseDaily is a Next.js app for free browser-based PDF, image, text, calculator, and everyday tools.
 
 ## Development
 
@@ -15,7 +15,7 @@ Open [localhost:3000](http://localhost:3000). The public homepage lives at `app/
 
 ## Phase 1 release
 
-Everyday Tools are available at `/tools`. The public `/organizer` and `/ai-assistant` routes are product previews. Early access stays informational until a subscription service is connected.
+Everyday Tools are available at `/tools`.
 
 Use `pnpm dev` to open the Organizer at `/organizer/workspace`. The workspace and all other Organizer subroutes return 404 in production, including note links. Set `IUSEDAILY_ENABLE_ORGANIZER_WORKSPACE=false` to test the closed workspace in development. The flag cannot open it in production.
 
@@ -34,13 +34,13 @@ The standard development and production builds use Turbopack. The static export 
 
 ## Apache deployment
 
-For static Apache hosting, run `pnpm build:static` and upload the contents of `out/`, including `out/.htaccess`, to the domain's document root. Apache must enable `mod_rewrite`, allow `FileInfo` overrides, and allow per-directory rewrites with `FollowSymLinks` or `SymLinksIfOwnerMatch`. The export includes the public Organizer preview. The development workspace is excluded. Set `IUSEDAILY_SITE_URL` and any public support email before building to generate the matching metadata.
+For static Apache hosting, run `pnpm build:static` and upload the contents of `out/`, including `out/.htaccess`, to the domain's document root. Apache must enable `mod_rewrite`, allow `FileInfo` overrides, and allow per-directory rewrites with `FollowSymLinks` or `SymLinksIfOwnerMatch`. Set `IUSEDAILY_SITE_URL` and any public support email before building to generate the matching metadata.
 
 For Apache with a Node.js backend, run `pnpm build:apache` to generate `build/iusedaily-apache.tar.gz`. The [deployment guide](deploy/apache/DEPLOY.md) covers the document root, Node process, and Apache modules.
 
 ## Cloudflare deployment
 
-Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The export includes the public Organizer preview and excludes its development workspace. The Cloudflare build uses the production origin `https://iusedaily.app` and the official support inbox `app.iusedaily@gmail.com`. Run `pnpm deploy` to build, audit, and deploy after review. See [AdSense readiness and launch checks](docs/ADSENSE_READINESS_REPORT.md).
+Run `pnpm build:cloudflare` to generate `out/` for Workers Static Assets or Pages. The Cloudflare build uses the production origin `https://iusedaily.app` and the official support inbox `app.iusedaily@gmail.com`. Run `pnpm deploy` to build, audit, and deploy after review. See [AdSense readiness and launch checks](docs/ADSENSE_READINESS_REPORT.md).
 
 Cloudflare exports enable GA4 on the canonical site after analytics consent. Set `IUSEDAILY_GTM_MEASUREMENT_READY=false` at build time to pause collection. Use `pnpm build:cloudflare --require-analytics` when verifying a release that must have analytics enabled.
 

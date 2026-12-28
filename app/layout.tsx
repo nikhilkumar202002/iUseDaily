@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AnalyticsBootstrap } from "./components/layout/analytics-bootstrap";
 import { AnalyticsTagManager } from "./components/layout/analytics-tag-manager";
 import { ga4MeasurementId, gtmId, measurementReady } from "./config/analytics";
-import { indexableRoutes, previewPaths } from "./config/public-routes";
+import { indexableRoutes } from "./config/public-routes";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { site } from "./config/site";
 import { tools } from "./config/tools";
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   icons: { icon: { url: "/favicon-small.png", type: "image/png", sizes: "96x77" } },
 };
 
-const publicAnalyticsPaths = [...indexableRoutes.map(({ path }) => path), ...previewPaths];
+const publicAnalyticsPaths = indexableRoutes.map(({ path }) => path);
 const analyticsTools = Object.fromEntries(tools.map(({ id, name, category, href }) => [href, { id, name, category, href }]));
 
 export default function RootLayout({

@@ -26,7 +26,6 @@ const navigation = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Contact Us", href: "/contact" },
-      { label: "Product roadmap", href: "/#upcoming-title" },
     ],
   },
   { title: "Legal", links: site.legal },
